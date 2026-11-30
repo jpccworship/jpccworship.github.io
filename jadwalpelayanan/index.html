@@ -656,7 +656,9 @@ var PARAM = window.__PARAM__;
     (perNama[t[1]] = perNama[t[1]] || []).push(t);
     (perSlot[t[0]] = perSlot[t[0]] || []).push(t);
   });
-  var daftar = DATA.nama.map(function (n, i) { return { n: n, k: norm(n), i: i, ada: !!perNama[i] }; })
+  // Choir ditulis sebagai teks bebas (mis. "JPCC Worship Choir"), bukan nama orang: tidak ikut daftar Cari namaku
+  var teksChoir = function (i) { var L = perNama[i]; return /choir/i.test(DATA.nama[i]) && !!L && L.every(function (t) { return t[2] === 'Choir'; }); };
+  var daftar = DATA.nama.map(function (n, i) { return { n: n, k: norm(n), i: i, ada: !!perNama[i] }; }).filter(function (d) { return !teksChoir(d.i); })
     .sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; });
   var byNorm = {};
   daftar.forEach(function (d) { if (!(d.k in byNorm) || d.ada) byNorm[d.k] = d; });
@@ -1310,6 +1312,7 @@ var PARAM = window.__PARAM__;
         var punyaSaya = saya && nm.some(function (o) { return norm(o.n) === saya; });
         h += '<td class="' + (awalTgl[j] ? 'awaltgl ' : '') + (awalKls[j] ? 'awalkls ' : '') + (x[0] < hi ? 'lw ' : '') + (punyaSaya ? 'saya' : '') + '">' +
           nm.map(function (o, k) {
+            if (p === 'Choir') return '<span class="o">' + esc(o.n) + (o.k ? ' <small class="ket">' + esc(o.k) + '</small>' : '') + (k < nm.length - 1 ? ',' : '') + '</span>';   // teks bebas, bukan nama orang
             return '<span class="o"><span class="nm' + (saya && norm(o.n) === saya ? ' aku-nm' : '') + '" role="button" tabindex="0" data-n="' + esc(o.n) + '" title="Lihat semua jadwal ' + esc(o.n) + '">' + esc(o.n) + '</span>' +
               (o.k ? ' <small class="ket">' + esc(o.k) + '</small>' : '') + (k < nm.length - 1 ? ',' : '') + '</span>';
           }).join(' ') + '</td>';
