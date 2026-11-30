@@ -1430,6 +1430,7 @@ function barisCalon(a, c, mn, label, urutan, luar) {
     '<small>' + ringkasPaket(a.k, c, inf) + '</small>' +
     (td.length ? '<span class="tanda">' + td.join('') + '</span>' : '') + '</span>' + (urutan ? '<span class="ke">#' + urutan + '</span>' : '') + '</button>';
 }
+var CHOIR_PILIHAN = ['JPCC Worship Choir', 'JPCC Worship Choir & Kids Choir'];
 function gambarPemilih() {
   var o = S.aktif && kolById(S.aktif.kol);
   if (!o) { tutupLaci(); return; }
@@ -1445,6 +1446,19 @@ function gambarPemilih() {
   var layK = {}; lay.forEach(function (a) { layK[a.k] = 1; });
   var kh = opsiKhusus(c.sv);
   var h = '<div class="kp"><button type="button" class="x" data-tutup="laci" aria-label="Tutup">×</button><small>' + esc(mn + ' · ' + lt(c.t) + ' · ' + (c.sv || c.acara)) + '</small><h3>' + esc(label) + '</h3></div><div class="bd">';
+  // Choir = teks bebas (bukan nama orang dari Database), mis. "JPCC Worship Choir" / "JPCC Worship Choir & Kids Choir"
+  if (label === 'Choir') {
+    h += (v ? '<div class="calon pakai" style="cursor:default"><span class="who"><b>' + esc(v) + '</b><small>Terpilih sekarang</small></span></div>' : '') +
+      '<p class="kecil" style="margin:8px 0">Choir ditulis sebagai <b>teks bebas</b>, bukan daftar nama anggota.</p>';
+    if (!bisa) return bukaLaci(h + '<div class="pesan">Akunmu hanya bisa melihat jadwal ' + mn + '.</div></div>');
+    h += '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">' + CHOIR_PILIHAN.map(function (x) {
+      return '<button type="button" class="btn garis lentur" data-pilih="' + esc(x) + '"' + (v === x ? ' disabled' : '') + '>' + esc(x) + (v === x ? ' ✓' : '') + '</button>';
+    }).join('') + '</div>' +
+      '<label class="lbl" for="pmChoir">Atau tulis sendiri</label><input class="isian" id="pmChoir" maxlength="80" autocomplete="off" value="' + esc(v && CHOIR_PILIHAN.indexOf(v) < 0 ? v : '') + '" placeholder="mis. JPCC Worship Choir & Kids Choir" style="width:100%;margin:4px 0 8px">' +
+      '<button type="button" class="btn kcl" data-choir="1">Pakai teks ini</button></div>' +
+      '<div class="kk">' + (v ? '<button type="button" class="btn bahaya kcl" data-pilih="">Kosongkan</button>' : '') + '</div>';
+    return bukaLaci(h);
+  }
   if (v) {
     var td = tandaSel(mn, c, i);
     var kSkrg = kn(ps.n), aSkrg = AG[kSkrg];
@@ -2047,6 +2061,7 @@ document.addEventListener('click', function (e) {
   if ((b = t.closest('[data-info]'))) { modalInfo(+b.getAttribute('data-info')); return; }
   if ((b = t.closest('[data-lompat]'))) { var l = b.getAttribute('data-lompat').split(':'); lompat(+l[0], +l[1]); return; }
   if ((b = t.closest('[data-pilih]'))) { pilihCalon(b.getAttribute('data-pilih')); return; }
+  if ((b = t.closest('[data-choir]'))) { var tc = val('pmChoir').replace(/\s+/g, ' '); if (!tc) { roti('✗ Tulis dulu teks Choir-nya.'); return; } pilihCalon(tc); return; }
   if ((b = t.closest('[data-kh]'))) { var o = kolById(S.aktif.kol), ps = pisah(o.c.n[S.aktif.i]), kh = b.getAttribute('data-kh'); Aksi.setSel(o.mn, o.c, S.aktif.i, (kh ? kh + ': ' : '') + ps.n); gambar(); return; }
   if ((b = t.closest('[data-pmtab]'))) { PM.tab = b.getAttribute('data-pmtab'); gambarPemilih(); return; }
   if ((b = t.closest('[data-buat]'))) { S.mn = b.getAttribute('data-buat'); S.ym = paketDraft()[0]; S.hal = 'susun'; gambar(); modalBuat(S.mn); return; }
