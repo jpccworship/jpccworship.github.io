@@ -317,6 +317,7 @@
   .ayat-ref { font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--muted); }
   .ayat-isi { font-size: 14px; font-style: italic; line-height: 1.5; color: var(--ink); text-wrap: balance; }
   @keyframes ayat-muncul { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 6em; } }
+  .sv .os, b.os { display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: .05em; line-height: 1.5; color: #fff; background: #D93025; border-radius: 4px; padding: 0 4px; vertical-align: 1px; }
   .centang { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; }
   .centang input { accent-color: var(--brand); margin: 0; }
   .centang:has(input:checked) { border-color: var(--brand); background: var(--soft); color: var(--brand); }
@@ -590,11 +591,14 @@ function urutKol(mn) {
 }
 function kolBySid(mn, sid) { var K = D.input[mn].kol; for (var i = 0; i < K.length; i++) if (K[i].sid === sid) return K[i]; return null; }
 function kolById(id) { for (var m = 0; m < MN.length; m++) { var K = D.input[MN[m]].kol; for (var i = 0; i < K.length; i++) if (K[i].id === id) return { mn: MN[m], c: K[i] }; } return null; }
-/* pastor kosong = sama dengan kolom sebelumnya (tanggal, campus & acara sama), seperti di halaman Jadwal Pelayanan */
+/* OS (ibadah yang di-live streaming) disimpan sebagai "(OS)" di belakang nama acara, mis. "Main Service (OS)". */
+function osKah(a) { return /\(\s*OS\s*\)/i.test(String(a || '')); }
+function acaraOS(a, os) { a = String(a || '').replace(/\(\s*OS\s*\)/ig, ' ').replace(/\s+/g, ' ').trim(); return os ? (a ? a + ' (OS)' : '(OS)') : a; }
+/* pastor kosong = sama dengan kolom sebelumnya (tanggal, campus & acara sama; OS dihitung sama), seperti di halaman Jadwal Pelayanan */
 function psTampil(mn, c) {
   if (c.ps || c.jenis === 'Special event') return c.ps;
   var K = D.input[mn].kol, i = K.indexOf(c);
-  for (var j = i - 1; j >= 0 && K[j].t === c.t; j--) { if (kcDari(K[j].sv) === kcDari(c.sv) && K[j].acara === c.acara && K[j].cat === c.cat) { if (K[j].ps) return K[j].ps; } else break; }
+  for (var j = i - 1; j >= 0 && K[j].t === c.t; j--) { if (kcDari(K[j].sv) === kcDari(c.sv) && acaraOS(K[j].acara) === acaraOS(c.acara) && K[j].cat === c.cat) { if (K[j].ps) return K[j].ps; } else break; }
   return '';
 }
 function terimaInput(mn, baru, ringan) {
@@ -1316,7 +1320,7 @@ LAYAR.susun = function () {
   }).join('') + '</tr><tr class="r2"><th class="pr">Peran</th>' + K.map(function (c) {
     var se = c.jenis === 'Special event', kc = kcDari(c.sv), warna = { TK: '#4B2E83', UR: '#1565C0', SH: '#00695C' }[kc] || '#9A93A6';
     return '<th><button type="button" class="sv" data-info="' + c.id + '" title="Klik untuk mengubah info service"><span class="k"><i style="background:' + warna + '"></i>' + esc(c.sv || (c.lk === 'Eksternal' ? '(isi lokasi)' : '(pilih service)')) + (c.tarik ? ' <span class="chip warn" style="height:18px;font-size:10px">edit terbit</span>' : '') + '</span>' +
-      '<small>' + esc(c.acara || '–') + (c.ct ? ' · ' + esc(c.ct) : '') + '</small><small>' + esc(psTampil(S.mn, c) || (se ? (c.lk || 'Central') + ' · special event' : 'Pastor belum diisi')) + '</small>' +
+      '<small>' + esc(acaraOS(c.acara) || '–') + (osKah(c.acara) ? ' <b class="os">OS</b>' : '') + (c.ct ? ' · ' + esc(c.ct) : '') + '</small><small>' + esc(psTampil(S.mn, c) || (se ? (c.lk || 'Central') + ' · special event' : 'Pastor belum diisi')) + '</small>' +
       (c.cat ? '<span class="cat' + (se ? ' se' : '') + '">' + esc(c.cat) + '</span>' : '') + '</button></th>';
   }).join('') + '</tr></thead><tbody>';
   var grup = '';
@@ -1518,7 +1522,8 @@ function modalInfo(id) {
     '<div><label class="lbl" id="ifSvLbl">' + (eks ? 'Lokasi / detail' : 'Service (kode)') + '</label>' +
       '<select class="isian" id="ifSvKode"' + dis + (eks ? ' hidden' : '') + '>' + (SV[c.sv] ? '' : '<option value="' + (eks ? '' : esc(c.sv)) + '" selected>' + (c.sv && !eks ? esc(c.sv) + ' · tidak dikenal' : '(pilih service)') + '</option>') + kode.map(function (k) { return '<option' + (k === c.sv ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
       '<input class="isian" id="ifSvBebas" value="' + esc(SV[c.sv] ? '' : c.sv) + '" placeholder="mis. Bali, GBI Bandung"' + dis + (eks ? '' : ' hidden') + '></div>' +
-    '<div><label class="lbl">Acara / kelas</label><input class="isian" id="ifAcara" value="' + esc(c.acara) + '"' + dis + '></div>' +
+    '<div><label class="lbl">Acara / kelas</label><input class="isian" id="ifAcara" value="' + esc(acaraOS(c.acara)) + '"' + dis + '>' +
+      '<label class="centang" style="margin-top:6px" title="Ibadah ini di-live streaming. Di Jadwal Pelayanan tampil sebagai label OS di kolom service-nya."><input type="checkbox" id="ifOS"' + (osKah(c.acara) ? ' checked' : '') + dis + '><span>Online Service (OS) · live streaming</span></label></div>' +
     '<div><label class="lbl">Call time</label><input class="isian" id="ifCt" value="' + esc(c.ct) + '"' + dis + '></div>' +
     '<div><label class="lbl">Pastor (firman)</label><input class="isian" id="ifPs" list="dlPastor" value="' + esc(c.ps) + '"' + (!c.ps && psTampil(o.mn, c) ? ' placeholder="sama dengan kolom sebelumnya: ' + esc(psTampil(o.mn, c)) + '"' : '') + dis + '><datalist id="dlPastor">' + D.atur.pastor.map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></div>' +
     '<div class="penuh"><label class="lbl">Latihan</label><input class="isian" id="ifLat" value="' + esc(c.lat) + '"' + dis + '></div>' +
@@ -2132,7 +2137,7 @@ document.addEventListener('click', function (e) {
     if (k === 'se') { var t1 = val('seT1'), ds = { t1: t1, t2: val('seT2'), jumlah: +val('seJml'), lk: val('seLk'), acara: val('seNama') }; if (!t1) return roti('✗ Isi tanggal mulai.'); tutupModal(); kerja('Menambah kolom special event…', function () { return api('scSpecial', S.mn, ds, KL()); }, function () { S.ym = t1.slice(0, 7); S.tgl = ''; }); }
     if (k === 'info') {
       var o2 = kolById(id), c2 = o2.c;
-      var baru2 = { t: val('ifT') || c2.t, jenis: val('ifJenis'), sv: val('ifJenis') === 'Special event' && val('ifLk') === 'Eksternal' ? val('ifSvBebas') : val('ifSvKode'), acara: val('ifAcara'), ct: val('ifCt'), ps: val('ifPs'), lat: val('ifLat'), cat: val('ifCat'), lk: val('ifLk') || c2.lk };
+      var baru2 = { t: val('ifT') || c2.t, jenis: val('ifJenis'), sv: val('ifJenis') === 'Special event' && val('ifLk') === 'Eksternal' ? val('ifSvBebas') : val('ifSvKode'), acara: acaraOS(val('ifAcara'), !!($('ifOS') && $('ifOS').checked)), ct: val('ifCt'), ps: val('ifPs'), lat: val('ifLat'), cat: val('ifCat'), lk: val('ifLk') || c2.lk };
       var lama2 = { t: c2.t, acara: c2.acara, jenis: c2.jenis, sv: c2.sv, ct: c2.ct, lat: c2.lat, ps: c2.ps, cat: c2.cat };
       tutupModal(); tutupLaci();
       kerja('Menyimpan info service…', function () { return api('scInfoKolom', o2.mn, { sid: c2.sid, baru: baru2, lama: lama2 }, KL()); }, function () { S.ym = baru2.t.slice(0, 7); if (S.tgl) S.tgl = baru2.t; });
