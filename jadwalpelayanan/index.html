@@ -152,6 +152,8 @@
   .tag { font-size: 11px; font-weight: 700; color: var(--brand); background: #fff; border: 1px solid #DCD3EC; padding: 2px 8px; border-radius: 999px; }
   .tag.segera { color: #fff; background: var(--c); border-color: var(--c); }
   .acara { font-size: 14px; color: var(--muted); }
+  .os { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .05em; line-height: 1.5; color: #fff; background: #D93025; border-radius: 4px; padding: 0 5px; margin-left: 5px; vertical-align: 1px; }
+  .os::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #fff; margin-right: 3px; vertical-align: 1px; }
   .peran { font-size: 17px; font-weight: 800; margin-top: 4px; }
   .meta { font-size: 14px; color: #3D3646; margin-top: 2px; }
   .meta2 { font-size: 13px; color: var(--muted); margin-top: 2px; }
@@ -620,6 +622,15 @@
 <script type="text/plain" id="jpcc-app">
 var DATA = window.__DATA__;
 var PARAM = window.__PARAM__;
+// OS (ibadah yang di-live streaming) bukan acara terpisah: "(OS)" di nama acara dilepas supaya judul tabel tetap satu
+// dari kiri ke kanan, lalu ditandai per service (x.os -> label OS di kolom service, kartu jadwal & kalender).
+// Nama acara & catatan juga dirapikan (spasi di awal/akhir) supaya service yang sama tidak terpecah judulnya.
+(DATA && DATA.slot || []).forEach(function (x) {
+  var rapi = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
+  var a = rapi(x[2]);
+  if (/\(\s*OS\s*\)/i.test(a)) { x.os = true; a = rapi(a.replace(/\(\s*OS\s*\)/ig, ' ')); }
+  x[2] = a; x[3] = rapi(x[3]);
+});
 (function () {
   var WARNA = { Umum: '#4B2E83', Youth: '#00695C', Kids: '#C0510A' };
   var HARI = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
@@ -712,7 +723,7 @@ var PARAM = window.__PARAM__;
       var bs = tglObj(x[0]); bs.setDate(bs.getDate() + 1);
       a = tgl; b = bs.getFullYear() + pad(bs.getMonth() + 1) + pad(bs.getDate());
     }
-    var det = [x[2] + (x[3] ? ' · ' + x[3] : ''), x[5] + ' · ' + x[6], x[7] ? 'Call time ' + x[7] : '', x[8] ? 'Latihan ' + x[8] : '', x[9] ? 'Firman: ' + x[9] : '']
+    var det = [x[2] + (x.os ? ' (OS)' : '') + (x[3] ? ' · ' + x[3] : ''), x[5] + ' · ' + x[6], x[7] ? 'Call time ' + x[7] : '', x[8] ? 'Latihan ' + x[8] : '', x[9] ? 'Firman: ' + x[9] : '']
       .filter(String).join('\n');
     return { t: 'Pelayanan ' + mn + ' · ' + peran, a: a, b: b, l: x[5] || '', d: det, u: x[0] + '|' + mn + '|' + x[5] + '|' + x[6] + '|' + peran };
   }
@@ -822,7 +833,7 @@ var PARAM = window.__PARAM__;
       h += '<div class="item' + (idx === 0 ? ' berikut' : '') + '" style="--c:' + warna + '">' +
         '<div class="tgl"><div class="h">' + HARI[dt.getDay()] + '</div><div class="a">' + dt.getDate() + '</div></div>' +
         '<div class="isi">' +
-          '<div class="b1"><span class="chip">' + esc(mn) + '</span><span class="acara">' + esc(x[2] + (x[3] ? '  ·  ' + x[3] : '')) + '</span>' +
+          '<div class="b1"><span class="chip">' + esc(mn) + '</span><span class="acara">' + esc(x[2]) + (x.os ? '<span class="os" title="OS · live streaming">OS</span>' : '') + esc(x[3] ? '  ·  ' + x[3] : '') + '</span>' +
             (idx === 0 ? '<span class="tag">Berikutnya</span>' : '') + (tag ? '<span class="tag' + (sel <= 1 ? ' segera' : '') + '">' + tag + '</span>' : '') + '</div>' +
           '<div class="peran">' + esc(peran) + '</div>' +
           '<div class="meta">' + esc(x[5]) + ' · ' + esc(x[6]) + (x[7] ? ' · Call time ' + esc(x[7]) : '') + '</div>' +
@@ -1271,7 +1282,7 @@ var PARAM = window.__PARAM__;
     kol.forEach(function (s, j) {
       var x = DATA.slot[s];
       h += '<th class="h4' + (awalTgl[j] ? ' awaltgl' : '') + (awalKls[j] ? ' awalkls' : '') + (x[0] < hi ? ' lw' : '') + '" style="--bg-c:' + (CAMP[x[5]] || '#fff') + '">' +
-        '<b>' + esc(x[6]) + '</b>' + (x[7] ? '<small>Call time ' + esc(x[7]) + '</small>' : '') + '</th>';
+        '<b>' + esc(x[6]) + (x.os ? '<span class="os" title="OS · live streaming">OS</span>' : '') + '</b>' + (x[7] ? '<small>Call time ' + esc(x[7]) + '</small>' : '') + '</th>';
     });
     h += '</tr></thead><tbody>';
     // baris Firman: pastor yang sama di tanggal, acara & campus yang sama digabung (mis. TK 1-4)
