@@ -827,7 +827,8 @@ var PARAM = window.__PARAM__;
           (t[5] ? ' <small>(' + esc(t[5]) + ')</small>' : '') + '</span></div>';
       }).join('');
       var peran = perS[s].join(', ');
-      IZIN[s] = { pc: picSlot(s, d.i, ketS[s]), x: x, mn: mn, peran: peran, dt: dt, saya: d.n, ket: ketS[s] };
+      IZIN[s] = { pc: picSlot(s, d.i, ketS[s]), x: x, mn: mn, peran: peran, dt: dt, saya: d.n, ket: ketS[s],
+        diPic: (perSlot[s] || []).some(function (t) { return /^PIC/.test(t[2]) && t[1] === d.i; }) };   // dia sendiri PIC ibadah itu
       var izin = '<button type="button" class="izin" data-izin="' + s + '">' + IK.tukar +
         '<span class="pjg">Izin / tukar jadwal</span><span class="pdk">Izin / tukar</span></button>';
       h += '<div class="item' + (idx === 0 ? ' berikut' : '') + '" style="--c:' + warna + '">' +
@@ -904,12 +905,12 @@ var PARAM = window.__PARAM__;
   // pengganti diisi = kabari PIC; kosong = sudah berusaha tapi belum ketemu, minta bantuan PIC
   function pesanIzin(z, pengganti) {
     var f = infoIzin(z);
-    var awal = 'Halo Kak ' + z.pc.nm.split(' ')[0] + ', saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + z.peran;
+    var awal = 'Halo Kak ' + (z.pc || z.ko).nm.split(' ')[0] + ', saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + z.peran;
     return pengganti
       ? awal + ', dan sudah ada pengganti yang bersedia: ' + pengganti + '. Mohon bantuannya untuk update jadwal ya. Terima kasih 🙏'
       : awal + '. Saya sudah mencoba mencari pengganti, tapi belum ada yang bisa. Boleh minta bantuannya, Kak? Terima kasih 🙏';
   }
-  function linkIzin(z, pengganti) { return 'https://wa.me/' + z.pc.no + '?text=' + encodeURIComponent(pesanIzin(z, pengganti)); }
+  function linkIzin(z, pengganti) { return 'https://wa.me/' + (z.pc || z.ko).no + '?text=' + encodeURIComponent(pesanIzin(z, pengganti)); }   // PIC, atau Coordinator kalau PIC tidak bisa dihubungi
 
   var izinLapis = document.createElement('div');
   izinLapis.className = 'izin-lapis'; izinLapis.hidden = true;
@@ -921,31 +922,36 @@ var PARAM = window.__PARAM__;
     if (!z) return;
     izinAktif = z;
     if (spesialKah(z.x)) return bukaIzinSpesial(z);
-    var f = infoIzin(z), pic = z.pc ? z.pc.nm : '';
-    var kabari = pic ? 'PIC ibadah ini, <b>' + esc(pic) + '</b>,' : '<b>Coordinator</b> campus / ministry-mu';
+    // PIC ibadah itu belum punya nomor, atau dia sendiri PIC-nya: langsung ke Coordinator yang sesuai (tab Tim & kontak)
+    z.ko = z.pc ? null : kontakPeople(z);
+    z.lbl = z.pc ? 'PIC' : 'Coordinator';
+    var f = infoIzin(z), tj = z.pc || z.ko, lbl = z.lbl;
+    var kabari = z.pc ? 'PIC ibadah ini, <b>' + esc(tj.nm) + '</b>,' : tj ? 'Coordinator-mu, <b>' + esc(tj.nm) + '</b>,' : '<b>Coordinator</b> campus / ministry-mu';
+    var sebab = z.pc ? '' : z.diPic ? 'Kamu sendiri PIC ibadah ini, jadi kabari Coordinator.' : 'Nomor PIC ibadah ini belum terdaftar, jadi kabari Coordinator.';
     izinLapis.innerHTML = '<div class="izin-kotak">' +
       '<button type="button" class="izin-x" data-tutup aria-label="Tutup">' + IK.x + '</button>' +
       '<div class="izin-eb">Izin / tukar jadwal</div>' +
       '<h3 id="izinJudul">Berhalangan melayani?</h3>' +
       '<div class="izin-jd"><b>' + esc(z.peran) + '</b> · ' + esc(f.tgl) + '<br>' + esc(f.ibadah) + '</div>' +
-      '<p class="izin-inti">Mencari pengganti adalah <b>tanggung jawabmu sebagai Volunteer</b>. Hubungi ' + (pic ? 'PIC' : 'Coordinator') +
+      '<p class="izin-inti">Mencari pengganti adalah <b>tanggung jawabmu sebagai Volunteer</b>. Hubungi ' + lbl +
         ' setelah menemukan pengganti.</p>' +
       '<p class="izin-kec"><b>Kecuali special event</b> (Jumat Agung, Paskah, Anniversary JPCC, Natal, TWC &amp; Mission Trip): jangan cari sendiri, ' +
         'hubungi Tim People untuk mendapatkan rekomendasi nama pengganti yang harus kamu hubungi.</p>' +
       '<ol class="izin-lkh">' +
         '<li><b>Cari pengganti dulu.</b> Hubungi rekan sepelayanan dengan posisi yang sama, atau ajak tukar jadwal.</li>' +
         '<li><b>Sudah ada yang bersedia?</b> Kabari ' + kabari + ' beserta nama penggantinya supaya jadwal diperbarui.</li>' +
-        '<li><b>Sudah berusaha tapi belum ketemu?</b> Baru minta bantuan ' + (pic ? 'PIC' : 'Coordinator') + '.</li>' +
+        '<li><b>Sudah berusaha tapi belum ketemu?</b> Baru minta bantuan ' + lbl + '.</li>' +
       '</ol>' +
-      (pic
+      (tj
         ? '<div class="izin-sdh"><label for="izinNama">Nama pengganti yang sudah bersedia</label>' +
             '<input id="izinNama" type="text" autocomplete="off" maxlength="80" placeholder="Tulis nama penggantimu">' +
-            '<small id="izinHint">Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.</small>' +
-            '<a class="izin-wa" id="izinKabari" href="#" rel="noopener" aria-disabled="true">' + IKON_CHAT + 'Kabari PIC lewat WhatsApp</a></div>' +
-          '<div class="izin-blm"><a id="izinBantu" href="' + esc(linkIzin(z, '')) + '" rel="noopener">Sudah berusaha tapi belum ketemu? Minta bantuan PIC</a>' +
+            '<small id="izinHint">Pastikan dia sudah bilang bersedia sebelum kamu mengabari ' + lbl + '.</small>' +
+            '<a class="izin-wa" id="izinKabari" href="#" rel="noopener" aria-disabled="true">' + IKON_CHAT + 'Kabari ' + lbl + ' lewat WhatsApp</a>' +
+            (sebab ? '<small>' + esc(sebab) + ' ' + esc(tj.nm) + (tj.bagian ? ' (' + esc(tj.bagian) + ')' : '') + '.</small>' : '') + '</div>' +
+          '<div class="izin-blm"><a id="izinBantu" href="' + esc(linkIzin(z, '')) + '" rel="noopener">Sudah berusaha tapi belum ketemu? Minta bantuan ' + lbl + '</a>' +
             '<small>Pakai ini hanya kalau kamu sudah mencoba mencari pengganti.</small></div>'
         : '<div class="izin-sdh"><button type="button" class="izin-wa" data-ke="tim">Lihat kontak Coordinator</button>' +
-            '<small>Nomor PIC ibadah ini belum terdaftar, jadi kabari Coordinator lewat tab Tim &amp; kontak.</small></div>') +
+            '<small>' + esc(sebab) + ' Lihat tab Tim &amp; kontak.</small></div>') +
       '</div>';
     izinLapis.hidden = false;
     document.documentElement.classList.add('kunci');
@@ -1007,7 +1013,7 @@ var PARAM = window.__PARAM__;
     var nm = e.target.value.replace(/\s+/g, ' ').trim(), a = $('izinKabari');
     a.setAttribute('aria-disabled', nm ? 'false' : 'true');
     a.href = nm ? linkIzin(izinAktif, nm) : '#';
-    if (nm) { e.target.classList.remove('perlu'); var h = $('izinHint'); h.classList.remove('perlu'); h.textContent = 'Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.'; }
+    if (nm) { e.target.classList.remove('perlu'); var h = $('izinHint'); h.classList.remove('perlu'); h.textContent = 'Pastikan dia sudah bilang bersedia sebelum kamu mengabari ' + (izinAktif.lbl || 'PIC') + '.'; }
   });
   izinLapis.addEventListener('click', function (e) {
     if (e.target === izinLapis || e.target.closest('[data-tutup]')) { tutupIzin(); return; }
