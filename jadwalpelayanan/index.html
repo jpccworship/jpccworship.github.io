@@ -153,6 +153,23 @@
   .tag.segera { color: #fff; background: var(--c); border-color: var(--c); }
   .acara { font-size: 14px; color: var(--muted); }
   .os { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .05em; line-height: 1.5; color: #fff; background: #D93025; border-radius: 4px; padding: 0 5px; margin-left: 5px; vertical-align: 1px; }
+  /* jenis acara: Special event (izin lewat Tim People) vs Event (seperti ibadah biasa) */
+  .jn { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; line-height: 1.5; border-radius: 999px; padding: 0 7px; vertical-align: 1px; }
+  .jn.sp { background: #FBE4EE; color: #AC1356; }
+  .jn.ev { background: #E3F0FC; color: #1565C0; }
+  .choir-n { color: var(--muted); font-size: .88em; font-weight: 600; white-space: nowrap; }
+  /* ikon (i) penjelasan peran, mis. Co-MD */
+  .ip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 5px; padding: 0; border: 1.5px solid currentColor; border-radius: 50%;
+    background: transparent; color: var(--brand); font: italic 800 10px/1 Georgia, 'Times New Roman', serif; cursor: pointer; vertical-align: 1px; flex: none; }
+  .ip:hover, .ip[aria-expanded="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .ip-pop { position: fixed; z-index: 70; width: min(330px, calc(100vw - 24px)); background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 44px rgba(20, 10, 40, .24);
+    padding: 14px 16px 12px; font-size: 13.5px; line-height: 1.55; color: #3D3646; text-align: left; font-style: normal; font-weight: 400; animation: muncul .15s var(--ease); }
+  .ip-pop .jd { display: block; font-size: 14.5px; font-weight: 800; color: var(--ink); margin: 0 26px 6px 0; }
+  .ip-pop p { margin: 0 0 8px; }
+  .ip-pop ul { margin: 0; padding-left: 18px; }
+  .ip-pop li { margin: 3px 0; }
+  .ip-pop .ip-x { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+  .ip-pop .ip-x:hover { background: var(--soft); }
   .os::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #fff; margin-right: 3px; vertical-align: 1px; }
   .peran { font-size: 17px; font-weight: 800; margin-top: 4px; }
   .meta { font-size: 14px; color: #3D3646; margin-top: 2px; }
@@ -199,6 +216,7 @@
   .saring button.on .titik, .seg button.on .titik { box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
   .saring .sp { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #FBE4EE; color: #AC1356;
     font-size: 9.5px; font-weight: 800; letter-spacing: .06em; vertical-align: 1px; }
+  .saring .sp.ev { background: #E3F0FC; color: #1565C0; }
   .saring button.on .sp { background: rgba(255,255,255,.25); color: #fff; }
   .aku { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #4A4155; margin: 0 0 8px; min-height: 20px; }
   .aku .lbl-titik { display: inline-flex; align-items: center; }
@@ -218,6 +236,8 @@
     font-size: 12px; font-weight: 700; border-right: 1px solid var(--line); border-bottom: 2px solid var(--c); vertical-align: bottom; }
   table.g thead th.h1 { background: var(--c); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .03em; border-left: 1px solid rgba(255,255,255,.35); }
   table.g thead th.h1.sp { background: #AC1356; }
+  table.g thead th.h1.ev { background: #1565C0; }
+  table.g thead th.h1 .jn { margin-left: 8px; background: rgba(255,255,255,.24); color: #fff; font-size: 9.5px; }
   table.g thead th.h2 { background: #F3EFFA; color: var(--muted); font-size: 11px; font-style: italic; font-weight: 600; border-bottom: 1px solid #fff; }
   table.g thead th.h2.sp { background: #FBE4EE; }
   table.g thead th.h3 { background: var(--bg-c, #fff); font-weight: 800; font-size: 13px; color: var(--ink); border-left: 1px solid rgba(0,0,0,.08); }
@@ -425,6 +445,16 @@
   .izin-wa.kal-hp { margin-top: 16px; background: var(--brand); }
   .izin-wa.kal-hp svg { width: 19px; height: 19px; }
   .kal-ket { display: block; margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .kal-pilih { display: grid; gap: 10px; margin-top: 14px; }
+  .kal-opsi { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1.5px solid #DCD3EC; border-radius: 14px; background: #fff; color: var(--ink);
+    font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s; }
+  .kal-opsi:hover { border-color: var(--brand); background: #F7F4FC; }
+  .kal-opsi .no { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .kal-opsi b { display: block; font-size: 15px; }
+  .kal-opsi small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+  .kal-opsi.mati { cursor: default; opacity: .65; background: var(--soft); border-style: dashed; }
+  .kal-opsi.mati:hover { border-color: #DCD3EC; background: var(--soft); }
+  .kal-opsi.mati .no { background: #B9B2C4; }
   .kal-ok { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #E6F4EA; color: #0B5A2A; font-size: 13px; font-weight: 700; }
   @media (max-width: 560px) {
     .izin-lapis { align-items: flex-end; padding: 0; }
@@ -729,11 +759,34 @@ var PARAM = window.__PARAM__;
       .filter(String).join('\n');
     return { t: 'Pelayanan ' + mn + ' · ' + peran, a: a, b: b, l: x[5] || '', d: det, u: x[0] + '|' + mn + '|' + x[5] + '|' + x[6] + '|' + peran };
   }
-  function linkKalender(x, mn, peran, ket) {
-    var k = acaraKalender(x, mn, peran, ket), jam = k.a.length > 8;
+  // jadwal latihan dari teks Latihan, mis. "Sabtu 09.00–11.00 · Practice Room (Studio Atas)":
+  // tanggalnya = hari itu sebelum (atau sama dengan) tanggal pelayanan; tanpa nama hari dianggap Sabtu
+  var HARI_IDX = { minggu: 0, senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, sabtu: 6 };
+  function latihanKalender(x, mn, peran) {
+    var s = String(x[8] || '').replace(/\s+/g, ' ').trim();
+    if (!s || /tanpa latihan|tidak ada latihan|^[-–—]+$/i.test(s)) return { k: null, ket: 'Tidak ada jadwal latihan untuk ibadah ini.' };
+    var m = /(\d{1,2})[.:](\d{2})(?:\s*(?:[–—-]|s\.?\s?d\.?|sampai)\s*(\d{1,2})[.:](\d{2}))?/i.exec(s);
+    if (!m) return { k: null, ket: 'Jam latihan belum tertulis (' + s + ').' };
+    var hr = /\b(minggu|senin|selasa|rabu|kamis|jum'?at|sabtu)\b/i.exec(s), tgt = hr ? HARI_IDX[hr[1].toLowerCase().replace("'", '')] : 6;
+    var d = tglObj(x[0]), dp = tglObj(x[0]);
+    d.setDate(d.getDate() - ((d.getDay() - tgt + 7) % 7));
+    var tg = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    var mulai = Number(m[1]) * 60 + Number(m[2]), akhir = m[3] ? Number(m[3]) * 60 + Number(m[4]) : mulai + 120;
+    if (akhir <= mulai) akhir = mulai + 120;
+    akhir = Math.min(akhir, 23 * 60 + 59);
+    var jm = function (v) { return pad(Math.floor(v / 60)) + pad(v % 60); };
+    var tempat = s.indexOf('·') >= 0 ? s.slice(s.indexOf('·') + 1).trim() : '';
+    var det = ['Latihan untuk pelayanan ' + HARI_PJG[dp.getDay()] + ', ' + dp.getDate() + ' ' + BULAN[dp.getMonth()] + ' ' + dp.getFullYear(),
+      x[2] + (x.os ? ' (OS)' : '') + (x[3] ? ' · ' + x[3] : ''), x[5] + ' · ' + x[6], 'Latihan: ' + s].filter(String).join('\n');
+    return { tempat: tempat, k: { t: 'Latihan ' + mn + ' · ' + peran, a: tg + 'T' + jm(mulai), b: tg + 'T' + jm(akhir), l: tempat || x[5] || '', d: det,
+      u: x[0] + '|' + mn + '|' + x[5] + '|' + x[6] + '|' + peran + '|latihan' } };
+  }
+  function linkDariK(k) {
+    var jam = k.a.length > 8;
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(k.t) +
       '&dates=' + k.a + (jam ? '00' : '') + '/' + k.b + (jam ? '00' : '') + '&ctz=Asia/Jakarta&location=' + encodeURIComponent(k.l) + '&details=' + encodeURIComponent(k.d);
   }
+  function linkKalender(x, mn, peran, ket) { return linkDariK(acaraKalender(x, mn, peran, ket)); }
   // file kalender (.ics) untuk aplikasi kalender di HP (Apple Calendar, Google Calendar, Samsung Calendar)
   function icsKalender(k) {
     var utc = function (v) {   // WIB (UTC+7) -> UTC
@@ -825,11 +878,11 @@ var PARAM = window.__PARAM__;
       var tag = sel === 0 ? 'Hari ini' : sel === 1 ? 'Besok' : sel <= 6 ? sel + ' hari lagi' : '';
       var tim = (perSlot[s] || []).slice().sort(function (a, b) { return a[3] - b[3]; });
       var timHtml = tim.map(function (t) {
-        return '<div><span class="r">' + esc(t[2]) + '</span><span class="' + (t[1] === d.i ? 'saya' : '') + '">' + esc(DATA.nama[t[1]]) +
+        return '<div><span class="r">' + labelPeran(t[2]) + '</span><span class="' + (t[1] === d.i ? 'saya' : '') + '">' + (t[2] === 'Choir' ? choirHtml(DATA.nama[t[1]]) : esc(DATA.nama[t[1]])) +
           (t[5] ? ' <small>(' + esc(t[5]) + ')</small>' : '') + '</span></div>';
       }).join('');
       var peran = perS[s].join(', ');
-      IZIN[s] = { pc: picSlot(s, d.i, ketS[s]), x: x, mn: mn, peran: peran, dt: dt, saya: d.n, ket: ketS[s],
+      IZIN[s] = { s: s, i: d.i, pc: picSlot(s, d.i, ketS[s]), x: x, mn: mn, peran: peran, dt: dt, saya: d.n, ket: ketS[s], hanyaPic: perS[s].every(function (r) { return /^PIC/.test(r); }),
         diPic: (perSlot[s] || []).some(function (t) { return /^PIC/.test(t[2]) && t[1] === d.i; }) };   // dia sendiri PIC ibadah itu
       var izin = '<button type="button" class="izin" data-izin="' + s + '">' + IK.tukar +
         '<span class="pjg">Izin / tukar jadwal</span><span class="pdk">Izin / tukar</span></button>';
@@ -837,7 +890,7 @@ var PARAM = window.__PARAM__;
         '<div class="tgl"><div class="h">' + HARI[dt.getDay()] + '</div><div class="a">' + dt.getDate() + '</div></div>' +
         '<div class="isi">' +
           '<div class="b1"><span class="chip">' + esc(mn) + '</span><span class="acara">' + esc(x[2]) + (x.os ? '<span class="os" title="OS · live streaming">OS</span>' : '') + esc(x[3] ? '  ·  ' + x[3] : '') + '</span>' +
-            (idx === 0 ? '<span class="tag">Berikutnya</span>' : '') + (tag ? '<span class="tag' + (sel <= 1 ? ' segera' : '') + '">' + tag + '</span>' : '') + '</div>' +
+            tagJenis(x) + (idx === 0 ? '<span class="tag">Berikutnya</span>' : '') + (tag ? '<span class="tag' + (sel <= 1 ? ' segera' : '') + '">' + tag + '</span>' : '') + '</div>' +
           '<div class="peran">' + esc(peran) + '</div>' +
           '<div class="meta">' + esc(x[5]) + ' · ' + esc(x[6]) + (x[7] ? ' · Call time ' + esc(x[7]) : '') + '</div>' +
           (x[8] ? '<div class="meta2">Latihan ' + esc(x[8]) + '</div>' : '') +
@@ -867,9 +920,54 @@ var PARAM = window.__PARAM__;
   }
   var HARI_PJG = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var IZIN = {};   // slot -> bahan pop-up Izin / tukar jadwal (diisi saat kartu jadwal digambar)
-  // special event: pengganti tidak dicari sendiri, minta rekomendasi nama ke Tim People
-  var RE_SPESIAL = /jumat\s*agung|good\s*friday|paskah|easter|anniversary|natal|christmas|\btwc\b|mission\s*trip/i;
-  function spesialKah(x) { return x[4] === 'Special event' || RE_SPESIAL.test(String(x[2] || '') + ' ' + String(x[3] || '')); }
+  // special event (Jumat Agung, Paskah, Natal, TWC, Anniversary, 17 Agustusan, event keluar): pengganti tidak dicari sendiri, minta rekomendasi nama ke Tim People.
+  // Jenis "Event" (mis. TBN, Lead Together) = seperti ibadah biasa. Nama acara hanya dipakai untuk kolom yang jenisnya masih Reguler.
+  var RE_SPESIAL = /jumat\s*agung|good\s*friday|paskah|easter|anniversary|\bnatal\b|christmas|\btwc\b|mission\s*trip|17\s*agustus|kemerdekaan|\bundangan\b/i;
+  function spesialKah(x) { return x[4] === 'Special event' || (x[4] !== 'Event' && RE_SPESIAL.test(String(x[2] || '') + ' ' + String(x[3] || ''))); }
+  function tagJenis(x) { return spesialKah(x) ? '<span class="jn sp" title="Izin / tukar jadwal lewat Tim People">Special event</span>' : x[4] === 'Event' ? '<span class="jn ev">Event</span>' : ''; }
+  // penjelasan singkat peran: ikon (i) di samping nama peran (tabel jadwal & "Lihat tim")
+  var INFO_PERAN = {
+    'Co-MD': '<span class="jd">Co-MD (Co-Music Director)</span>' +
+      '<p>MD berpengalaman yang <b>mendampingi Music Director</b> di ibadah ini, biasanya saat Music Director-nya sedang <b>MD Trainee</b>.</p>' +
+      '<p>Co-MD berperan sebagai <b>mentor</b> dengan prinsip <b>&ldquo;You do, I help&rdquo;</b>: MD yang menjalankan semuanya, Co-MD siap membantu dan memberi masukan kalau MD membutuhkan.</p>' +
+      '<p>Pendampingannya mencakup:</p><ul><li>Menyusun setlist lagu saat diskusi dengan WL.</li><li>Latihan sampai ibadah selesai: arahan musik, transisi, dan dinamika.</li>' +
+      '<li>Memberi masukan setelah pelayanan untuk perkembangan MD.</li></ul>'
+  };
+  function labelPeran(p) {
+    return esc(p) + (INFO_PERAN[p] ? '<button type="button" class="ip" data-infoperan="' + esc(p) + '" aria-label="Apa itu ' + esc(p) + '?" aria-expanded="false">i</button>' : '');
+  }
+  var ipPop = null, ipBtn = null;
+  function tutupInfoPeran() {
+    if (ipPop) { ipPop.remove(); ipPop = null; }
+    if (ipBtn) { ipBtn.setAttribute('aria-expanded', 'false'); ipBtn = null; }
+  }
+  function bukaInfoPeran(b) {
+    var sama = ipBtn === b;
+    tutupInfoPeran();
+    if (sama) return;
+    ipBtn = b; b.setAttribute('aria-expanded', 'true');
+    ipPop = document.createElement('div');
+    ipPop.className = 'ip-pop'; ipPop.setAttribute('role', 'dialog'); ipPop.setAttribute('aria-label', b.getAttribute('aria-label'));
+    ipPop.innerHTML = '<button type="button" class="ip-x" aria-label="Tutup">×</button>' + INFO_PERAN[b.getAttribute('data-infoperan')];
+    document.body.appendChild(ipPop);
+    var r = b.getBoundingClientRect(), w = ipPop.offsetWidth, hh = ipPop.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var kiri = Math.max(12, Math.min(r.left - 12, vw - w - 12)), atas = r.bottom + 8;
+    if (atas + hh > vh - 12 && r.top - hh - 8 > 12) atas = r.top - hh - 8;
+    ipPop.style.left = kiri + 'px'; ipPop.style.top = Math.max(12, atas) + 'px';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-infoperan]');
+    if (b) { e.preventDefault(); e.stopPropagation(); bukaInfoPeran(b); return; }
+    if (ipPop && (!ipPop.contains(e.target) || e.target.closest('.ip-x'))) tutupInfoPeran();
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupInfoPeran(); });
+  window.addEventListener('scroll', function (e) { if (ipPop && !ipPop.contains(e.target)) tutupInfoPeran(); }, true);
+  window.addEventListener('resize', tutupInfoPeran);
+  // Choir = teks bebas; estimasi "(±25 orang)" ditampilkan kecil
+  function choirHtml(n) {
+    var m = /^(.*?)\s*\(\s*±?\s*(\d+)\s*orang\s*\)\s*$/i.exec(String(n || ''));
+    return m ? esc(m[1]) + ' <span class="choir-n">±' + m[2] + ' orang</span>' : esc(n);
+  }
   // Tim People yang terkait: Coordinator ministry / campus & posisinya; kalau tidak ketemu, bagian Scheduling
   function kontakPeople(z) {
     var tim = (DATA.tim || []).filter(function (t) { return t[3]; });
@@ -901,7 +999,7 @@ var PARAM = window.__PARAM__;
     var x = z.x, dt = z.dt;
     return {
       tgl: HARI_PJG[dt.getDay()] + ', ' + dt.getDate() + ' ' + BULAN[dt.getMonth()] + ' ' + dt.getFullYear(),
-      ibadah: [z.mn, x[5] + (x[6] && x[6] !== 'Semua service' ? ' ' + x[6] : ''), x[4] === 'Special event' ? x[2] : ''].filter(String).join(' · ')
+      ibadah: [z.mn, x[5] + (x[6] && x[6] !== 'Semua service' ? ' ' + x[6] : ''), x[4] === 'Special event' || x[4] === 'Event' ? x[2] : ''].filter(String).join(' · ')
     };
   }
   // pengganti diisi = kabari PIC; kosong = sudah berusaha tapi belum ketemu, minta bantuan PIC
@@ -923,37 +1021,66 @@ var PARAM = window.__PARAM__;
     var z = IZIN[s];
     if (!z) return;
     izinAktif = z;
-    if (spesialKah(z.x)) return bukaIzinSpesial(z);
-    // PIC ibadah itu belum punya nomor, atau dia sendiri PIC-nya: langsung ke Coordinator yang sesuai (tab Tim & kontak)
-    z.ko = z.pc ? null : kontakPeople(z);
-    z.lbl = z.pc ? 'PIC' : 'Coordinator';
-    var f = infoIzin(z), tj = z.pc || z.ko, lbl = z.lbl;
-    var kabari = z.pc ? 'PIC ibadah ini, <b>' + esc(tj.nm) + '</b>,' : tj ? 'Coordinator-mu, <b>' + esc(tj.nm) + '</b>,' : '<b>Coordinator</b> campus / ministry-mu';
-    var sebab = z.pc ? '' : z.diPic ? 'Kamu sendiri PIC ibadah ini, jadi kabari Coordinator.' : 'Nomor PIC ibadah ini belum terdaftar, jadi kabari Coordinator.';
+    if (spesialKah(z.x)) return bukaIzinSpesial(z);   // hanya special event yang lewat Tim People
+    if (z.diPic) return bukaIzinPic(z);   // PIC ibadah itu: pergantiannya diatur sendiri (tidak lewat Tim People)
+    // ibadah biasa & Event: cari pengganti sendiri, lalu kabari PIC ibadahnya (tidak lewat Tim People)
+    z.ko = null; z.lbl = 'PIC';
+    var f = infoIzin(z), tj = z.pc, lain = namaPicLain(z);
+    var kabari = tj ? 'PIC ibadah ini, <b>' + esc(tj.nm) + '</b>,' : lain ? 'PIC ibadah ini (<b>' + esc(lain) + '</b>)' : '<b>PIC ibadah ini</b>';
     izinLapis.innerHTML = '<div class="izin-kotak">' +
       '<button type="button" class="izin-x" data-tutup aria-label="Tutup">' + IK.x + '</button>' +
-      '<div class="izin-eb">Izin / tukar jadwal</div>' +
+      '<div class="izin-eb">Izin / tukar jadwal' + (z.x[4] === 'Event' ? ' · Event' : '') + '</div>' +
       '<h3 id="izinJudul">Berhalangan melayani?</h3>' +
       '<div class="izin-jd"><b>' + esc(z.peran) + '</b> · ' + esc(f.tgl) + '<br>' + esc(f.ibadah) + '</div>' +
-      '<p class="izin-inti">Mencari pengganti adalah <b>tanggung jawabmu sebagai Volunteer</b>. Hubungi ' + lbl +
-        ' setelah menemukan pengganti.</p>' +
-      '<p class="izin-kec"><b>Kecuali special event</b> (Jumat Agung, Paskah, Anniversary JPCC, Natal, TWC &amp; Mission Trip): jangan cari sendiri, ' +
-        'hubungi Tim People untuk mendapatkan rekomendasi nama pengganti yang harus kamu hubungi.</p>' +
+      '<p class="izin-inti">Mencari pengganti adalah <b>tanggung jawabmu sebagai Volunteer</b>. Setelah ada pengganti, kabari PIC ibadah ini; tidak perlu lewat Tim People.</p>' +
+      '<p class="izin-kec"><b>Kecuali special event</b> (Jumat Agung, Paskah, Natal, TWC, Anniversary JPCC, 17 Agustusan &amp; event di luar seperti undangan / mission trip): ' +
+        'jangan cari sendiri, hubungi Tim People untuk mendapatkan rekomendasi nama pengganti yang harus kamu hubungi.</p>' +
       '<ol class="izin-lkh">' +
         '<li><b>Cari pengganti dulu.</b> Hubungi rekan sepelayanan dengan posisi yang sama, atau ajak tukar jadwal.</li>' +
         '<li><b>Sudah ada yang bersedia?</b> Kabari ' + kabari + ' beserta nama penggantinya supaya jadwal diperbarui.</li>' +
-        '<li><b>Sudah berusaha tapi belum ketemu?</b> Baru minta bantuan ' + lbl + '.</li>' +
+        '<li><b>Sudah berusaha tapi belum ketemu?</b> Baru minta bantuan PIC.</li>' +
       '</ol>' +
       (tj
         ? '<div class="izin-sdh"><label for="izinNama">Nama pengganti yang sudah bersedia</label>' +
             '<input id="izinNama" type="text" autocomplete="off" maxlength="80" placeholder="Tulis nama penggantimu">' +
-            '<small id="izinHint">Pastikan dia sudah bilang bersedia sebelum kamu mengabari ' + lbl + '.</small>' +
-            '<a class="izin-wa" id="izinKabari" href="#" rel="noopener" aria-disabled="true">' + IKON_CHAT + 'Kabari ' + lbl + ' lewat WhatsApp</a>' +
-            (sebab ? '<small>' + esc(sebab) + ' ' + esc(tj.nm) + (tj.bagian ? ' (' + esc(tj.bagian) + ')' : '') + '.</small>' : '') + '</div>' +
-          '<div class="izin-blm"><a id="izinBantu" href="' + esc(linkIzin(z, '')) + '" rel="noopener">Sudah berusaha tapi belum ketemu? Minta bantuan ' + lbl + '</a>' +
+            '<small id="izinHint">Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.</small>' +
+            '<a class="izin-wa" id="izinKabari" href="#" rel="noopener" aria-disabled="true">' + IKON_CHAT + 'Kabari PIC lewat WhatsApp</a></div>' +
+          '<div class="izin-blm"><a id="izinBantu" href="' + esc(linkIzin(z, '')) + '" rel="noopener">Sudah berusaha tapi belum ketemu? Minta bantuan PIC</a>' +
             '<small>Pakai ini hanya kalau kamu sudah mencoba mencari pengganti.</small></div>'
-        : '<div class="izin-sdh"><button type="button" class="izin-wa" data-ke="tim">Lihat kontak Coordinator</button>' +
-            '<small>' + esc(sebab) + ' Lihat tab Tim &amp; kontak.</small></div>') +
+        : '<div class="izin-sdh"><small>Nomor WhatsApp PIC ibadah ini belum terdaftar di sini. Hubungi ' + (lain ? '<b>' + esc(lain) + '</b>' : 'PIC ibadahmu') +
+            ' langsung, mis. lewat grup pelayanan.</small></div>') +
+      '</div>';
+    izinLapis.hidden = false;
+    document.documentElement.classList.add('kunci');
+  }
+  // nama PIC lain di ibadah itu (selain dirinya)
+  function namaPicLain(z) {
+    var nm = [];
+    (perSlot[z.s] || []).forEach(function (t) {
+      var n = DATA.nama[t[1]];
+      if (/^PIC/.test(t[2]) && t[1] !== z.i && nm.indexOf(n) < 0) nm.push(n);
+    });
+    return nm.join(' / ');
+  }
+  // PIC berhalangan: pergantiannya diatur sendiri (mis. tukar dengan sesama PIC), tidak perlu lewat Tim People
+  function pesanPic(z) {
+    var f = infoIzin(z);
+    return 'Halo, saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + z.peran + '. Bisa gantikan atau tukar jadwal dengan saya? Terima kasih 🙏';
+  }
+  function bukaIzinPic(z) {
+    var f = infoIzin(z), lain = namaPicLain(z);
+    izinLapis.innerHTML = '<div class="izin-kotak">' +
+      '<button type="button" class="izin-x" data-tutup aria-label="Tutup">' + IK.x + '</button>' +
+      '<div class="izin-eb">Izin / tukar jadwal · PIC</div>' +
+      '<h3 id="izinJudul">Berhalangan melayani?</h3>' +
+      '<div class="izin-jd"><b>' + esc(z.peran) + '</b> · ' + esc(f.tgl) + '<br>' + esc(f.ibadah) + '</div>' +
+      '<p class="izin-inti">Kamu <b>PIC</b> ibadah ini, jadi pergantiannya <b>kamu atur sendiri</b>; tidak perlu lewat Tim People.</p>' +
+      '<ol class="izin-lkh">' +
+        '<li><b>Cari pengganti</b> untuk ' + (z.hanyaPic ? 'posisi PIC-mu (mis. sesama PIC)' : 'semua peranmu (' + esc(z.peran) + ')') + ', atau ajak tukar jadwal.</li>' +
+        '<li><b>Sudah sepakat?</b> Pergantiannya kalian atur sendiri.</li>' +
+      '</ol>' +
+      '<div class="izin-sdh"><a class="izin-wa" id="izinPic" href="https://wa.me/?text=' + encodeURIComponent(pesanPic(z)) + '" rel="noopener">' + IKON_CHAT + 'Ajak tukar lewat WhatsApp</a>' +
+        '<small>Pilih kontak yang mau kamu ajak; pesannya sudah terisi.' + (lain ? ' PIC lain di ibadah ini: ' + esc(lain) + '.' : '') + '</small></div>' +
       '</div>';
     izinLapis.hidden = false;
     document.documentElement.classList.add('kunci');
@@ -984,28 +1111,58 @@ var PARAM = window.__PARAM__;
     document.documentElement.classList.add('kunci');
   }
   function tutupIzin() {
-    izinLapis.hidden = true; izinLapis.innerHTML = ''; izinAktif = null; kalAktif = null;
+    izinLapis.hidden = true; izinLapis.innerHTML = ''; izinAktif = null; kalAktif = null; kalPilih = null;
     document.documentElement.classList.remove('kunci');
   }
-  // HP: pilih simpan ke aplikasi kalender di HP (bukan akun Google yang sedang login di browser)
-  var kalAktif = null;
+  // tombol kalender: pilih dulu 1) jadwal latihan atau 2) jadwal pelayanan
+  var kalAktif = null, kalPilih = null;
+  function waktuK(k) {
+    var d = new Date(Number(k.a.slice(0, 4)), Number(k.a.slice(4, 6)) - 1, Number(k.a.slice(6, 8)));
+    var tgl = HARI_PJG[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+    return k.a.length > 8 ? tgl + ' · ' + k.a.slice(9, 11) + '.' + k.a.slice(11, 13) + '–' + k.b.slice(9, 11) + '.' + k.b.slice(11, 13) + ' WIB' : tgl;
+  }
   function bukaKalender(s) {
     var z = IZIN[s];
     if (!z) return;
-    var k = acaraKalender(z.x, z.mn, z.peran, z.ket), f = infoIzin(z);
-    kalAktif = k;
-    var jam = k.a.length > 8 ? k.a.slice(9, 11) + '.' + k.a.slice(11, 13) + '–' + k.b.slice(9, 11) + '.' + k.b.slice(11, 13) + ' WIB' : 'Seharian';
+    var x = z.x, kp = acaraKalender(x, z.mn, z.peran, z.ket), lt = latihanKalender(x, z.mn, z.peran), f = infoIzin(z), hp = HP_IOS || HP_ANDROID;
+    kalAktif = null;
+    kalPilih = { s: s, l: lt.k, p: kp,
+      sub: { l: lt.k ? waktuK(lt.k) + (lt.tempat ? ' · ' + lt.tempat : '') : lt.ket, p: f.tgl + (x[7] ? ' · Call time ' + x[7] : '') + ' · ' + f.ibadah } };
+    var opsi = function (kode, no, judul) {
+      var k = kalPilih[kode], isi = '<span class="no">' + no + '</span><span><b>' + judul + '</b><small>' + esc(kalPilih.sub[kode]) + '</small></span>';
+      if (!k) return '<div class="kal-opsi mati">' + isi + '</div>';
+      return hp ? '<button type="button" class="kal-opsi" data-kalpilih="' + kode + '">' + isi + '</button>'
+        : '<a class="kal-opsi" href="' + esc(linkDariK(k)) + '" target="_blank" rel="noopener" data-kalweb>' + isi + '</a>';
+    };
     izinLapis.innerHTML = '<div class="izin-kotak">' +
       '<button type="button" class="izin-x" data-tutup aria-label="Tutup">' + IK.x + '</button>' +
       '<div class="izin-eb kal-eb">Simpan ke kalender</div>' +
+      '<h3 id="izinJudul">Simpan jadwal yang mana?</h3>' +
+      '<div class="izin-jd"><b>' + esc(z.peran) + '</b> · ' + esc(f.tgl) + '<br>' + esc(f.ibadah) + '</div>' +
+      '<div class="kal-pilih">' + opsi('l', 1, 'Jadwal latihan') + opsi('p', 2, 'Jadwal pelayanan') + '</div>' +
+      '<small class="kal-ket">' + (hp ? 'Pilih salah satu, lalu simpan ke aplikasi kalender di HP. Ulangi untuk menyimpan yang satunya.' :
+        'Terbuka di Google Calendar (tab baru). Ulangi untuk menyimpan yang satunya.') + '</small>' +
+      '</div>';
+    izinLapis.hidden = false;
+    document.documentElement.classList.add('kunci');
+  }
+  // HP: simpan ke aplikasi kalender di HP (bukan akun Google yang sedang login di browser)
+  function bukaKalenderHP(kode) {
+    var k = kalPilih && kalPilih[kode];
+    if (!k) return;
+    kalAktif = k;
+    izinLapis.innerHTML = '<div class="izin-kotak">' +
+      '<button type="button" class="izin-x" data-tutup aria-label="Tutup">' + IK.x + '</button>' +
+      '<div class="izin-eb kal-eb">Simpan ke kalender · ' + (kode === 'l' ? 'Latihan' : 'Pelayanan') + '</div>' +
       '<h3 id="izinJudul">' + esc(k.t) + '</h3>' +
-      '<div class="izin-jd">' + esc(f.tgl) + ' · ' + esc(jam) + '<br>' + esc(f.ibadah) + '</div>' +
+      '<div class="izin-jd">' + esc(kalPilih.sub[kode]) + '</div>' +
       '<button type="button" class="izin-wa kal-hp" id="kalHP">' + IK.kal + 'Simpan ke kalender HP</button>' +
       '<small class="kal-ket">' + (HP_IOS ? 'Terbuka di aplikasi <b>Kalender</b> iPhone. Ketuk <b>Tambahkan</b> / <b>Add</b>.' :
         'File jadwal (.ics) terunduh. Ketuk <b>Buka</b> (atau notifikasi unduhan), lalu pilih <b>Google Calendar</b> / <b>Samsung Calendar</b>. Akun kalendernya dipilih di aplikasi.') + '</small>' +
       '<p class="kal-ok" id="kalOK" hidden></p>' +
-      '<div class="izin-blm"><a id="kalWeb" href="' + esc(linkKalender(z.x, z.mn, z.peran, z.ket)) + '" target="_blank" rel="noopener">Buka di Google Calendar (browser)</a>' +
+      '<div class="izin-blm"><a id="kalWeb" href="' + esc(linkDariK(k)) + '" target="_blank" rel="noopener">Buka di Google Calendar (browser)</a>' +
         '<small>Kalau yang terbuka akun Google lain (mis. akun kantor), ganti akunnya dulu di foto profil kanan atas.</small></div>' +
+      '<div class="izin-blm"><button type="button" class="kelink" data-kalbalik>‹ Pilih jadwal lain</button></div>' +
       '</div>';
     izinLapis.hidden = false;
     document.documentElement.classList.add('kunci');
@@ -1025,7 +1182,10 @@ var PARAM = window.__PARAM__;
       if (ok) { ok.hidden = false; ok.textContent = HP_IOS ? 'Membuka Kalender…' : 'File terunduh. Buka filenya untuk menyimpan ke kalender.'; }
       return;
     }
-    if (e.target.closest('#kalWeb')) { setTimeout(tutupIzin, 0); return; }
+    var kpl = e.target.closest('[data-kalpilih]');
+    if (kpl) { bukaKalenderHP(kpl.getAttribute('data-kalpilih')); return; }
+    if (e.target.closest('[data-kalbalik]') && kalPilih) { bukaKalender(kalPilih.s); return; }
+    if (e.target.closest('#kalWeb') || e.target.closest('[data-kalweb]')) { setTimeout(tutupIzin, 0); return; }
     var k = e.target.closest('#izinKabari');
     if (k && k.getAttribute('aria-disabled') === 'true') {
       e.preventDefault();
@@ -1034,7 +1194,7 @@ var PARAM = window.__PARAM__;
       inp.focus();
       return;
     }
-    if (k || e.target.closest('#izinBantu') || e.target.closest('#izinPeople') || e.target.closest('[data-ke]')) setTimeout(tutupIzin, 0);   // WhatsApp terbuka di tab baru
+    if (k || e.target.closest('#izinBantu') || e.target.closest('#izinPeople') || e.target.closest('#izinPic') || e.target.closest('[data-ke]')) setTimeout(tutupIzin, 0);   // WhatsApp terbuka di tab baru
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !izinLapis.hidden) tutupIzin(); });
 
@@ -1042,8 +1202,7 @@ var PARAM = window.__PARAM__;
     var iz = e.target.closest('[data-izin]');
     if (iz) { bukaIzin(Number(iz.getAttribute('data-izin'))); return; }
     var kl = e.target.closest('[data-kal]');
-    if (kl && (HP_IOS || HP_ANDROID)) { e.preventDefault(); bukaKalender(Number(kl.getAttribute('data-kal'))); return; }
-    if (kl) return;   // laptop: langsung ke Google Calendar (tab baru)
+    if (kl) { e.preventDefault(); bukaKalender(Number(kl.getAttribute('data-kal'))); return; }   // pilih dulu: jadwal latihan / jadwal pelayanan
     var b = e.target.closest('.timbtn');
     if (!b) return;
     var t = b.parentNode.nextElementSibling, buka = !t.classList.contains('buka');
@@ -1191,21 +1350,21 @@ var PARAM = window.__PARAM__;
     }
 
     // pilihan tanggal: satu tanggal (pas satu layar) atau sebulan penuh
-    var tgls = [], spTgl = {};
+    var tgls = [], spTgl = {}, evTgl = {};
     semuaKol.forEach(function (s) {
       var x = DATA.slot[s];
       if (tgls.indexOf(x[0]) < 0) tgls.push(x[0]);
-      if (x[4] === 'Special event') spTgl[x[0]] = x[2];
+      if (spesialKah(x)) spTgl[x[0]] = x[2]; else if (x[4] === 'Event' && !evTgl[x[0]]) evTgl[x[0]] = x[2];
     });
     if (pilihTgl !== 'semua' && tgls.indexOf(pilihTgl) < 0) pilihTgl = tanggalDefault(tgls);
     var satu = pilihTgl !== 'semua';
     tglBar.hidden = false;
     tglBar.innerHTML = '<span class="judul">Tanggal</span>' + tgls.map(function (t) {
       var d = tglObj(t);
-      var judul = [spTgl[t] ? 'Special event: ' + spTgl[t] : '', aku.tgl[t] ? 'Kamu melayani di tanggal ini' : ''].filter(String).join(' · ');
+      var judul = [spTgl[t] ? 'Special event: ' + spTgl[t] : evTgl[t] ? 'Event: ' + evTgl[t] : '', aku.tgl[t] ? 'Kamu melayani di tanggal ini' : ''].filter(String).join(' · ');
       return '<button type="button" data-t="' + t + '" class="' + (t === pilihTgl ? 'on' : '') + (t < hi ? ' lw' : '') + '"' + (judul ? ' title="' + esc(judul) + '"' : '') + '>' +
         HARI2[d.getDay()] + ', ' + d.getDate() + ' ' + BLN3[d.getMonth()].charAt(0) + BLN3[d.getMonth()].slice(1).toLowerCase() +
-        (spTgl[t] ? '<span class="sp">SPECIAL</span>' : '') + (aku.tgl[t] ? '<span class="titik"></span>' : '') + '</button>';
+        (spTgl[t] ? '<span class="sp">SPECIAL</span>' : evTgl[t] ? '<span class="sp ev">EVENT</span>' : '') + (aku.tgl[t] ? '<span class="titik"></span>' : '') + '</button>';
     }).join('') + '<button type="button" data-t="semua" class="' + (satu ? '' : 'on') + '">Sebulan penuh' +
       (tgls.some(function (t) { return aku.tgl[t]; }) ? '<span class="titik"></span>' : '') + '</button>';
     var kol = satu ? semuaKol.filter(function (s) { return DATA.slot[s][0] === pilihTgl; }) : semuaKol.slice();
@@ -1278,8 +1437,9 @@ var PARAM = window.__PARAM__;
     gAcara.forEach(function (g) {
       var x = DATA.slot[g.s];
       if (x[0] < hi) adaLewat = true;
-      h += '<th colspan="' + g.n + '" class="' + kls(g, 'h1') + (x[4] === 'Special event' ? ' sp' : '') + '"><span class="lbl">' +
-        (awalTgl[g.i] ? labelTgl(x[0]) + '  ·  ' : '') + esc(x[2]) + (x[3] ? '  ·  ' + esc(x[3]) : '') + '</span></th>';
+      h += '<th colspan="' + g.n + '" class="' + kls(g, 'h1') + (spesialKah(x) ? ' sp' : x[4] === 'Event' ? ' ev' : '') + '"><span class="lbl">' +
+        (awalTgl[g.i] ? labelTgl(x[0]) + '  ·  ' : '') + esc(x[2]) + (x[3] ? '  ·  ' + esc(x[3]) : '') + '</span>' +
+        (spesialKah(x) ? '<span class="jn">Special event</span>' : x[4] === 'Event' ? '<span class="jn">Event</span>' : '') + '</th>';
     });
     h += '</tr><tr>';
     gCamp.forEach(function (g) {
@@ -1306,13 +1466,13 @@ var PARAM = window.__PARAM__;
     urutPeran.forEach(function (p, r) {
       var baruGrup = r > 0 && peran[p].g !== grupSeb;   // garis tebal antar kelompok (Vocal / Musik / Koordinasi)
       grupSeb = peran[p].g;
-      h += '<tr' + (baruGrup ? ' class="g0"' : '') + '><th class="kiri">' + esc(p) + '</th>';
+      h += '<tr' + (baruGrup ? ' class="g0"' : '') + '><th class="kiri">' + labelPeran(p) + '</th>';
       kol.forEach(function (s, j) {
         var nm = isi[s + '|' + p] || [], x = DATA.slot[s];
         var punyaSaya = saya && nm.some(function (o) { return norm(o.n) === saya; });
         h += '<td class="' + (awalTgl[j] ? 'awaltgl ' : '') + (awalKls[j] ? 'awalkls ' : '') + (x[0] < hi ? 'lw ' : '') + (punyaSaya ? 'saya' : '') + '">' +
           nm.map(function (o, k) {
-            if (p === 'Choir') return '<span class="o">' + esc(o.n) + (o.k ? ' <small class="ket">' + esc(o.k) + '</small>' : '') + (k < nm.length - 1 ? ',' : '') + '</span>';   // teks bebas, bukan nama orang
+            if (p === 'Choir') return '<span class="o">' + choirHtml(o.n) + (o.k ? ' <small class="ket">' + esc(o.k) + '</small>' : '') + (k < nm.length - 1 ? ',' : '') + '</span>';   // teks bebas, bukan nama orang
             return '<span class="o"><span class="nm' + (saya && norm(o.n) === saya ? ' aku-nm' : '') + '" role="button" tabindex="0" data-n="' + esc(o.n) + '" title="Lihat semua jadwal ' + esc(o.n) + '">' + esc(o.n) + '</span>' +
               (o.k ? ' <small class="ket">' + esc(o.k) + '</small>' : '') + (k < nm.length - 1 ? ',' : '') + '</span>';
           }).join(' ') + '</td>';
