@@ -169,6 +169,7 @@
   .sel.f-asing, .sel.f-blok { background: var(--badbg); color: var(--bad); font-weight: 700; }
   .sel.f-blok span { text-decoration: line-through; }
   .sel.f-bentrok { background: #FFE3C2; color: #8A3D00; font-weight: 700; }
+  .sel.f-dobel { background: #FFF1E0; color: #8A3D00; font-weight: 700; box-shadow: inset 0 0 0 1.5px #F0B57A; }
   .sel.f-turut { background: #EDE4FB; color: var(--brand); font-weight: 700; }
   .sel.f-lebih { background: #FFFBDD; color: #4F4200; }
   .sel.sama { box-shadow: inset 0 0 0 2px #1E88E5; }
@@ -662,7 +663,7 @@ function ketDaftar(c, i) {
 }
 
 /* ---------- indeks tugas (draft semua ministry + terbit) & tanda menurut rumus spreadsheet ---------- */
-var IX = { orang: {}, bentrok: {}, lebih: {}, turut: {} };
+var IX = { orang: {}, bentrok: {}, dobel: {}, lebih: {}, turut: {} };
 function svInfo(sv, eks) {
   sv = String(sv || '');
   if (eks) return { cp: 'X|' + sv, lo: 0, hi: -1, eks: true };   // event eksternal: sehari penuh di luar campus (lokasi sama = event yang sama, tidak bentrok)
@@ -673,6 +674,8 @@ function svInfo(sv, eks) {
 }
 /* dua service di tanggal yang sama bentrok kalau campus-nya beda, nomor ibadahnya tumpang tindih, atau salah satunya event eksternal */
 function svBentrok(a, b, ea, eb) { var x = svInfo(a, ea), y = svInfo(b, eb); return !!x && !!y && (x.cp !== y.cp || (x.lo <= y.hi && x.hi >= y.lo)); }
+/* dua service di campus yang sama & hari yang sama yang jamnya tidak bertabrakan, mis. SH 1-2 lalu SH 3-4 (melayani berlanjut) */
+function svDobel(a, b) { var x = svInfo(a), y = svInfo(b); return !!x && !!y && x.cp === y.cp && !(x.lo <= y.hi && x.hi >= y.lo); }
 function kolEks(c) { return evKah(c.jenis) && c.lk === 'Eksternal'; }
 function svEf(sv, kh) { return kh ? kh.slice(0, 2) + ' ' + kh.slice(2) : sv; }
 function indeks() {
@@ -694,7 +697,7 @@ function indeks() {
     var lanjut = evKah(s.jenis) && /hari\s*([2-9]|[1-9]\d)\s*(dari|\/)/i.test(s.cat);
     s.tim.forEach(function (x) { if (x[1]) catat(kn(x[1]), { t: s.t, mn: s.mn, sv: s.sv || s.acara, eks: kolEks(s), acara: s.acara, ef: svEf(s.sv, x[2]), peran: x[0], src: 'terbit', kolId: 'T' + s.k, i: -1, slot: s.k, lanjut: lanjut, g: '' }); });
   });
-  var B = {}, L = {}, T = {};
+  var B = {}, L = {}, T = {}, DB = {};
   Object.keys(O).forEach(function (k) {
     var E = O[k].filter(function (e) { return !e.choir; }), perT = {};
     E.forEach(function (e) { if (svInfo(e.ef, e.eks)) (perT[e.t] = perT[e.t] || []).push(e); });
@@ -702,6 +705,13 @@ function indeks() {
       var a = perT[t], kena = [];
       a.forEach(function (x) { if (a.some(function (y) { return y.slot !== x.slot && svBentrok(x.ef, y.ef, x.eks, y.eks); })) kena.push(x); });
       if (kena.length) B[t + '|' + k] = kena;
+    });
+    // melayani 2 service atau lebih di hari yang sama (campus sama, jam tidak bertabrakan). PIC, Choir & Kids tidak dihitung
+    var perD = {};
+    E.forEach(function (e) { if (!e.pic && !e.eks && e.mn !== 'Kids' && svInfo(e.ef)) (perD[e.t] = perD[e.t] || []).push(e); });
+    Object.keys(perD).forEach(function (t) {
+      var a = perD[t], kena = a.filter(function (x) { return a.some(function (y) { return y.slot !== x.slot && svDobel(x.ef, y.ef); }); });
+      if (kena.length) DB[t + '|' + k] = kena;
     });
     var perB = {};
     E.forEach(function (e) { if (!e.lanjut) (perB[e.ym] = perB[e.ym] || {})[e.t] = 1; });
@@ -714,7 +724,7 @@ function indeks() {
       if (Object.keys(kena).length) T[mn + '|' + k] = { kena: kena, semua: semua.sort() };
     });
   });
-  IX = { orang: O, bentrok: B, lebih: L, turut: T };
+  IX = { orang: O, bentrok: B, dobel: DB, lebih: L, turut: T };
 }
 /* keadaan seseorang kalau ditaruh di sel (kolom c, peran label): dipakai pemilih pelayan */
 function infoCalon(k, mn, c, label) {
@@ -725,6 +735,7 @@ function infoCalon(k, mn, c, label) {
   return {
     blok: blokPada(k, c.t, mn), cuti: cutiPada(k, c.t, label, mn),
     bentrok: label === 'Choir' ? [] : lain.filter(function (x) { return x.t === c.t && !x.choir && svBentrok(x.ef, c.sv, x.eks, kolEks(c)); }),
+    dobel: label === 'Choir' || peranPIC(label) || mn === 'Kids' || kolEks(c) ? [] : lain.filter(function (x) { return x.t === c.t && !x.choir && !x.pic && !x.eks && x.mn !== 'Kids' && svDobel(x.ef, c.sv); }),
     turut: !hitung || peranPIC(label) ? [] : lain.filter(function (x) { var s = Math.abs(selisih(x.t, c.t)); return x.mn === mn && !x.pic && !x.choir && !x.lanjut && s >= 1 && s <= 7; }),
     bulan: tglLain.length,
     maks: a && a.maks && hitung && tglLain.length >= a.maks ? a.maks : 0,
@@ -734,7 +745,7 @@ function infoCalon(k, mn, c, label) {
   };
 }
 function nilaiUrut(a, c, inf, kc) {
-  return [inf.blok || inf.cuti ? 1 : 0, inf.bentrok.length ? 1 : 0, inf.maks || inf.luar ? 1 : 0, inf.turut.length ? 1 : 0, inf.bulan, a.home && a.home === kc ? 0 : 1, inf.terakhir || '0000', a.k];
+  return [inf.blok || inf.cuti ? 1 : 0, inf.bentrok.length || inf.dobel.length ? 1 : 0, inf.maks || inf.luar ? 1 : 0, inf.turut.length ? 1 : 0, inf.bulan, a.home && a.home === kc ? 0 : 1, inf.terakhir || '0000', a.k];
 }
 function banding(x, y) { for (var i = 0; i < x.length; i++) { if (x[i] < y[i]) return -1; if (x[i] > y[i]) return 1; } return 0; }
 
@@ -773,6 +784,7 @@ function tandaSel(mn, c, i) {
   if (blokPada(k, c.t, mn) || cutiPada(k, c.t, label, mn)) out.push('blok');
   if (!AG[k] && !choir) out.push('asing');
   if (!choir && (IX.bentrok[c.t + '|' + k] || []).some(function (e) { return e.kolId === c.id; })) out.push('bentrok');
+  if (!choir && !peranPIC(label) && (IX.dobel[c.t + '|' + k] || []).some(function (e) { return e.kolId === c.id; })) out.push('dobel');
   var tr = IX.turut[mn + '|' + k];
   if (tr && tr.kena[c.t] && !choir && !peranPIC(label) && !c.lanjut) out.push('turut');
   var n = IX.lebih[c.t.slice(0, 7) + '|' + k] || 0;
@@ -780,8 +792,8 @@ function tandaSel(mn, c, i) {
   if (a && !choir && ((a.maks && n > a.maks && !c.lanjut) || (!evKah(c.jenis) && luarIbadah(k, mn, c.sv)))) out.push('aturan');
   return out;
 }
-var NAMA_TANDA = { blok: 'Sedang blockout / cuti peran ini', asing: 'Tidak ada di Database', bentrok: 'Bentrok di tanggal yang sama', turut: 'Berturut-turut', lebih: 'Lebih dari 1x sebulan', aturan: 'Di luar aturan pelayan' };
-var KLS_TANDA = { blok: 'bad', asing: 'bad', bentrok: 'warn', turut: 'ungu', lebih: 'kuning', aturan: 'biru' };
+var NAMA_TANDA = { blok: 'Sedang blockout / cuti peran ini', asing: 'Tidak ada di Database', bentrok: 'Bentrok di tanggal yang sama', dobel: '2 service di hari yang sama', turut: 'Berturut-turut', lebih: 'Lebih dari 1x sebulan', aturan: 'Di luar aturan pelayan' };
+var KLS_TANDA = { blok: 'bad', asing: 'bad', bentrok: 'warn', dobel: 'warn', turut: 'ungu', lebih: 'kuning', aturan: 'biru' };
 
 /* ---------- cek draft (kategori & hitungan sama dengan "Hasil Cek Draft" di spreadsheet, + blockout, aturan, formasi) ----------
    Tiap catatan 2 baris: teks = masalahnya (orang + apa yang tidak cocok), kapan = dia terjadwal di mana & kapan. */
@@ -864,6 +876,12 @@ function cekDraft(mnSaja) {
           var nCamp = unik(bt.map(function (e) { return (svInfo(e.ef, e.eks) || {}).cp; })).length, nEks = unik(bt.filter(function (e) { return e.eks; }).map(function (e) { return e.slot; })).length;
           tambah('bentrok', mn, c.id, i, p.n + (nEks && nEks < slot ? ' ikut event eksternal, tapi juga terjadwal di service lain di hari yang sama' : nEks ? ' terjadwal di ' + nEks + ' event eksternal berbeda di hari yang sama' : nCamp > 1 ? ' terjadwal di ' + nCamp + ' campus berbeda di hari yang sama' : ' terjadwal di ' + slot + ' service yang jamnya bertabrakan'), 'Terjadwal ' + tempat.join(' dan ') + ' · ' + lt(c.t));
         }
+        var db = IX.dobel[c.t + '|' + k];
+        if (db && !peranPIC(label) && db.some(function (e) { return e.kolId === c.id; }) && !lihat['d' + c.t + k]) {
+          lihat['d' + c.t + k] = 1;
+          var svD = unik(db.map(function (e) { return e.slot; })).length;
+          tambah('dobel', mn, c.id, i, p.n + ' melayani ' + svD + ' service di hari yang sama', 'Terjadwal ' + unik(db.map(function (e) { return e.peran + ' ' + e.mn + ' ' + e.ef; })).join(' dan ') + ' · ' + lt(c.t));
+        }
         var tr = IX.turut[mn + '|' + k];
         if (tr && tr.kena[c.t] && !peranPIC(label) && !c.lanjut && !lihat['t' + mn + k]) {
           lihat['t' + mn + k] = 1;
@@ -890,6 +908,7 @@ function cekDraft(mnSaja) {
 var JENIS_CEK = [
   ['blok', 'Terjadwal saat blockout / cuti', 'bad', 'Orang ini sudah bilang tidak bisa di tanggal itu (blockout), atau sedang cuti dari peran itu. Ganti orangnya, atau batalkan blockout-nya kalau ternyata dia bisa.'],
   ['bentrok', 'Bentrok di hari yang sama', 'warn', 'Satu orang terjadwal di dua service yang tidak bisa dirangkap: beda campus, jam ibadahnya bertabrakan, atau salah satunya event eksternal. Pilih salah satu.'],
+  ['dobel', '2 service di hari yang sama', 'warn', 'Satu orang terjadwal di dua service atau lebih di campus yang sama pada hari yang sama, mis. SH 1-2 lalu SH 3-4 (melayani berlanjut). Jamnya tidak bertabrakan, tapi pastikan memang disengaja dan orangnya sanggup; kalau tidak, ganti salah satunya. Tugas PIC, Choir, dan jadwal Kids tidak dihitung.'],
   ['asing', 'Nama tidak ada di Database', 'bad', 'Cek ejaan namanya, atau daftarkan dulu di Database. Selama belum terdaftar, dia tidak bisa mengisi evaluasi dan tidak muncul di pencarian.'],
   ['luar', 'Tidak sesuai data di Database', 'bad', 'Menurut Database, orang ini belum terdaftar untuk peran, ibadah, atau campus tersebut. Ganti orangnya, atau perbarui datanya di Database kalau dia memang sudah boleh.'],
   ['comd', 'MD Trainee di baris Co-MD', 'warn', 'MD Trainee seharusnya di baris Music director (pita MD TRAINEE); Co-MD diisi MD berpengalaman yang mendampingi. Klik catatannya lalu tekan "Tukar Music director ↔ Co-MD".'],
@@ -1307,7 +1326,7 @@ LAYAR.susun = function () {
       '<button class="btn" type="button" data-aksi="buat"' + (bisa ? '' : ' disabled') + '>Buat jadwal ' + lbln(S.ym) + '</button></div></div>';
   }
   h += '<div class="tgl-baris"><div class="tgl-bar"><button type="button" data-tgl="" class="' + (!S.tgl ? 'on' : '') + '"><b>Sebulan</b><small>' + semuaBulan.length + ' service</small></button>' + tgl.map(function (t) {
-    var d = tglObj(t), ada = cek.some(function (x) { var c = kolById(x.kol); return c && c.c.t === t && /blok|asing|bentrok|turut/.test(x.j); }), se = semuaBulan.some(function (c) { return c.t === t && c.jenis === 'Special event'; }), ev = !se && semuaBulan.some(function (c) { return c.t === t && c.jenis === 'Event'; });
+    var d = tglObj(t), ada = cek.some(function (x) { var c = kolById(x.kol); return c && c.c.t === t && /blok|asing|bentrok|dobel|turut/.test(x.j); }), se = semuaBulan.some(function (c) { return c.t === t && c.jenis === 'Special event'; }), ev = !se && semuaBulan.some(function (c) { return c.t === t && c.jenis === 'Event'; });
     return '<button type="button" data-tgl="' + t + '" class="' + (S.tgl === t ? 'on' : '') + '"><b>' + HARI[d.getDay()] + ' ' + d.getDate() + (ada ? '<i class="m"></i>' : '') + '</b><small>' + (se ? '★ special' : ev ? '◆ event' : semuaBulan.filter(function (c) { return c.t === t; }).length + ' service') + '</small></button>';
   }).join('') + '</div><div class="alat-tabel">' +
     (bisa && S.tgl ? '<button class="btn garis kcl" type="button" data-aksi="hapustgl" style="color:#B3261E" title="Hapus semua kolom service di tanggal ini dari draft. Satu kolom saja: klik judul kolomnya lalu Hapus kolom.">Hapus tanggal ini</button>' : '') +
@@ -1339,7 +1358,7 @@ LAYAR.susun = function () {
     }).join('') + '</tr>';
   });
   h += '</tbody></table></div><div class="geser" id="geser"><i></i></div>';
-  h += '<div class="legenda"><span class="chip bad">Merah · blockout / tidak ada di Database</span><span class="chip warn" style="background:#FFE3C2;color:#8A3D00">Oranye · bentrok tanggal sama</span><span class="chip ungu">Ungu · berturut-turut</span><span class="chip kuning">Kuning · lebih dari 1x sebulan</span><span class="chip biru">Biru · di luar aturan pelayan</span><span class="chip abu">Bergaris · seharusnya terisi (Formasi)</span><span class="chip trn">Toska + pita TRAINEE · role Trainee</span><span class="chip mdt">Merah muda + pita MD TRAINEE · MD Trainee sebagai MD (Co-MD wajib diisi)</span></div>';
+  h += '<div class="legenda"><span class="chip bad">Merah · blockout / tidak ada di Database</span><span class="chip warn" style="background:#FFE3C2;color:#8A3D00">Oranye · bentrok tanggal sama</span><span class="chip warn" style="background:#FFF1E0;color:#8A3D00;box-shadow:inset 0 0 0 1.5px #F0B57A">Oranye muda · 2 service di hari yang sama</span><span class="chip ungu">Ungu · berturut-turut</span><span class="chip kuning">Kuning · lebih dari 1x sebulan</span><span class="chip biru">Biru · di luar aturan pelayan</span><span class="chip abu">Bergaris · seharusnya terisi (Formasi)</span><span class="chip trn">Toska + pita TRAINEE · role Trainee</span><span class="chip mdt">Merah muda + pita MD TRAINEE · MD Trainee sebagai MD (Co-MD wajib diisi)</span></div>';
   if (cekTampil.length) {
     h += '<div class="kartu masalah"><h3>Catatan di tampilan ini <span class="chip abu">' + cekTampil.length + '</span></h3><ul class="daftar">' + cekTampil.slice(0, 14).map(function (x) {
       var j = JENIS_CEK.filter(function (q) { return q[0] === x.j; })[0];
@@ -1424,6 +1443,7 @@ function barisCalon(a, c, mn, label, urutan, luar) {
   if (inf.maks) td.push('<span class="chip biru">Sudah ' + inf.bulan + '/' + inf.maks + ' bulan ini</span>');
   if (inf.luar) td.push('<span class="chip biru">Diutamakan: ' + esc(inf.luar.join(', ')) + '</span>');
   if (inf.bentrok.length) td.push('<span class="chip warn">Sudah di ' + esc(unik(inf.bentrok.map(function (x) { return (x.mn !== mn ? x.mn + ' ' : '') + (x.eks ? x.acara || x.sv || 'event eksternal' : x.sv); })).join(', ')) + ' hari itu</span>');
+  if (inf.dobel.length) td.push('<span class="chip warn">Juga di ' + esc(unik(inf.dobel.map(function (x) { return (x.mn !== mn ? x.mn + ' ' : '') + x.ef; })).join(', ')) + ' hari itu</span>');
   if (inf.turut.length) td.push('<span class="chip ungu">Berdekatan: ' + unik(inf.turut.map(function (x) { return ltp(x.t); })).join(', ') + '</span>');
   if (inf.diKol.length) td.push('<span class="chip abu">Di service ini: ' + esc(unik(inf.diKol.map(function (x) { return x.peran; })).join(', ')) + '</span>');
   if (luar) td.push('<span class="chip abu">Di luar pilihan dropdown</span>');
@@ -1446,7 +1466,7 @@ function gambarPemilih() {
   var info = function (a) { return INF[a.k] || (INF[a.k] = infoCalon(a.k, mn, c, label)); };
   var nilai = function (a) { var inf = info(a), u = nilaiUrut(a, c, inf, kcKol); if (rangkap) u.unshift(inf.diKol.length ? 0 : 1); return u; };
   lay = lay.map(function (a) { return [nilai(a), a]; }).sort(function (x, y) { return banding(x[0], y[0]); }).map(function (x) { return x[1]; });
-  var saran = lay.filter(function (a) { var inf = info(a); return !inf.blok && !inf.cuti && !inf.bentrok.length && !inf.turut.length && !inf.maks && !inf.luar && (rangkap || !inf.diKol.length); });
+  var saran = lay.filter(function (a) { var inf = info(a); return !inf.blok && !inf.cuti && !inf.bentrok.length && !inf.dobel.length && !inf.turut.length && !inf.maks && !inf.luar && (rangkap || !inf.diKol.length); });
   var q = kn(PM.q), daftar = PM.tab === 'saran' ? saran : PM.tab === 'layak' ? lay : semua;
   if (q) daftar = (PM.tab === 'semua' ? semua : daftar).filter(function (a) { return a.k.indexOf(q) >= 0; });
   var layK = {}; lay.forEach(function (a) { layK[a.k] = 1; });
