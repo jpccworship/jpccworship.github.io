@@ -579,9 +579,12 @@ function cutiPada(k, t, label, mn) { var l = CP[k]; if (!l) return null; var g =
 function luarIbadah(k, mn, sv) { var a = AT[k]; if (!a || !a.ibadah.length) return false; var rel = a.ibadah.filter(function (x) { return mnSv(x) === mn; }); return rel.length > 0 && rel.indexOf(sv) < 0; }
 
 /* ---------- kolom draft ---------- */
-function reLanjut(c) { return c.jenis === 'Special event' && /hari\s*([2-9]|[1-9]\d)\s*(dari|\/)/i.test(c.cat); }
+/* kolom event: 'Special event' & 'Event' diperlakukan sama saat menyusun (acara bebas, Lingkup, diisi manual);
+   bedanya label & alur izin di Jadwal Pelayanan (rekomendasi pengganti dari Tim People hanya untuk Special event) */
+function evKah(j) { return j === 'Special event' || j === 'Event'; }
+function reLanjut(c) { return evKah(c.jenis) && /hari\s*([2-9]|[1-9]\d)\s*(dari|\/)/i.test(c.cat); }
 function siapkanKol(mn, c) {
-  var m = c.jenis === 'Special event' ? /hari\s*(\d+)\s*(?:dari|\/)\s*(\d+)/i.exec(c.cat) : null;
+  var m = evKah(c.jenis) ? /hari\s*(\d+)\s*(?:dari|\/)\s*(\d+)/i.exec(c.cat) : null;
   c.g = m ? c.acara + '§' + m[2] : ''; c.hari = m ? +m[1] : 0; c.lanjut = reLanjut(c);
 }
 function urutKol(mn) {
@@ -596,7 +599,7 @@ function osKah(a) { return /\(\s*OS\s*\)/i.test(String(a || '')); }
 function acaraOS(a, os) { a = String(a || '').replace(/\(\s*OS\s*\)/ig, ' ').replace(/\s+/g, ' ').trim(); return os ? (a ? a + ' (OS)' : '(OS)') : a; }
 /* pastor kosong = sama dengan kolom sebelumnya (tanggal, campus & acara sama; OS dihitung sama), seperti di halaman Jadwal Pelayanan */
 function psTampil(mn, c) {
-  if (c.ps || c.jenis === 'Special event') return c.ps;
+  if (c.ps || evKah(c.jenis)) return c.ps;
   var K = D.input[mn].kol, i = K.indexOf(c);
   for (var j = i - 1; j >= 0 && K[j].t === c.t; j--) { if (kcDari(K[j].sv) === kcDari(c.sv) && acaraOS(K[j].acara) === acaraOS(c.acara) && K[j].cat === c.cat) { if (K[j].ps) return K[j].ps; } else break; }
   return '';
@@ -652,7 +655,7 @@ function ketDaftar(c, i) {
   var key = c.kd && c.kd[i] >= 0 ? D.pilihan.keys[c.kd[i]] : '';
   if (!key) return '';
   var p = key.split('§');
-  if (p[0] === 'S') return 'special event ' + (c.lk === 'Eksternal' ? 'Eksternal' : 'Central') + ': semua yang posisinya cocok, dari ministry & campus mana pun';
+  if (p[0] === 'S') return (c.jenis === 'Event' ? 'event ' : 'special event ') + (c.lk === 'Eksternal' ? 'Eksternal' : 'Central') + ': semua yang posisinya cocok, dari ministry & campus mana pun';
   var kamp = { TK: 'The Kasablanka', UR: 'UpperRoom', SH: 'Sutera Hall' }[p[2]] || 'semua campus';
   var mnT = p[1] === 'Umum+YI' ? 'Umum + daftar Youth Invasion' : /\+M1$/.test(p[1]) ? p[1].replace('+M1', '') + ' (minggu pertama, termasuk campus khusus minggu 1)' : p[1];
   return (p[3] === 'PIC' ? 'daftar PIC ' : 'active at ') + mnT + ' · ' + kamp + (p[3] === 'PIC' ? '' : ' · posisi cocok');
@@ -670,7 +673,7 @@ function svInfo(sv, eks) {
 }
 /* dua service di tanggal yang sama bentrok kalau campus-nya beda, nomor ibadahnya tumpang tindih, atau salah satunya event eksternal */
 function svBentrok(a, b, ea, eb) { var x = svInfo(a, ea), y = svInfo(b, eb); return !!x && !!y && (x.cp !== y.cp || (x.lo <= y.hi && x.hi >= y.lo)); }
-function kolEks(c) { return c.jenis === 'Special event' && c.lk === 'Eksternal'; }
+function kolEks(c) { return evKah(c.jenis) && c.lk === 'Eksternal'; }
 function svEf(sv, kh) { return kh ? kh.slice(0, 2) + ' ' + kh.slice(2) : sv; }
 function indeks() {
   var O = {}, ditarik = {};
@@ -688,7 +691,7 @@ function indeks() {
   });
   D.terbit.forEach(function (s) {
     if (ditarik[s.mn + '|' + s.t.slice(0, 7)]) return;   // versi terbit bulan yang sedang diedit diganti draft-nya
-    var lanjut = s.jenis === 'Special event' && /hari\s*([2-9]|[1-9]\d)\s*(dari|\/)/i.test(s.cat);
+    var lanjut = evKah(s.jenis) && /hari\s*([2-9]|[1-9]\d)\s*(dari|\/)/i.test(s.cat);
     s.tim.forEach(function (x) { if (x[1]) catat(kn(x[1]), { t: s.t, mn: s.mn, sv: s.sv || s.acara, eks: kolEks(s), acara: s.acara, ef: svEf(s.sv, x[2]), peran: x[0], src: 'terbit', kolId: 'T' + s.k, i: -1, slot: s.k, lanjut: lanjut, g: '' }); });
   });
   var B = {}, L = {}, T = {};
@@ -725,7 +728,7 @@ function infoCalon(k, mn, c, label) {
     turut: !hitung || peranPIC(label) ? [] : lain.filter(function (x) { var s = Math.abs(selisih(x.t, c.t)); return x.mn === mn && !x.pic && !x.choir && !x.lanjut && s >= 1 && s <= 7; }),
     bulan: tglLain.length,
     maks: a && a.maks && hitung && tglLain.length >= a.maks ? a.maks : 0,
-    luar: c.jenis !== 'Special event' && luarIbadah(k, mn, c.sv) ? a.ibadah.filter(function (x) { return mnSv(x) === mn; }) : null,
+    luar: !evKah(c.jenis) && luarIbadah(k, mn, c.sv) ? a.ibadah.filter(function (x) { return mnSv(x) === mn; }) : null,
     terakhir: sebelum.length ? sebelum[sebelum.length - 1] : '',
     diKol: lst.filter(function (x) { return x.kolId === c.id; })
   };
@@ -751,7 +754,7 @@ function formasiSv(sv, t) {
 function ordinal(mn, i) { var p = D.input[mn].peran, n = 0; for (var j = 0; j < i; j++) if (p[j][1] === p[i][1]) n++; return n; }
 function wajib(mn, c, i) {
   if (D.input[mn].peran[i][1] === 'Co-MD') return mdTraineeJadiMD(mn, c);   // MD-nya MD Trainee: perlu Co-MD (juga di special event)
-  if (c.jenis === 'Special event') return false;
+  if (evKah(c.jenis)) return false;
   var P = D.input[mn].peran, label = P[i][1], f = formasiSv(c.sv, c.t), GS = D.formasi.grupString || ['Violin', 'Saxophone'];
   if (GS.indexOf(label) >= 0) {   // Violin & Saxophone = satu slot: salah satu saja
     var butuh = Math.max.apply(null, GS.map(function (g) { return f[g] || 0; })), ada = 0;
@@ -774,7 +777,7 @@ function tandaSel(mn, c, i) {
   if (tr && tr.kena[c.t] && !choir && !peranPIC(label) && !c.lanjut) out.push('turut');
   var n = IX.lebih[c.t.slice(0, 7) + '|' + k] || 0;
   if (n > 1 && !choir && !c.lanjut) out.push('lebih');
-  if (a && !choir && ((a.maks && n > a.maks && !c.lanjut) || (c.jenis !== 'Special event' && luarIbadah(k, mn, c.sv)))) out.push('aturan');
+  if (a && !choir && ((a.maks && n > a.maks && !c.lanjut) || (!evKah(c.jenis) && luarIbadah(k, mn, c.sv)))) out.push('aturan');
   return out;
 }
 var NAMA_TANDA = { blok: 'Sedang blockout / cuti peran ini', asing: 'Tidak ada di Database', bentrok: 'Bentrok di tanggal yang sama', turut: 'Berturut-turut', lebih: 'Lebih dari 1x sebulan', aturan: 'Di luar aturan pelayan' };
@@ -835,9 +838,9 @@ function cekDraft(mnSaja) {
     D.input[mn].kol.forEach(function (c) {
       var sv = c.sv || c.acara || '(tanpa service)', dk = mn + '|' + c.t;
       if (!tglDraft[dk]) tglDraft[dk] = c;
-      var eks = c.jenis === 'Special event' && c.lk === 'Eksternal';   // event eksternal: lokasi ditulis bebas, tidak harus kode service
-      if (!SV[c.sv] && !eks) tambah('kode', mn, c.id, -1, c.jenis === 'Special event' ? 'Special event "' + (c.acara || '–') + '"' + (c.sv ? ': service "' + c.sv + '" tidak ada di daftar Pengaturan' : ' belum ada service-nya') :
-        c.sv ? 'Service "' + c.sv + '" tidak ada di daftar Pengaturan' : 'Service belum diisi', 'Kolom ' + lt(c.t) + (c.jenis === 'Special event' ? ' · kalau di luar campus JPCC, ubah jadi Eksternal' : c.acara ? ' · ' + c.acara : ''));
+      var eks = evKah(c.jenis) && c.lk === 'Eksternal';   // event eksternal: lokasi ditulis bebas, tidak harus kode service
+      if (!SV[c.sv] && !eks) tambah('kode', mn, c.id, -1, evKah(c.jenis) ? c.jenis + ' "' + (c.acara || '–') + '"' + (c.sv ? ': service "' + c.sv + '" tidak ada di daftar Pengaturan' : ' belum ada service-nya') :
+        c.sv ? 'Service "' + c.sv + '" tidak ada di daftar Pengaturan' : 'Service belum diisi', 'Kolom ' + lt(c.t) + (evKah(c.jenis) ? ' · kalau di luar campus JPCC, ubah jadi Eksternal' : c.acara ? ' · ' + c.acara : ''));
       var kosong = [], iKosong = -1;
       c.n.forEach(function (v, i) {
         var label = P[i][1];
@@ -849,7 +852,7 @@ function cekDraft(mnSaja) {
         // di luar daftar pilihan sel ini: tidak aktif di ministry ini / bukan campus-nya / posisi tidak cocok / (Youth Invasion) tidak ada di tab Youth Invasion
         var coSalah = label === 'Co-MD' && mdTraineeOrg(AG[k]);
         if (coSalah) tambah('comd', mn, c.id, i, p.n + ' (MD Trainee) ada di baris Co-MD, seharusnya di Music director', di);
-        else if (AG[k] && c.jenis !== 'Special event' && !peranPIC(label) && !choir && c.kd && c.kd[i] >= 0 && PL[c.kd[i]] && !layakSel(AG[k], c, i)) tambah('luar', mn, c.id, i, alasanLuar(AG[k], c, i, label), di);
+        else if (AG[k] && !evKah(c.jenis) && !peranPIC(label) && !choir && c.kd && c.kd[i] >= 0 && PL[c.kd[i]] && !layakSel(AG[k], c, i)) tambah('luar', mn, c.id, i, alasanLuar(AG[k], c, i, label), di);
         var bo = blokPada(k, c.t, mn), cp = cutiPada(k, c.t, label, mn);
         if (bo) tambah('blok', mn, c.id, i, p.n + ' blockout ' + rentangTgl(bo[2], bo[3]) + (bkIbadah(bo) ? ' (khusus ' + bkIbadah(bo) + ')' : ''), di);
         else if (cp) tambah('blok', mn, c.id, i, p.n + ' cuti dari peran ' + cp.per.join(', ') + ', ' + rentangTgl(cp.a, cp.b) + (cp.ib ? ' (khusus ' + cp.ib + ')' : ''), di);
@@ -870,7 +873,7 @@ function cekDraft(mnSaja) {
         var n = IX.lebih[ym + '|' + k] || 0;
         if (n > 1 && !c.lanjut && !lihat['l' + ym + k]) { lihat['l' + ym + k] = 1; tambah('lebih', mn, c.id, i, p.n + ' melayani ' + n + 'x di ' + lbln(ym), 'Terjadwal ' + tglBulanOrang(k, ym)); }
         if (a && a.maks && n > a.maks && !c.lanjut && !lihat['m' + ym + k]) { lihat['m' + ym + k] = 1; tambah('aturan', mn, c.id, i, p.n + ' minta maksimal ' + a.maks + 'x sebulan, tapi terjadwal ' + n + 'x di ' + lbln(ym), 'Terjadwal ' + tglBulanOrang(k, ym)); }
-        if (a && c.jenis !== 'Special event' && luarIbadah(k, mn, c.sv)) tambah('aturan', mn, c.id, i, p.n + ' mengutamakan ibadah ' + a.ibadah.filter(function (x) { return mnSv(x) === mn; }).join(', ') + ', tapi dijadwalkan di ' + sv, di);
+        if (a && !evKah(c.jenis) && luarIbadah(k, mn, c.sv)) tambah('aturan', mn, c.id, i, p.n + ' mengutamakan ibadah ' + a.ibadah.filter(function (x) { return mnSv(x) === mn; }).join(', ') + ', tapi dijadwalkan di ' + sv, di);
       });
       if (kosong.length) tambah('kosong', mn, c.id, iKosong, kosong.length + ' peran belum terisi: ' + unik(kosong).map(function (l) { var j = kosong.filter(function (x) { return x === l; }).length; return l + (j > 1 ? ' (' + j + ')' : ''); }).join(', '), sv + ' · ' + lt(c.t) + (kosong.indexOf('Co-MD') >= 0 ? ' · MD-nya MD Trainee, perlu Co-MD yang mendampingi' : ''));
     });
@@ -890,7 +893,7 @@ var JENIS_CEK = [
   ['asing', 'Nama tidak ada di Database', 'bad', 'Cek ejaan namanya, atau daftarkan dulu di Database. Selama belum terdaftar, dia tidak bisa mengisi evaluasi dan tidak muncul di pencarian.'],
   ['luar', 'Tidak sesuai data di Database', 'bad', 'Menurut Database, orang ini belum terdaftar untuk peran, ibadah, atau campus tersebut. Ganti orangnya, atau perbarui datanya di Database kalau dia memang sudah boleh.'],
   ['comd', 'MD Trainee di baris Co-MD', 'warn', 'MD Trainee seharusnya di baris Music director (pita MD TRAINEE); Co-MD diisi MD berpengalaman yang mendampingi. Klik catatannya lalu tekan "Tukar Music director ↔ Co-MD".'],
-  ['kode', 'Service belum diisi / tidak dikenal', 'abu', 'Service harus kode dari daftar Pengaturan (mis. TK 1-2) supaya campus, call time, dan pilihan namanya terbaca. Special event di luar campus JPCC: ubah jenis event-nya jadi Eksternal, lalu tulis lokasinya.'],
+  ['kode', 'Service belum diisi / tidak dikenal', 'abu', 'Service harus kode dari daftar Pengaturan (mis. TK 1-2) supaya campus, call time, dan pilihan namanya terbaca. Event / special event di luar campus JPCC: ubah Lingkup-nya jadi Eksternal, lalu tulis lokasinya.'],
   ['turut', 'Berturut-turut', 'ungu', 'Melayani lagi di ministry yang sama dalam 7 hari (minggu sebelum atau sesudahnya). Tugas PIC tidak dihitung.'],
   ['lebih', 'Lebih dari 1x sebulan', 'kuning', 'Boleh, tapi pastikan memang disengaja.'],
   ['aturan', 'Di luar aturan pelayan', 'biru', 'Tidak sesuai permintaan orang itu di Aturan pelayan: jumlah maksimal per bulan, atau ibadah yang dia utamakan. Sifatnya permintaan, bukan larangan.'],
@@ -907,7 +910,7 @@ function statDraft(mn) {
 }
 /* sel terisi yang termasuk kebutuhan Formasi (termasuk slot Violin / Saxophone yang sudah terisi) */
 function peranSlot(mn, c, i) {
-  if (c.jenis === 'Special event') return false;
+  if (evKah(c.jenis)) return false;
   var label = D.input[mn].peran[i][1], f = formasiSv(c.sv, c.t), GS = D.formasi.grupString || ['Violin', 'Saxophone'];
   if (GS.indexOf(label) >= 0) return Math.max.apply(null, GS.map(function (g) { return f[g] || 0; })) > 0;
   return ordinal(mn, i) < (f[label] || 0);
@@ -1297,15 +1300,15 @@ LAYAR.susun = function () {
     '<div class="seg"><button type="button" data-bln="-1"' + (iB <= 0 ? ' disabled style="opacity:.35"' : '') + '>‹</button><button type="button" class="on" style="min-width:132px;justify-content:center">' + lbln(S.ym) + '</button><button type="button" data-bln="1"' + (iB >= B.length - 1 ? ' disabled style="opacity:.35"' : '') + '>›</button></div>' +
     '<span class="sp"></span>' +
     '<button class="btn garis kcl" type="button" data-aksi="buat"' + (bisa ? '' : ' disabled') + '>+ Buat jadwal bulan</button>' +
-    '<button class="btn garis kcl" type="button" data-aksi="se"' + (bisa ? '' : ' disabled') + '>+ Special event</button>' +
+    '<button class="btn garis kcl" type="button" data-aksi="se"' + (bisa ? '' : ' disabled') + ' title="Tambah kolom Event atau Special event">+ Event</button>' +
     '<button class="btn kcl" type="button" data-aksi="oto"' + (bisa && semuaBulan.length ? '' : ' disabled') + '>✨ Isi otomatis yang kosong</button></div>';
   if (!semuaBulan.length) {
     return h + '<div class="kartu"><div class="kosong"><b style="display:block;font-size:16px;color:var(--ink);margin-bottom:6px">Belum ada kolom untuk ' + lbln(S.ym) + '</b>Buat kolom service sebulan dari Pola jadwal mingguan. Call time, latihan, dan nama pelayan langsung diisi otomatis sesuai Formasi Tim.<br><br>' +
       '<button class="btn" type="button" data-aksi="buat"' + (bisa ? '' : ' disabled') + '>Buat jadwal ' + lbln(S.ym) + '</button></div></div>';
   }
   h += '<div class="tgl-baris"><div class="tgl-bar"><button type="button" data-tgl="" class="' + (!S.tgl ? 'on' : '') + '"><b>Sebulan</b><small>' + semuaBulan.length + ' service</small></button>' + tgl.map(function (t) {
-    var d = tglObj(t), ada = cek.some(function (x) { var c = kolById(x.kol); return c && c.c.t === t && /blok|asing|bentrok|turut/.test(x.j); }), se = semuaBulan.some(function (c) { return c.t === t && c.jenis === 'Special event'; });
-    return '<button type="button" data-tgl="' + t + '" class="' + (S.tgl === t ? 'on' : '') + '"><b>' + HARI[d.getDay()] + ' ' + d.getDate() + (ada ? '<i class="m"></i>' : '') + '</b><small>' + (se ? '★ special' : semuaBulan.filter(function (c) { return c.t === t; }).length + ' service') + '</small></button>';
+    var d = tglObj(t), ada = cek.some(function (x) { var c = kolById(x.kol); return c && c.c.t === t && /blok|asing|bentrok|turut/.test(x.j); }), se = semuaBulan.some(function (c) { return c.t === t && c.jenis === 'Special event'; }), ev = !se && semuaBulan.some(function (c) { return c.t === t && c.jenis === 'Event'; });
+    return '<button type="button" data-tgl="' + t + '" class="' + (S.tgl === t ? 'on' : '') + '"><b>' + HARI[d.getDay()] + ' ' + d.getDate() + (ada ? '<i class="m"></i>' : '') + '</b><small>' + (se ? '★ special' : ev ? '◆ event' : semuaBulan.filter(function (c) { return c.t === t; }).length + ' service') + '</small></button>';
   }).join('') + '</div><div class="alat-tabel">' +
     (bisa && S.tgl ? '<button class="btn garis kcl" type="button" data-aksi="hapustgl" style="color:#B3261E" title="Hapus semua kolom service di tanggal ini dari draft. Satu kolom saja: klik judul kolomnya lalu Hapus kolom.">Hapus tanggal ini</button>' : '') +
     (bisa ? '<button class="btn garis kcl" type="button" data-aksi="urung"' + (RIWAYAT.length ? ' title="' + esc('Urungkan: ' + ketUrung(RIWAYAT[RIWAYAT.length - 1]) + ' (Ctrl+Z)') + '"' : ' disabled title="Belum ada isian yang bisa diurungkan"') + '>↶ Urungkan</button>' : '') +
@@ -1318,9 +1321,9 @@ LAYAR.susun = function () {
     var hi = hitungIsi(S.mn, g.k), isi = hi.isi, perlu = hi.perlu;
     return '<th colspan="' + g.k.length + '">' + HARIP[tglObj(g.t).getDay()].toUpperCase() + ', ' + ltp(g.t).toUpperCase() + (perlu ? ' <span style="font-weight:600;opacity:.75">· ' + isi + '/' + perlu + '</span>' : '') + '</th>';
   }).join('') + '</tr><tr class="r2"><th class="pr">Peran</th>' + K.map(function (c) {
-    var se = c.jenis === 'Special event', kc = kcDari(c.sv), warna = { TK: '#4B2E83', UR: '#1565C0', SH: '#00695C' }[kc] || '#9A93A6';
+    var se = evKah(c.jenis), kc = kcDari(c.sv), warna = { TK: '#4B2E83', UR: '#1565C0', SH: '#00695C' }[kc] || '#9A93A6';
     return '<th><button type="button" class="sv" data-info="' + c.id + '" title="Klik untuk mengubah info service"><span class="k"><i style="background:' + warna + '"></i>' + esc(c.sv || (c.lk === 'Eksternal' ? '(isi lokasi)' : '(pilih service)')) + (c.tarik ? ' <span class="chip warn" style="height:18px;font-size:10px">edit terbit</span>' : '') + '</span>' +
-      '<small>' + esc(acaraOS(c.acara) || '–') + (osKah(c.acara) ? ' <b class="os">OS</b>' : '') + (c.ct ? ' · ' + esc(c.ct) : '') + '</small><small>' + esc(psTampil(S.mn, c) || (se ? (c.lk || 'Central') + ' · special event' : 'Pastor belum diisi')) + '</small>' +
+      '<small>' + esc(acaraOS(c.acara) || '–') + (osKah(c.acara) ? ' <b class="os">OS</b>' : '') + (c.ct ? ' · ' + esc(c.ct) : '') + '</small><small>' + esc(psTampil(S.mn, c) || (se ? (c.lk || 'Central') + ' · ' + (c.jenis === 'Event' ? 'event' : 'special event') : 'Pastor belum diisi')) + '</small>' +
       (c.cat ? '<span class="cat' + (se ? ' se' : '') + '">' + esc(c.cat) + '</span>' : '') + '</button></th>';
   }).join('') + '</tr></thead><tbody>';
   var grup = '';
@@ -1431,10 +1434,13 @@ function barisCalon(a, c, mn, label, urutan, luar) {
     (td.length ? '<span class="tanda">' + td.join('') + '</span>' : '') + '</span>' + (urutan ? '<span class="ke">#' + urutan + '</span>' : '') + '</button>';
 }
 var CHOIR_PILIHAN = ['JPCC Worship Choir', 'JPCC Worship Choir & Kids Choir'];
+/* Choir + estimasi: "JPCC Worship Choir (±25 orang)" <-> { t: 'JPCC Worship Choir', n: 25 } */
+function choirPisah(v) { v = String(v || '').trim(); var m = /\s*\(\s*±?\s*(\d+)\s*orang\s*\)\s*$/i.exec(v); return { t: m ? v.slice(0, m.index).trim() : v, n: m ? Number(m[1]) : 0 }; }
+function choirTeks(t, n0) { var n = Math.round(Number(val('pmChoirN')) || 0) || n0 || 0; return t + (n > 0 ? ' (±' + n + ' orang)' : ''); }
 function gambarPemilih() {
   var o = S.aktif && kolById(S.aktif.kol);
   if (!o) { tutupLaci(); return; }
-  var c = o.c, mn = o.mn, i = S.aktif.i, label = D.input[mn].peran[i][1], v = c.n[i], ps = pisah(v), bisa = boleh('susun', mn), kcKol = kcDari(c.sv), se = c.jenis === 'Special event';
+  var c = o.c, mn = o.mn, i = S.aktif.i, label = D.input[mn].peran[i][1], v = c.n[i], ps = pisah(v), bisa = boleh('susun', mn), kcKol = kcDari(c.sv), se = evKah(c.jenis);
   var semua = AGL.filter(function (a) { return a.aktif; }), lay = semua.filter(function (a) { return layakSel(a, c, i); });
   var rangkap = /^(Music director|Co-MD|Vocal arranger|PIC)/.test(label), INF = {};
   var info = function (a) { return INF[a.k] || (INF[a.k] = infoCalon(a.k, mn, c, label)); };
@@ -1448,13 +1454,15 @@ function gambarPemilih() {
   var h = '<div class="kp"><button type="button" class="x" data-tutup="laci" aria-label="Tutup">×</button><small>' + esc(mn + ' · ' + lt(c.t) + ' · ' + (c.sv || c.acara)) + '</small><h3>' + esc(label) + '</h3></div><div class="bd">';
   // Choir = teks bebas (bukan nama orang dari Database), mis. "JPCC Worship Choir" / "JPCC Worship Choir & Kids Choir"
   if (label === 'Choir') {
+    var cj = choirPisah(v);
     h += (v ? '<div class="calon pakai" style="cursor:default"><span class="who"><b>' + esc(v) + '</b><small>Terpilih sekarang</small></span></div>' : '') +
-      '<p class="kecil" style="margin:8px 0">Choir ditulis sebagai <b>teks bebas</b>, bukan daftar nama anggota.</p>';
+      '<p class="kecil" style="margin:8px 0">Choir ditulis sebagai <b>teks bebas</b>, bukan daftar nama anggota. Estimasi jumlah orang (opsional) tampil sebagai info tambahan di Jadwal Pelayanan.</p>';
     if (!bisa) return bukaLaci(h + '<div class="pesan">Akunmu hanya bisa melihat jadwal ' + mn + '.</div></div>');
-    h += '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">' + CHOIR_PILIHAN.map(function (x) {
-      return '<button type="button" class="btn garis lentur" data-pilih="' + esc(x) + '"' + (v === x ? ' disabled' : '') + '>' + esc(x) + (v === x ? ' ✓' : '') + '</button>';
+    h += '<label class="lbl" for="pmChoirN">Estimasi jumlah orang (opsional)</label><input class="isian" id="pmChoirN" type="number" min="1" max="999" inputmode="numeric" value="' + (cj.n || '') + '" placeholder="mis. 25" style="width:140px;margin:4px 0 12px">' +
+      '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">' + CHOIR_PILIHAN.map(function (x) {
+      return '<button type="button" class="btn garis lentur" data-choirp="' + esc(x) + '">' + esc(x) + (cj.t === x ? ' ✓' : '') + '</button>';
     }).join('') + '</div>' +
-      '<label class="lbl" for="pmChoir">Atau tulis sendiri</label><input class="isian" id="pmChoir" maxlength="80" autocomplete="off" value="' + esc(v && CHOIR_PILIHAN.indexOf(v) < 0 ? v : '') + '" placeholder="mis. JPCC Worship Choir & Kids Choir" style="width:100%;margin:4px 0 8px">' +
+      '<label class="lbl" for="pmChoir">Atau tulis sendiri</label><input class="isian" id="pmChoir" maxlength="80" autocomplete="off" value="' + esc(cj.t && CHOIR_PILIHAN.indexOf(cj.t) < 0 ? cj.t : '') + '" placeholder="mis. JPCC Worship Choir & Kids Choir" style="width:100%;margin:4px 0 8px">' +
       '<button type="button" class="btn kcl" data-choir="1">Pakai teks ini</button></div>' +
       '<div class="kk">' + (v ? '<button type="button" class="btn bahaya kcl" data-pilih="">Kosongkan</button>' : '') + '</div>';
     return bukaLaci(h);
@@ -1480,7 +1488,7 @@ function gambarPemilih() {
   h += '<div id="pmList">' + (potong.length ? potong.map(function (a, n) { return barisCalon(a, c, mn, label, PM.tab === 'saran' && !q ? n + 1 : 0, !layK[a.k]); }).join('') : '<div class="kosong">Tidak ada yang cocok' + (q ? ' dengan "' + esc(PM.q) + '"' : '') + '.</div>') +
     (daftar.length > 40 ? '<p class="kecil" style="text-align:center">' + (daftar.length - 40) + ' lagi. Ketik nama untuk mempersempit.</p>' : '') +
     (q && !AG[q] ? '<button type="button" class="btn garis kcl lentur" data-pilih="' + esc(PM.q.trim()) + '" style="margin-top:6px">Pakai nama "' + esc(PM.q.trim()) + '" apa adanya (akan ditandai merah)</button>' : '') + '</div></div>';
-  h += '<div class="kk">' + (v ? '<button type="button" class="btn bahaya kcl" data-pilih="">Kosongkan</button>' : '') + '<span class="kecil" style="margin-left:auto">' + (se ? 'Special event · ' + (c.lk || 'Central') : 'Reguler') + (kcKol && !(se && c.lk !== 'Local') ? ' · ' + kcKol : '') + '</span></div>';
+  h += '<div class="kk">' + (v ? '<button type="button" class="btn bahaya kcl" data-pilih="">Kosongkan</button>' : '') + '<span class="kecil" style="margin-left:auto">' + (se ? c.jenis + ' · ' + (c.lk || 'Central') : 'Reguler') + (kcKol && !(se && c.lk !== 'Local') ? ' · ' + kcKol : '') + '</span></div>';
   bukaLaci(h);
 }
 function pilihCalon(nama) {
@@ -1506,7 +1514,7 @@ function modalBuat(mn) {
     '<div class="bidang"><div><label class="lbl" for="mbBulan">Bulan</label><select class="isian" id="mbBulan">' + NB.map(function (n, i) { var b = (i < 9 ? '0' : '') + (i + 1); return '<option value="' + b + '"' + (b === awal.slice(5, 7) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
     '<div><label class="lbl" for="mbTahun">Tahun</label><select class="isian" id="mbTahun">' + TH.map(function (y) { return '<option value="' + y + '"' + (y === th0 ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>' +
     '<div class="penuh"><label class="lbl">Nama pelayan</label><select class="isian" id="mbIsi"><option value="1">Isi otomatis sesuai Formasi Tim</option><option value="0">Kosong dulu, saya isi sendiri</option></select></div></div>' +
-    '<div class="pesan" style="margin-top:12px">Isi otomatis memakai aturan yang sama dengan spreadsheet: tidak dobel di tanggal yang sama, tidak berturut-turut, blockout dilewati, gender WL & singer seimbang, PIC & Vocal arranger dari yang bertugas, dan yang paling jarang dijadwalkan didahulukan. Special event tidak diisi otomatis.</div>' +
+    '<div class="pesan" style="margin-top:12px">Isi otomatis memakai aturan yang sama dengan spreadsheet: tidak dobel di tanggal yang sama, tidak berturut-turut, blockout dilewati, gender WL & singer seimbang, PIC & Vocal arranger dari yang bertugas, dan yang paling jarang dijadwalkan didahulukan. Event &amp; special event tidak diisi otomatis.</div>' +
     '<div class="aksi"><button type="button" class="btn garis" data-tutup="modal">Batal</button><button type="button" class="btn" data-ok="buat" data-untuk="' + mn + '">Buat jadwal</button></div>');
 }
 /* jenis event special event = baris Lingkup tab Input: Central / Local (internal, Service = kode) atau Eksternal (lokasi ditulis bebas) */
@@ -1514,25 +1522,28 @@ var PILIH_LK = [['Central', 'Internal · nama dari semua campus'], ['Local', 'In
 function opsiLk(pilih) { return PILIH_LK.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === pilih ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''); }
 /* modal Info service: Special event Eksternal = lokasi ditulis bebas; selain itu Service dipilih dari kode */
 function aturInfoSv() {
-  var se = val('ifJenis') === 'Special event', eks = se && val('ifLk') === 'Eksternal';
+  var se = evKah(val('ifJenis')), eks = se && val('ifLk') === 'Eksternal';
   $('ifLkWrap').hidden = !se; $('ifSvKode').hidden = eks; $('ifSvBebas').hidden = !eks;
   $('ifSvLbl').textContent = eks ? 'Lokasi / detail' : 'Service (kode)';
 }
 function modalSE() {
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Tambah special event · ' + S.mn + '</h3><p class="ket">Kolom diselipkan sesuai urutan tanggal. Lebih dari 1 hari: tim cukup diisi di Hari 1, hari berikutnya otomatis ikut (masih bisa dibedakan per hari).</p>' +
-    '<div class="bidang"><div class="penuh"><label class="lbl">Nama acara</label><input class="isian" id="seNama" placeholder="mis. Lead Together, Mission Trip"></div>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Tambah event · ' + S.mn + '</h3><p class="ket">Kolom diselipkan sesuai urutan tanggal. Lebih dari 1 hari: tim cukup diisi di Hari 1, hari berikutnya otomatis ikut (masih bisa dibedakan per hari).</p>' +
+    '<div class="bidang"><div class="penuh"><label class="lbl" for="seJenis">Jenis</label><select class="isian" id="seJenis"><option value="Event">Event · mis. TBN, Lead Together</option><option value="Special event">Special event · Jumat Agung, Paskah, Natal, TWC, Anniversary, 17 Agustusan, event keluar (undangan, mission trip)</option></select>' +
+      '<div class="kecil" style="margin-top:4px">Special event: pelayan yang berhalangan diarahkan ke Tim People untuk rekomendasi pengganti. Event: izin / tukar jadwal seperti ibadah biasa.</div></div>' +
+    '<div class="penuh"><label class="lbl">Nama acara</label><input class="isian" id="seNama" placeholder="mis. Lead Together, Paskah, Mission Trip"></div>' +
     '<div><label class="lbl">Tanggal mulai</label><input class="isian" id="seT1" type="date" value="' + (S.tgl || S.ym + '-15') + '"></div><div><label class="lbl">Tanggal selesai (kosong = 1 hari)</label><input class="isian" id="seT2" type="date"></div>' +
     '<div><label class="lbl">Jumlah kolom per tanggal</label><select class="isian" id="seJml">' + [1, 2, 3, 4, 5].map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select><div class="kecil" style="margin-top:4px">mis. 3 kalau diadakan di 3 campus</div></div>' +
-    '<div><label class="lbl">Jenis event</label><select class="isian" id="seLk">' + opsiLk('Central') + '</select><div class="kecil" style="margin-top:4px">Internal: Service dipilih dari kode (TK, UR, SH). Eksternal: lokasinya ditulis sendiri.</div></div></div>' +
+    '<div><label class="lbl">Lingkup</label><select class="isian" id="seLk">' + opsiLk('Central') + '</select><div class="kecil" style="margin-top:4px">Internal: Service dipilih dari kode (TK, UR, SH). Eksternal: lokasinya ditulis sendiri.</div></div></div>' +
     '<div class="aksi"><button type="button" class="btn garis" data-tutup="modal">Batal</button><button type="button" class="btn" data-ok="se">Tambah kolom</button></div>');
 }
 function modalInfo(id) {
-  var o = kolById(id), c = o.c, bisa = boleh('susun', o.mn), se = c.jenis === 'Special event', eks = se && c.lk === 'Eksternal', dis = bisa ? '' : ' disabled';
+  var o = kolById(id), c = o.c, bisa = boleh('susun', o.mn), se = evKah(c.jenis), eks = se && c.lk === 'Eksternal', dis = bisa ? '' : ' disabled';
   var kode = Object.keys(SV).filter(function (k) { return mnDariSv(k) === o.mn || k === c.sv; });
   bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Info service</h3><p class="ket">' + esc(o.mn) + ' · ' + lt(c.t) + (c.tarik ? ' · sedang diedit dari versi terbit' : '') + '</p><div class="bidang">' +
     '<div><label class="lbl">Tanggal</label><input class="isian" id="ifT" type="date" value="' + c.t + '"' + dis + '></div>' +
-    '<div><label class="lbl">Jenis</label><select class="isian" id="ifJenis"' + dis + '><option' + (!se ? ' selected' : '') + '>Reguler</option><option' + (se ? ' selected' : '') + '>Special event</option></select></div>' +
-    '<div class="penuh" id="ifLkWrap"' + (se ? '' : ' hidden') + '><label class="lbl">Jenis event</label><select class="isian" id="ifLk"' + dis + '>' + opsiLk(c.lk || 'Central') + '</select></div>' +
+    '<div><label class="lbl">Jenis</label><select class="isian" id="ifJenis"' + dis + '>' + ['Reguler', 'Event', 'Special event'].map(function (j) { return '<option' + (j === (se ? c.jenis : 'Reguler') ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>' +
+      '<div class="kecil" style="margin-top:4px">Special event: Jumat Agung, Paskah, Natal, TWC, Anniversary, 17 Agustusan, event keluar. Event: mis. TBN, Lead Together.</div></div>' +
+    '<div class="penuh" id="ifLkWrap"' + (se ? '' : ' hidden') + '><label class="lbl">Lingkup</label><select class="isian" id="ifLk"' + dis + '>' + opsiLk(c.lk || 'Central') + '</select></div>' +
     '<div><label class="lbl" id="ifSvLbl">' + (eks ? 'Lokasi / detail' : 'Service (kode)') + '</label>' +
       '<select class="isian" id="ifSvKode"' + dis + (eks ? ' hidden' : '') + '>' + (SV[c.sv] ? '' : '<option value="' + (eks ? '' : esc(c.sv)) + '" selected>' + (c.sv && !eks ? esc(c.sv) + ' · tidak dikenal' : '(pilih service)') + '</option>') + kode.map(function (k) { return '<option' + (k === c.sv ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
       '<input class="isian" id="ifSvBebas" value="' + esc(SV[c.sv] ? '' : c.sv) + '" placeholder="mis. Bali, GBI Bandung"' + dis + (eks ? '' : ' hidden') + '></div>' +
@@ -2061,7 +2072,8 @@ document.addEventListener('click', function (e) {
   if ((b = t.closest('[data-info]'))) { modalInfo(+b.getAttribute('data-info')); return; }
   if ((b = t.closest('[data-lompat]'))) { var l = b.getAttribute('data-lompat').split(':'); lompat(+l[0], +l[1]); return; }
   if ((b = t.closest('[data-pilih]'))) { pilihCalon(b.getAttribute('data-pilih')); return; }
-  if ((b = t.closest('[data-choir]'))) { var tc = val('pmChoir').replace(/\s+/g, ' '); if (!tc) { roti('✗ Tulis dulu teks Choir-nya.'); return; } pilihCalon(tc); return; }
+  if ((b = t.closest('[data-choirp]'))) { pilihCalon(choirTeks(b.getAttribute('data-choirp'))); return; }
+  if ((b = t.closest('[data-choir]'))) { var tc = choirPisah(val('pmChoir').replace(/\s+/g, ' ')); if (!tc.t) { roti('✗ Tulis dulu teks Choir-nya.'); return; } pilihCalon(choirTeks(tc.t, tc.n)); return; }
   if ((b = t.closest('[data-kh]'))) { var o = kolById(S.aktif.kol), ps = pisah(o.c.n[S.aktif.i]), kh = b.getAttribute('data-kh'); Aksi.setSel(o.mn, o.c, S.aktif.i, (kh ? kh + ': ' : '') + ps.n); gambar(); return; }
   if ((b = t.closest('[data-pmtab]'))) { PM.tab = b.getAttribute('data-pmtab'); gambarPemilih(); return; }
   if ((b = t.closest('[data-buat]'))) { S.mn = b.getAttribute('data-buat'); S.ym = paketDraft()[0]; S.hal = 'susun'; gambar(); modalBuat(S.mn); return; }
@@ -2149,10 +2161,10 @@ document.addEventListener('click', function (e) {
   if ((b = t.closest('[data-ok]'))) {
     var k = b.getAttribute('data-ok'), id = +b.getAttribute('data-id');
     if (k === 'buat') { var mn = b.getAttribute('data-untuk'), ym = val('mbTahun') + '-' + val('mbBulan'), isi = val('mbIsi') === '1'; tutupModal(); kerja('Membuat jadwal ' + lbln(ym) + (isi ? ' dan mengisi nama otomatis… bisa sampai 1 menit.' : '…'), function () { return api('scBuatBulan', mn, ym, isi, KL()); }, function () { S.mn = mn; S.ym = ym; S.tgl = ''; S.hal = 'susun'; }); }
-    if (k === 'se') { var t1 = val('seT1'), ds = { t1: t1, t2: val('seT2'), jumlah: +val('seJml'), lk: val('seLk'), acara: val('seNama') }; if (!t1) return roti('✗ Isi tanggal mulai.'); tutupModal(); kerja('Menambah kolom special event…', function () { return api('scSpecial', S.mn, ds, KL()); }, function () { S.ym = t1.slice(0, 7); S.tgl = ''; }); }
+    if (k === 'se') { var t1 = val('seT1'), ds = { t1: t1, t2: val('seT2'), jumlah: +val('seJml'), lk: val('seLk'), acara: val('seNama'), jenis: val('seJenis') === 'Special event' ? 'Special event' : 'Event' }; if (!t1) return roti('✗ Isi tanggal mulai.'); tutupModal(); kerja('Menambah kolom ' + (ds.jenis === 'Event' ? 'event' : 'special event') + '…', function () { return api('scSpecial', S.mn, ds, KL()); }, function () { S.ym = t1.slice(0, 7); S.tgl = ''; }); }
     if (k === 'info') {
       var o2 = kolById(id), c2 = o2.c;
-      var baru2 = { t: val('ifT') || c2.t, jenis: val('ifJenis'), sv: val('ifJenis') === 'Special event' && val('ifLk') === 'Eksternal' ? val('ifSvBebas') : val('ifSvKode'), acara: acaraOS(val('ifAcara'), !!($('ifOS') && $('ifOS').checked)), ct: val('ifCt'), ps: val('ifPs'), lat: val('ifLat'), cat: val('ifCat'), lk: val('ifLk') || c2.lk };
+      var baru2 = { t: val('ifT') || c2.t, jenis: val('ifJenis'), sv: evKah(val('ifJenis')) && val('ifLk') === 'Eksternal' ? val('ifSvBebas') : val('ifSvKode'), acara: acaraOS(val('ifAcara'), !!($('ifOS') && $('ifOS').checked)), ct: val('ifCt'), ps: val('ifPs'), lat: val('ifLat'), cat: val('ifCat'), lk: val('ifLk') || c2.lk };
       var lama2 = { t: c2.t, acara: c2.acara, jenis: c2.jenis, sv: c2.sv, ct: c2.ct, lat: c2.lat, ps: c2.ps, cat: c2.cat };
       tutupModal(); tutupLaci();
       kerja('Menyimpan info service…', function () { return api('scInfoKolom', o2.mn, { sid: c2.sid, baru: baru2, lama: lama2 }, KL()); }, function () { S.ym = baru2.t.slice(0, 7); if (S.tgl) S.tgl = baru2.t; });
@@ -2395,7 +2407,7 @@ var TUR = [
   { hal: 'beranda', sel: '#isi .kolom3', j: 'Progres tiap ministry', t: 'Persen peran yang sudah terisi sesuai Formasi Tim, plus jumlah catatan. <b>Lanjutkan susun</b> langsung membuka jadwalnya; <b>Buat jadwal</b> muncul kalau draft belum ada.' },
   { hal: 'beranda', sel: '#isi .kolom2 > .kartu', j: 'Yang perlu dibereskan', t: 'Hasil cek otomatis semua draft, dikelompokkan per jenis. Klik salah satu untuk melihat daftarnya.' },
   { siap: siapSusun, sel: '#isi .alat .seg', j: 'Pilih ministry dan bulan', t: 'Jadwal Umum, Youth, dan Kids disusun terpisah. Kamu hanya bisa mengubah ministry yang jadi bagianmu; yang lain tetap bisa dilihat.' },
-  { siap: siapSusun, sel: '#isi .alat [data-aksi]', j: 'Tombol kerja', t: '<b>Buat jadwal bulan</b>: membuat kolom service sebulan sekaligus mengisi nama otomatis. <b>Special event</b>: menambah kolom acara khusus. <b>Isi otomatis yang kosong</b>: mengisi peran yang masih kosong.' },
+  { siap: siapSusun, sel: '#isi .alat [data-aksi]', j: 'Tombol kerja', t: '<b>Buat jadwal bulan</b>: membuat kolom service sebulan sekaligus mengisi nama otomatis. <b>Event</b>: menambah kolom Event / Special event (jenisnya dipilih di form). <b>Isi otomatis yang kosong</b>: mengisi peran yang masih kosong.' },
   { siap: siapSusun, sel: '#isi .tgl-bar', j: 'Lihat per tanggal', t: 'Pilih satu tanggal supaya fokus, atau <b>Sebulan</b> untuk melihat semuanya (geser ke samping). Titik oranye = tanggal itu punya catatan.' },
   { siap: siapSusun, sel: '#isi .sv', satu: true, j: 'Info service', t: 'Judul kolom berisi service, acara, call time, pastor, dan catatan. Klik untuk mengubahnya atau menghapus kolom.' },
   { siap: siapSusun, sel: '#isi .sel.kosong-wajib, #isi .sel', satu: true, j: 'Isi nama pelayan', t: 'Klik sel untuk memilih orang. Sel bergaris = menurut Formasi seharusnya terisi. Warna sel: <b>merah</b> blockout / tidak ada di Database, <b>oranye</b> bentrok, <b>ungu</b> berturut-turut, <b>kuning</b> lebih dari 1x sebulan, <b>biru</b> di luar aturan pelayan. Isianmu langsung tersimpan ke file Admin.' },
@@ -2531,7 +2543,7 @@ function gambarOnline() {
 }
 
 /* ---------- notifikasi (lonceng) ---------- */
-var JENIS_NOTIF = { isi: 'mengisi jadwal', info: 'info service', hapus: 'hapus kolom', buat: 'buat jadwal', otomatis: 'isi otomatis', special: 'special event', terbit: 'terbit', tarik: 'edit terbit',
+var JENIS_NOTIF = { isi: 'mengisi jadwal', info: 'info service', hapus: 'hapus kolom', buat: 'buat jadwal', otomatis: 'isi otomatis', special: 'event', terbit: 'terbit', tarik: 'edit terbit',
   blockout: 'blockout', aturan: 'aturan pelayan', data: 'data', akun: 'akun', database: 'database', process: 'Process', proses: 'spreadsheet' };
 function terimaNotif(baru, nb, toast) {
   var pakai = {};
