@@ -136,6 +136,32 @@
   .info-k.warn { background: var(--warnbg); color: var(--warn); }
   .info-k.muted { background: var(--soft); color: #4A4155; }
 
+  .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .mode button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px;
+    background: #fff; cursor: pointer; font: inherit; color: var(--ink); }
+  .mode button b { font-size: 15px; line-height: 1.3; }
+  .mode button small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .mode button:hover { border-color: #C7B9E0; }
+  .mode button.on { border-color: var(--brand); background: #FBF9FE; box-shadow: 0 0 0 3px rgba(75, 46, 131, .1); }
+  .mode button.on b { color: var(--brand); }
+  select.pilih { width: 100%; height: 48px; border: 1.5px solid #CFC7DD; border-radius: 14px; padding: 0 34px 0 14px; font-size: 15px; color: var(--ink); background: #fff; outline: none;
+    -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%236B6575' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
+  select.pilih:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(75, 46, 131, .12); }
+  .pos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pos button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; font: inherit;
+    font-size: 13.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .pos button:hover { border-color: #C7B9E0; }
+  .pos button i { font-style: normal; min-width: 20px; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--muted); background: var(--soft); border-radius: 999px; padding: 1px 6px; }
+  .pos button.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .pos button.on i { background: rgba(255, 255, 255, .22); color: #fff; }
+  .tim { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 13.5px; line-height: 1.45; }
+  .tim-h { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .tim dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 3px 12px; margin: 0; }
+  .tim dt { color: var(--muted); font-weight: 700; }
+  .tim dd { margin: 0; font-weight: 600; }
+  .tim dt.baru, .tim dd.baru { color: var(--brand); font-weight: 800; }
+
   .usul { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .usul-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--soft); }
   .usul-h b { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); }
@@ -265,6 +291,9 @@
     .filter .tgl { grid-column: 1 / -1; }
     .sv { grid-template-columns: minmax(0, 1fr); }
     .seg button { font-size: 12.5px; padding: 10px 4px; }
+    .mode button { padding: 10px 12px; }
+    .mode button b { font-size: 14px; }
+    .tim dl { grid-template-columns: 110px minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -308,13 +337,17 @@
   <section id="vUbah" hidden>
     <div class="grid2">
       <div>
+        <div class="mode" id="mode" aria-label="Jenis pengajuan">
+          <button type="button" data-m="ubah" class="on" aria-pressed="true"><b>Ada yang berhalangan</b><small>ganti orang · tukar jadwal · kosongkan</small></button>
+          <button type="button" data-m="tambah" aria-pressed="false"><b>Tambah orang</b><small>mis. WL jadi 2 orang, gitaris jadi 2–3</small></button>
+        </div>
         <div class="kartu">
           <div class="lbl"><span class="no">1</span>Yang mengajukan</div>
           <div class="f"><label for="iPic">Nama PIC</label>
             <div class="kotak"><input id="iPic" type="search" placeholder="Ketik nama PIC…" autocomplete="off" spellcheck="false"><button type="button" class="hapus" data-hapus="iPic" aria-label="Hapus"></button><div class="saran" id="sPic"></div></div>
           </div>
         </div>
-        <div class="kartu">
+        <div class="kartu" id="k2">
           <div class="lbl"><span class="no">2</span>Jadwal yang berhalangan</div>
           <div class="f"><label for="iNama">Nama yang berhalangan</label>
             <div class="kotak"><input id="iNama" type="search" placeholder="Ketik nama pelayan…" autocomplete="off" spellcheck="false"><button type="button" class="hapus" data-hapus="iNama" aria-label="Hapus"></button><div class="saran" id="sNama"></div></div>
@@ -342,6 +375,22 @@
             <div class="f" id="fTukar" hidden><label id="lbTukar">Jadwal yang ditukar</label><div id="lTukar"></div><div id="cekTukar"></div></div>
           </div>
         </div>
+        <div class="kartu" id="k2t" hidden>
+          <div class="lbl"><span class="no">2</span>Jadwal yang ditambah orang</div>
+          <div class="f"><label for="tTgl">Tanggal</label><select id="tTgl" class="pilih"></select></div>
+          <div class="f"><label>Service</label><div id="tSlot"></div></div>
+          <div id="tTim"></div>
+        </div>
+        <div class="kartu" id="k3t" hidden>
+          <div class="lbl"><span class="no">3</span>Orang yang ditambahkan</div>
+          <div class="f"><label>Posisi <small style="font-weight:600;color:var(--muted)">· angka = jumlah orang sekarang</small></label><div class="pos" id="tPos"></div><div id="tLabel"></div></div>
+          <div class="f" id="fTsv" hidden><label>Service yang dilayani</label><div class="cek-sv" id="tSv"></div></div>
+          <div class="f"><label for="iTambah">Nama yang ditambahkan</label>
+            <div class="kotak"><input id="iTambah" type="search" placeholder="Pilih dari saran di bawah, atau ketik nama…" autocomplete="off" spellcheck="false"><button type="button" class="hapus" data-hapus="iTambah" aria-label="Hapus"></button><div class="saran" id="sTambah"></div></div>
+          </div>
+          <div id="cekTambah"></div>
+          <div class="usul" id="usulT" hidden></div>
+        </div>
         <div class="kartu">
           <div class="lbl"><span class="no">4</span>Alasan</div>
           <textarea id="iAlasan" maxlength="1000" placeholder="Tulis alasannya, mis. sakit, tugas kantor ke luar kota, tukar dengan rekan karena acara keluarga."></textarea>
@@ -361,6 +410,7 @@
           <ul class="catat">
             <li>Hanya jadwal yang sudah terbit (mulai 14 hari lalu) yang bisa diubah di sini.</li>
             <li>Tukar jadwal: dua orang saling bertukar tanggal pelayanan.</li>
+            <li><b>Tambah orang</b>: menambah pelayan ke jadwal yang sudah terbit, mis. WL jadi 2 orang atau gitaris jadi 2–3 (otomatis jadi Guitar 2, Guitar 3). Kids bisa untuk service tertentu saja.</li>
             <li>Kids: <b>Pindah service</b> kalau orangnya tetap melayani tapi service-nya berubah (mis. KK 1 jadi KK 2 & KK 3). Centang service yang dia layani setelah perubahan.</li>
             <li>Berhalangan mendadak dan tidak ada yang menggantikan? Pilih <b>Tidak ada pengganti</b>: namanya dihapus dari jadwal dan posisinya kosong.</li>
             <li>Setelah disimpan: halaman Jadwal Pelayanan ikut berubah (±1 menit) dan perubahan tercatat di Log Perubahan.</li>
@@ -548,8 +598,9 @@ var DATA = window.__DATA__;
     IX.daftarDb = D.org.map(function (o) { return D.nama[o[0]]; }).sort(urutNama);
     IX.daftarPic = (D.pic && D.pic.length ? D.pic : IX.daftarDb).slice().sort(urutNama);
     gambarLog();
-    pilihPic.daftar = IX.daftarPic; pilihNama.daftar = IX.daftarNama; pilihGanti.daftar = IX.daftarDb;
+    pilihPic.daftar = IX.daftarPic; pilihNama.daftar = IX.daftarNama; pilihGanti.daftar = IX.daftarDb; pilihTambah.daftar = IX.daftarDb;
     gambarForm();
+    gambarMode();
     isiTanggalMon();
   }
   function urutNama(a, b) { var x = a.toLowerCase(), y = b.toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; }
@@ -615,11 +666,13 @@ var DATA = window.__DATA__;
   }
 
   /* ---------- Perubahan jadwal: isian (sama dengan tab Form Perubahan Jadwal) ---------- */
-  var F = { jadwal: -1, jenis: 'Diganti orang lain', tukar: -1, simpan: false, pindah: null, pindahUntuk: -1 };
+  var F = { jadwal: -1, jenis: 'Diganti orang lain', tukar: -1, simpan: false, pindah: null, pindahUntuk: -1,
+    mode: 'ubah', tTgl: '', tSlot: '', tPos: '', tSv: null, tSvUntuk: '' };   // mode 'tambah': tSlot = kunci slot, tPos = posisi (mis. 'Guitar')
   var pilihPic = Pilih('iPic', 'sPic', function (n) { try { if (n) localStorage.setItem('jpccTPpic', n); } catch (x) {} gambarCek(); }, { nihil: 'Nama tidak ada di daftar PIC.' });
   var pilihNama = Pilih('iNama', 'sNama', function () { $('hasil').innerHTML = ''; F.jadwal = -1; F.tukar = -1; gambarForm(); },
     { nihil: 'Tidak ada jadwal terbit untuk nama ini (14 hari terakhir s/d ke depan).', ket: function (n) { var j = (IX.tugasNama[IX.nk[norm(n)]] || []).length; return j + ' jadwal'; } });
   var pilihGanti = Pilih('iGanti', 'sGanti', function () { F.tukar = -1; gambarPengganti(); gambarCek(); }, { nihil: 'Nama tidak ada di Database.' });
+  var pilihTambah = Pilih('iTambah', 'sTambah', function () { gambarTambah(); gambarCek(); }, { nihil: 'Nama tidak ada di Database.' });
   try { var pp = localStorage.getItem('jpccTPpic'); if (pp) pilihPic.set(pp, true); } catch (x) {}
 
   function iNama(n) { var i = IX.nk[norm(n)]; return i === undefined ? -1 : i; }
@@ -809,6 +862,7 @@ var DATA = window.__DATA__;
 
   /** Ringkasan & status (sama dengan bagian CEK & SUBMIT di spreadsheet). */
   function statusForm() {
+    if (F.mode === 'tambah') return statusTambah();
     var kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal', g = pilihGanti.nilai;
     if (!pilihPic.nilai) return 'Lengkapi: nama PIC';
     if (!pilihNama.nilai) return 'Lengkapi: nama yang berhalangan';
@@ -833,7 +887,8 @@ var DATA = window.__DATA__;
     var kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal', g = pilihGanti.nilai, n = pilihNama.nilai;
     var r = $('ringkas');
     var pindah = F.jenis === 'Pindah service', LKr = pindah ? layananKids(F.jadwal) : null;
-    if (!n || F.jadwal < 0 || (!g && !kosong && !pindah) || (tukar && F.tukar < 0)) r.innerHTML = 'Ringkasan muncul setelah bagian 2 dan 3 terisi.';
+    if (F.mode === 'tambah') r.innerHTML = ringkasTambah();
+    else if (!n || F.jadwal < 0 || (!g && !kosong && !pindah) || (tukar && F.tukar < 0)) r.innerHTML = 'Ringkasan muncul setelah bagian 2 dan 3 terisi.';
     else if (pindah && LKr) {
       var tl = {}, adaTl = false;
       Object.keys(LKr.lama).forEach(function (q) { if (!(F.pindah && F.pindah[q])) { tl[q] = true; adaTl = true; } });
@@ -850,6 +905,7 @@ var DATA = window.__DATA__;
   }
   $('bSimpan').addEventListener('click', function () {
     if (statusForm() || F.simpan) return;
+    if (F.mode === 'tambah') { simpanTambah(); return; }
     var t = D.tugas[F.jadwal], kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal', LKs = F.jenis === 'Pindah service' ? layananKids(F.jadwal) : null;
     var x = { pic: pilihPic.nilai, nama: pilihNama.nilai, jenis: F.jenis, pengganti: kosong ? '' : pilihGanti.nilai, alasan: $('iAlasan').value.trim(),
       k1: D.slot[t[0]][0], p1: t[2], label1: labelJadwal(F.jadwal),
@@ -869,6 +925,226 @@ var DATA = window.__DATA__;
       gambarCek();
     });
   });
+  /* ---------- Tambah orang ke jadwal terbit (mis. WL jadi 2 orang, gitaris jadi 2-3) ----------
+     Posisi = keluarga peran di format Input ministry itu (Guitar 1, Guitar 2 -> "Guitar"). Peran bernomor dapat nomor terkecil yang
+     belum terisi di service itu (Guitar 1 terisi -> Guitar 2 -> Guitar 3); tanpa nomor (Worship leader, Bass) = peran yang sama.
+     Aturannya sama dengan server (tambahOrang_). */
+  function gambarMode() {
+    var t = F.mode === 'tambah';
+    Array.prototype.forEach.call($('mode').querySelectorAll('[data-m]'), function (b) {
+      var on = b.getAttribute('data-m') === F.mode;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('k2').hidden = t; $('k3').hidden = t; $('k2t').hidden = !t; $('k3t').hidden = !t;
+    if (t) gambarTambah();
+    gambarCek();
+  }
+  $('mode').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]');
+    if (!b || F.simpan || b.getAttribute('data-m') === F.mode) return;
+    F.mode = b.getAttribute('data-m'); $('hasil').innerHTML = '';
+    gambarMode();
+  });
+  function famPeran(p) { return String(p || '').replace(/\s+\d+$/, '').trim(); }
+  function templatMn(mn) {   // label baris peran di tab Input ministry itu (urut)
+    var T = D.templat && D.templat[mn];
+    if (T && T.length) return T;
+    var u = {}, L = [];   // cadangan (data lama): peran yang pernah dipakai ministry itu, urut urutan
+    D.tugas.forEach(function (t) { if (D.slot[t[0]][2] === mn && !(t[2] in u)) { u[t[2]] = t[4]; L.push(t[2]); } });
+    return L.sort(function (a, b) { return u[a] - u[b]; });
+  }
+  function posisiMn(mn) {   // [{ f, nomor }]; Choir tidak (teks bebas, diisi dari Scheduling)
+    var out = [], ix = {};
+    templatMn(mn).forEach(function (l) {
+      var f = famPeran(l);
+      if (!f || f === 'Choir') return;
+      if (!(f in ix)) { ix[f] = out.length; out.push({ f: f, nomor: false }); }
+      if (/\s\d+$/.test(l)) out[ix[f]].nomor = true;
+    });
+    return out;
+  }
+  function slotKe(k) { for (var i = 0; i < D.slot.length; i++) if (D.slot[i][0] === k) return i; return -1; }
+  function infoTambah() {   // { si, s, mn, isi: [indeks tugas], LK (Kids > 1 service), kena(kh), pos, label, jadi } atau null
+    var si = F.tSlot ? slotKe(F.tSlot) : -1;
+    if (si < 0 || D.slot[si][1] < D.batas) return null;
+    var s = D.slot[si], o = { si: si, s: s, mn: s[2], isi: IX.tugasSlot[si] || [], LK: null, pos: null, label: '', jadi: 0 };
+    var p = o.mn === 'Kids' ? progKids(s[5]) : null;
+    if (p && p.hi > p.lo) {
+      o.LK = p;
+      if (!F.tSv || F.tSvUntuk !== F.tSlot) { F.tSv = {}; for (var n = p.lo; n <= p.hi; n++) F.tSv[n] = true; F.tSvUntuk = F.tSlot; }
+    }
+    o.kena = function (kh) {   // baris dengan Khusus ibadah kh bertabrakan dengan service yang dicentang? (Kids)
+      if (!o.LK) return true;
+      var m = /(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(kh || ''), lo = m ? +m[1] : o.LK.lo, hi = m ? +(m[2] || m[1]) : o.LK.hi;
+      for (var q = Math.max(lo, o.LK.lo); q <= Math.min(hi, o.LK.hi); q++) if (F.tSv[q]) return true;
+      return false;
+    };
+    posisiMn(o.mn).forEach(function (x) { if (x.f === F.tPos) o.pos = x; });
+    if (!o.pos) return o;
+    var sama = function (ti) { return famPeran(D.tugas[ti][2]) === o.pos.f && o.kena(D.tugas[ti][6]); };
+    if (o.pos.nomor) {
+      for (var k = 1; k < 100; k++) {
+        o.label = o.pos.f + ' ' + k;
+        if (!o.isi.some(function (ti) { return D.tugas[ti][2] === o.label && o.kena(D.tugas[ti][6]); })) break;
+      }
+    } else o.label = o.pos.f;
+    var org = {};
+    o.isi.forEach(function (ti) { if (sama(ti)) org[D.tugas[ti][1]] = true; });
+    o.jadi = Object.keys(org).length + 1;
+    return o;
+  }
+  function svTeks(o) {   // Kids: service yang dicentang kalau tidak semua, mis. " (KK 2)"
+    if (!o || !o.LK) return '';
+    var L = [], semua = true;
+    for (var n = o.LK.lo; n <= o.LK.hi; n++) { if (F.tSv[n]) L.push(o.LK.prog + ' ' + n); else semua = false; }
+    return semua || !L.length ? '' : ' (' + L.join(', ') + ')';
+  }
+  function kartuSlot(si, on) {
+    var s = D.slot[si], d = tglObj(s[1]), n = {};
+    (IX.tugasSlot[si] || []).forEach(function (ti) { if (D.tugas[ti][2] !== 'Choir') n[D.tugas[ti][1]] = true; });
+    return '<button type="button" class="jd' + (on ? ' on' : '') + '" data-ts="' + esc(s[0]) + '" style="--c:' + (WARNA[s[2]] || '#4B2E83') + '">' +
+      '<span class="tg"><small>' + HARI[d.getDay()] + '</small><b>' + d.getDate() + '</b></span>' +
+      '<span class="tx"><b>' + esc(s[2] + ' · ' + s[5]) + '</b><small>' + esc(s[6]) + (s[3] ? ' · ' + esc(s[3]) : '') + (s[9] ? ' · ' + esc(s[9]) : '') +
+        ' · ' + Object.keys(n).length + ' orang</small></span><span class="cek" aria-hidden="true"></span></button>';
+  }
+  function saranTambah(o) {   // rumus sama dengan saran pengganti: posisi cocok, active at ministry, kosong di tanggal itu, tidak blockout
+    var tg = o.s[1], mn = o.mn, cp = o.s[6], pr = o.label, ym = tg.slice(0, 7);
+    var kc = cp === 'The Kasablanka' ? 'TK' : cp === 'UpperRoom' ? 'UR' : cp === 'Sutera Hall' ? 'SH' : '--';
+    var pola = D.pola[pr] || D.pola[templatMn(mn).filter(function (l) { return famPeran(l) === o.pos.f; })[0]] || '', re = null;
+    try { re = new RegExp(pola || '.'); } catch (x) { re = /./; }
+    var kolAkt = mn === 'Umum' ? 4 : mn === 'Youth' ? 5 : 6;
+    var kolSk = /^Keys/.test(pr) ? 8 : pr === 'Bass' ? 9 : pr === 'Drums' ? 10 : /^Guitar/.test(pr) ? 11 : 12;
+    var sibuk = {};
+    (IX.semuaTgl[tg] || []).forEach(function (x) { sibuk[x[1]] = true; });
+    o.isi.forEach(function (ti) { sibuk[D.tugas[ti][1]] = true; });
+    return D.org.filter(function (x) { return re.test(x[1]) && x[kolAkt] && !x[7] && !sibuk[x[0]] && !blokDi(x[0], tg, mn); }).map(function (x) {
+      return { n: D.nama[x[0]], cnt: Object.keys(IX.semuaNamaBln[x[0] + '|' + ym] || {}).length, ket: (x[2] || '–') + '  ·  ' + x[3],
+        cocok: (x[2] || '').indexOf(kc) >= 0 ? 1 : 0, sk: x[kolSk] };
+    }).sort(function (a, b) { return b.cocok - a.cocok || a.cnt - b.cnt || b.sk - a.sk || urutNama(a.n, b.n); }).slice(0, 12);
+  }
+  function gambarTambah() {
+    if (!D || F.mode !== 'tambah') return;
+    // tanggal: jadwal terbit mulai 14 hari lalu
+    var per = {};
+    D.slot.forEach(function (s) { if (s[1] >= D.batas) (per[s[1]] = per[s[1]] || {})[s[2]] = true; });
+    var tgl = Object.keys(per).sort();
+    if (!F.tTgl || !per[F.tTgl]) { F.tTgl = tgl.filter(function (t) { return t >= D.kini; })[0] || tgl[tgl.length - 1] || ''; F.tSlot = ''; }
+    $('tTgl').innerHTML = tgl.length ? tgl.map(function (t) {
+      var mns = ['Umum', 'Youth', 'Kids'].filter(function (m) { return per[t][m]; });
+      return '<option value="' + t + '"' + (t === F.tTgl ? ' selected' : '') + '>' + esc(labelTgl(t) + '   ·   ' + mns.join(', ') + (t < D.kini ? '   (sudah lewat)' : '')) + '</option>';
+    }).join('') : '<option value="">Belum ada jadwal terbit</option>';
+    // service di tanggal itu
+    var L = !F.tTgl ? [] : D.slot.map(function (s, i) { return i; }).filter(function (i) { return D.slot[i][1] === F.tTgl; }).sort(function (a, b) {
+      var x = D.slot[a], y = D.slot[b];
+      return x[11] - y[11] || x[12] - y[12] || (x[5] < y[5] ? -1 : x[5] > y[5] ? 1 : 0);
+    });
+    if (F.tSlot && !L.some(function (i) { return D.slot[i][0] === F.tSlot; })) F.tSlot = '';
+    if (L.length === 1 && !F.tSlot) F.tSlot = D.slot[L[0]][0];
+    $('tSlot').innerHTML = L.length ? L.map(function (i) { return kartuSlot(i, D.slot[i][0] === F.tSlot); }).join('') :
+      '<div class="kosong">Belum ada jadwal terbit yang bisa ditambah orang.</div>';
+    var P = F.tSlot ? posisiMn(D.slot[slotKe(F.tSlot)][2]) : [];
+    if (F.tPos && !P.some(function (x) { return x.f === F.tPos; })) F.tPos = '';
+    var o = infoTambah(), g = pilihTambah.nilai;
+    // tim sekarang
+    if (o) {
+      var urut = o.isi.slice().sort(function (a, b) { return D.tugas[a][4] - D.tugas[b][4]; }), grp = [], ix = {};
+      urut.forEach(function (ti) {
+        var t = D.tugas[ti];
+        if (!(t[2] in ix)) { ix[t[2]] = grp.length; grp.push({ p: t[2], n: [] }); }
+        grp[ix[t[2]]].n.push(D.nama[t[1]] + (t[6] ? ' (' + t[6] + ')' : ''));
+      });
+      $('tTim').innerHTML = '<div class="tim"><div class="tim-h">Tim sekarang</div>' + (grp.length ? '<dl>' + grp.map(function (x) {
+        return '<dt>' + esc(x.p) + '</dt><dd>' + esc(x.n.join(', ')) + '</dd>';
+      }).join('') + (o.label ? '<dt class="baru">+ ' + esc(o.label) + '</dt><dd class="baru">' + esc((g || '…') + svTeks(o)) + '</dd>' : '') + '</dl>' :
+        '<div>Belum ada nama di jadwal ini.</div>') + '</div>';
+    } else $('tTim').innerHTML = '';
+    // posisi
+    $('tPos').innerHTML = !o ? '<div class="kosong" style="margin-top:0">Pilih service-nya dulu.</div>' : P.map(function (x) {
+      var c = {};
+      o.isi.forEach(function (ti) { if (famPeran(D.tugas[ti][2]) === x.f) c[D.tugas[ti][1]] = true; });
+      return '<button type="button" data-tp="' + esc(x.f) + '" class="' + (x.f === F.tPos ? 'on' : '') + '">' + esc(x.f) + '<i>' + Object.keys(c).length + '</i></button>';
+    }).join('');
+    $('tLabel').innerHTML = o && o.label ? '<div class="info-k muted">Masuk sebagai <b>' + esc(o.label) + '</b>' + esc(svTeks(o)) +
+      ' — jadi ' + o.jadi + ' orang di posisi ' + esc(o.pos.f) + (o.LK ? ' untuk service itu' : '') + '.</div>' : '';
+    // Kids: service tertentu
+    $('fTsv').hidden = !(o && o.LK);
+    if (o && o.LK) {
+      var sv = [];
+      for (var n = o.LK.lo; n <= o.LK.hi; n++) sv.push(n);
+      $('tSv').innerHTML = sv.map(function (q) {
+        var on = !!F.tSv[q];
+        return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" data-tsv="' + q + '"' + (on ? ' checked' : '') + '><span><b>' + esc(o.LK.prog + ' ' + q) + '</b><small>' + esc(o.s[5]) + '</small></span></label>';
+      }).join('');
+    }
+    // saran nama
+    var u = $('usulT');
+    u.hidden = !(o && o.label);
+    if (o && o.label) {
+      var S = saranTambah(o);
+      u.innerHTML = '<div class="usul-h"><b>Saran</b><small>posisi sama · active at ' + esc(o.mn) + ' · kosong di tanggal itu · tidak blockout<br>campus sama di atas, lalu yang paling jarang dijadwalkan bulan itu</small></div>' +
+        (S.length ? '<div class="usul-isi">' + S.map(function (x) {
+          return '<button type="button" data-tambah="' + esc(x.n) + '" class="' + (x.n === g ? 'on' : '') + '"><span class="n"><b>' + esc(x.n) + '</b><small>' + esc(x.ket) + '</small></span>' +
+            '<span class="x' + (x.cnt ? '' : ' nol') + '">' + x.cnt + 'x</span></button>';
+        }).join('') + '</div>' : '<div class="nihil">Tidak ada kandidat yang cocok. Ketik namanya di atas.</div>');
+    }
+    // cek nama yang dipilih
+    var c = $('cekTambah');
+    if (!g || !o) c.innerHTML = '';
+    else {
+      var gi = iNama(g), tg = o.s[1];
+      var diSini = o.isi.filter(function (ti) { return D.tugas[ti][1] === gi; }).map(function (ti) { return D.tugas[ti][2] + (D.tugas[ti][6] ? ' (' + D.tugas[ti][6] + ')' : ''); });
+      var lain = (IX.semuaTgl[tg] || []).filter(function (x) { return x[1] === gi; }).map(function (x) { return x[2]; });
+      var blk = blokDi(gi, tg, o.mn), bln = Object.keys(IX.semuaNamaBln[gi + '|' + tg.slice(0, 7)] || {}).length;
+      c.innerHTML = '<div class="info-k ' + (blk || diSini.length || lain.length ? 'warn' : 'ok') + '">' +
+        (blk ? '⚠ Sedang blockout di tanggal itu' : diSini.length ? '⚠ Sudah ada di service ini sebagai ' + esc(diSini.join(', ')) :
+         lain.length ? '⚠ Sudah bertugas di tanggal itu: ' + esc(lain.join('; ')) : '✓ Kosong di tanggal itu') +
+        esc('   ·   jadwal bulan ' + BLN[+tg.slice(5, 7) - 1] + ': ' + bln + 'x') + '</div>';
+    }
+  }
+  $('tTgl').addEventListener('change', function () { F.tTgl = $('tTgl').value; F.tSlot = ''; $('hasil').innerHTML = ''; gambarTambah(); gambarCek(); });
+  $('tSlot').addEventListener('click', function (e) { var b = e.target.closest('[data-ts]'); if (!b) return; F.tSlot = b.getAttribute('data-ts'); $('hasil').innerHTML = ''; gambarTambah(); gambarCek(); });
+  $('tPos').addEventListener('click', function (e) { var b = e.target.closest('[data-tp]'); if (!b) return; F.tPos = b.getAttribute('data-tp'); $('hasil').innerHTML = ''; gambarTambah(); gambarCek(); });
+  $('tSv').addEventListener('change', function (e) { var c = e.target.closest('[data-tsv]'); if (!c || !F.tSv) return; F.tSv[c.getAttribute('data-tsv')] = c.checked; $('hasil').innerHTML = ''; gambarTambah(); gambarCek(); });
+  $('usulT').addEventListener('click', function (e) { var b = e.target.closest('[data-tambah]'); if (b) pilihTambah.set(b.getAttribute('data-tambah')); });
+  function statusTambah() {
+    var o = infoTambah(), g = pilihTambah.nilai;
+    if (!pilihPic.nilai) return 'Lengkapi: nama PIC';
+    if (!o) return 'Lengkapi: pilih tanggal & service-nya';
+    if (!o.pos) return 'Lengkapi: pilih posisinya';
+    if (o.LK && !Object.keys(F.tSv).some(function (q) { return F.tSv[q]; })) return 'Centang minimal satu service';
+    if (!g) return 'Lengkapi: siapa yang ditambahkan';
+    var gi = iNama(g);
+    if (o.isi.some(function (ti) { var t = D.tugas[ti]; return t[1] === gi && famPeran(t[2]) === o.pos.f && o.kena(t[6]); })) return g + ' sudah ada di posisi ' + o.pos.f + ' di service ini';
+    if (blokDi(gi, o.s[1], o.mn)) return g + ' sedang blockout di tanggal itu';
+    if ($('iAlasan').value.trim().length < 4) return 'Lengkapi: tulis alasannya';
+    return '';
+  }
+  function ringkasTambah() {
+    var o = infoTambah(), g = pilihTambah.nilai;
+    if (!o || !o.label || !g) return 'Ringkasan muncul setelah bagian 2 dan 3 terisi.';
+    return '<b>TAMBAH ORANG</b>' + esc(labelTgl(o.s[1]) + ' · ' + o.mn + ' · ' + o.s[6] + ' ' + o.s[5]) + '\n' +
+      esc('+ ' + o.label + svTeks(o) + ':  ' + g + '   (jadi ' + o.jadi + ' orang di posisi ' + o.pos.f + ')');
+  }
+  function simpanTambah() {
+    var o = infoTambah(), g = pilihTambah.nilai;
+    var sv = o.LK ? Object.keys(F.tSv).filter(function (q) { return F.tSv[q]; }).map(Number).sort(function (a, b) { return a - b; }) : [];
+    var x = { pic: pilihPic.nilai, jenis: 'Tambah orang', nama: g, posisi: o.pos.f, k1: o.s[0], alasan: $('iAlasan').value.trim(),
+      label1: labelTgl(o.s[1]) + ' · ' + o.mn + ' · ' + o.s[5] + ' · ' + o.label, layanan: o.LK ? sv.map(function (q) { return o.LK.cp + q; }) : [] };
+    F.simpan = true; $('bSimpan').disabled = true; $('bSimpan').textContent = 'Menyimpan…'; $('hasil').innerHTML = '';
+    panggil('tpSimpan', [TOK, x], function (r) {
+      F.simpan = false; $('bSimpan').textContent = 'Simpan perubahan';
+      $('hasil').innerHTML = '<div class="hasil ok">✓ ' + esc(r && r.pesan ? r.pesan : 'Tersimpan.') + '</div>';
+      // tanggal & service tetap (bisa langsung tambah orang lagi); posisi, nama & alasan kosong lagi
+      pilihTambah.set('', true); $('iAlasan').value = ''; $('hAlasan').textContent = '0 / 1000';
+      F.tPos = ''; F.tSv = null; F.tSvUntuk = '';
+      muat(true);
+    }, function (m) {
+      F.simpan = false; $('bSimpan').textContent = 'Simpan perubahan';
+      $('hasil').innerHTML = '<div class="hasil gagal">✗ ' + esc(m) + '</div>';
+      gambarCek();
+    });
+  }
+
   function gambarLog() {
     $('log').innerHTML = (D.log || []).length ? D.log.map(function (l) { return '<li><time>' + esc(l[0]) + '</time><span>' + esc(l[1]) + '</span></li>'; }).join('') :
       '<li><span>Belum ada perubahan.</span></li>';
