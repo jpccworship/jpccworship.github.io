@@ -2976,7 +2976,7 @@ function kirimChat() {
 
 /* ---------- Database (khusus Admin + Database) ---------- */
 var DB = null, DBF = { q: '', st: 'aktif', mn: '', kc: '', pos: '' }, DBV = '';
-var DBK = { nama: 1, lain: 2, p1: 3, p2: 4, p3: 5, wl: 6, ur: 7, tk: 8, sh: 9, umum: 10, youth: 11, kids: 12, role: 13, form: 14, tglForm: 15, home: 16, sebagai: 17, keys: 18, bass: 19, drum: 20, gitar: 21, skor: 22, aktif: 24, suara: 25, wlmn: 26, va: 27, m1: 28 };
+var DBK = { nama: 1, lain: 2, p1: 3, p2: 4, p3: 5, wl: 6, ur: 7, tk: 8, sh: 9, umum: 10, youth: 11, kids: 12, role: 13, form: 14, tglForm: 15, home: 16, sebagai: 17, keys: 18, bass: 19, drum: 20, gitar: 21, skor: 22, aktif: 24, suara: 25, wlmn: 26, va: 27, m1: 28, tr: 29 };
 function muatDb(diam) {
   if (!boleh('database')) return Promise.resolve();
   if (!diam && !DB) $('isi').innerHTML = '<div class="kartu"><div class="kosong">Memuat Database…' + AYAT + '</div></div>';
@@ -3004,7 +3004,7 @@ LAYAR.db = function () {
     sel('kc', [['', 'Semua campus'], ['TK', 'TK'], ['UR', 'UR'], ['SH', 'SH']], F.kc) + sel('pos', [['', 'Semua posisi']].concat(pos.map(function (p) { return [p, p]; })), F.pos) + '<span class="kecil">' + L.length + ' orang</span></div>';
   h += '<div class="tw" style="max-height:calc(100vh - 250px)"><table class="t"><thead><tr><th>Nama</th><th>Posisi</th><th>WL/MD</th><th>UR</th><th>TK</th><th>SH</th><th>Umum</th><th>Youth</th><th>Kids</th><th>Role</th><th>Form</th><th>Suara</th><th>Skor</th></tr></thead><tbody>' + L.slice(0, 400).map(function (r) {
     return '<tr class="klik" data-db="' + r[0] + '"><td><b>' + esc(r[1]) + '</b></td><td>' + esc([r[3], r[4], r[5]].filter(String).join(', ') + (r[2] ? ' · ' + r[2] : '')) + '</td><td>' + (r[6] === 'Yes' ? '<span class="chip ungu" style="height:18px;font-size:10px">WL/MD' + (r[26] && r[26] !== 'Semua ministry' ? ' · ' + esc(r[26]) : '') + '</span>' : '') + '</td>' +
-      '<td>' + yn(r, 7) + '</td><td>' + yn(r, 8) + '</td><td>' + yn(r, 9) + '</td><td>' + yn(r, 10) + '</td><td>' + yn(r, 11) + '</td><td>' + yn(r, 12) + '</td><td>' + esc(r[13]) + '</td><td class="kecil">' + esc(r[14]) + '</td><td>' + esc(r[25]) + '</td><td>' + esc(r[22]) + '</td></tr>';
+      '<td>' + yn(r, 7) + '</td><td>' + yn(r, 8) + '</td><td>' + yn(r, 9) + '</td><td>' + yn(r, 10) + '</td><td>' + yn(r, 11) + '</td><td>' + yn(r, 12) + '</td><td>' + esc(r[13]) + (r[29] === true && !/trainee/i.test(r[13]) ? ' · Trainee' : '') + '</td><td class="kecil">' + esc(r[14]) + '</td><td>' + esc(r[25]) + '</td><td>' + esc(r[22]) + '</td></tr>';
   }).join('') + '</tbody></table></div>' + (L.length > 400 ? '<p class="kecil" style="margin-top:6px">Menampilkan 400 pertama. Persempit dengan filter.</p>' : '');
   return h;
 };
@@ -3012,7 +3012,7 @@ var DBE = { baris: 0, asal: null };
 function laciDb(baris) {
   var r = baris ? DB.baris.filter(function (x) { return x[0] === baris; })[0] : null;
   if (baris && !r) { roti('✗ Baris itu sudah berubah. Database dimuat ulang.'); muatDb(true); return; }
-  DBE = { baris: baris || 0, asal: r || [0].concat(new Array(28).fill('')) };
+  DBE = { baris: baris || 0, asal: r || [0].concat(new Array(29).fill('')) };
   var v = DBE.asal, P = DB.pilihan;
   var pil = function (k, daftar, kosong) { return '<select class="isian" data-dbk="' + k + '" style="width:100%">' + (kosong ? '<option value="">' + kosong + '</option>' : '') + (daftar || []).concat(v[k] && (daftar || []).indexOf(v[k]) < 0 ? [v[k]] : []).map(function (o) { return '<option' + (o === v[k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; };
   var ynB = function (k, lbl) { return '<label class="centang"><input type="checkbox" data-dbyn="' + k + '"' + (v[k] === 'Yes' ? ' checked' : '') + '><span>' + lbl + '</span></label>'; };
@@ -3023,7 +3023,8 @@ function laciDb(baris) {
     '<div><label class="lbl">Posisi lainnya</label><input class="isian" data-dbk="2" style="width:100%" value="' + esc(v[2]) + '"></div>' +
     '<div><label class="lbl">Role</label>' + pil(13, P.role, '–') + '</div><div><label class="lbl">Jenis suara</label>' + pil(25, P.suara, '–') + '</div>' +
     '<div><label class="lbl">WL/MD di ministry</label>' + pil(26, P.wlmn, '–') + '</div><div><label class="lbl">Campus khusus minggu 1</label>' + pil(28, P.m1, '–') + '</div></div>' +
-    '<span class="lbl" style="margin-top:12px">WL / MD & Vocal arranger</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(6, 'WL / MD') + '<label class="centang"><input type="checkbox" data-dbva="27"' + (v[27] === true ? ' checked' : '') + '><span>Vocal arranger</span></label></div>' +
+    '<span class="lbl" style="margin-top:12px">WL / MD, Vocal arranger & Trainee</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(6, 'WL / MD') + '<label class="centang"><input type="checkbox" data-dbva="27"' + (v[27] === true ? ' checked' : '') + '><span>Vocal arranger</span></label>' +
+      '<label class="centang" title="Volunteer / Young Volunteer yang sedang Trainee"><input type="checkbox" data-dbtr="29"' + (v[29] === true || /trainee/i.test(v[13]) ? ' checked' : '') + '><span>Sedang Trainee</span></label></div>' +
     '<span class="lbl" style="margin-top:12px">Campus</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(7, 'UpperRoom') + ynB(8, 'The Kasablanka') + ynB(9, 'Sutera Hall') + '</div>' +
     '<span class="lbl" style="margin-top:12px">Active at</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(10, 'Umum (Main service)') + ynB(11, 'Youth') + ynB(12, 'Kids') + '</div>' +
     (baris ? '<span class="lbl" style="margin-top:14px">Dari form & evaluasi (hanya baca)</span><dl style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 10px;margin:0;font-size:13px">' + baca('Status form', v[14]) + baca('Tanggal isi form', String(v[15]).replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d).*$/, '$1 $2')) + baca('Home-base', v[16]) + baca('Melayani sebagai', v[17]) +
@@ -3039,6 +3040,7 @@ function simpanDb() {
     if (x !== v[k] && !(v[k] === '' && !e.checked)) ubah[k] = [v[k], x];   // sel kosong yang tidak dicentang dibiarkan kosong
   });
   var va = document.querySelector('#laci [data-dbva]'); if (va && va.checked !== (v[27] === true)) ubah[27] = [v[27], va.checked];
+  var tr = document.querySelector('#laci [data-dbtr]'); if (tr && tr.checked !== (v[29] === true)) ubah[29] = [v[29], tr.checked];   // kolom AC: Trainee terpisah dari Role
   if (!Object.keys(ubah).length) { roti('Tidak ada yang diubah.'); return; }
   if (!DBE.baris && !ubah[1]) { roti('✗ Isi nama dulu.'); return; }
   // isi jawaban Database dibungkus supaya tidak tertukar dengan data jadwal (sama-sama punya "pilihan")
