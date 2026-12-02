@@ -122,9 +122,15 @@
   .detail dt { color: var(--muted); font-weight: 700; }
   .detail dd { margin: 0; font-weight: 600; }
 
-  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #ECE7F4; border-radius: 12px; padding: 4px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; background: #ECE7F4; border-radius: 12px; padding: 4px; }
   .seg button { border: 0; background: transparent; padding: 10px 8px; border-radius: 9px; font-size: 13.5px; font-weight: 800; color: #5A5166; cursor: pointer; line-height: 1.25; }
   .seg button.on { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(31, 27, 36, .14); }
+  .cek-sv { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .cek-sv label { display: flex; align-items: center; gap: 10px; min-width: 120px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+  .cek-sv label.on { border-color: var(--brand); background: #FBF9FE; box-shadow: 0 0 0 3px rgba(75, 46, 131, .1); }
+  .cek-sv input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
+  .cek-sv b { display: block; font-size: 14.5px; color: var(--ink); }
+  .cek-sv small { display: block; font-size: 12px; color: var(--muted); }
   .info-k { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
   .info-k.ok { background: var(--okbg); color: #0D652D; }
   .info-k.warn { background: var(--warnbg); color: var(--warn); }
@@ -321,10 +327,12 @@
             <div class="seg" id="seg">
               <button type="button" data-j="Diganti orang lain" class="on">Diganti orang lain</button>
               <button type="button" data-j="Tukar jadwal">Tukar jadwal</button>
+              <button type="button" data-j="Pindah service" id="bPindah" hidden>Pindah service</button>
               <button type="button" data-j="Tidak ada pengganti">Tidak ada pengganti</button>
             </div>
           </div>
           <div id="fKosong" class="info-k warn" hidden></div>
+          <div class="f" id="fPindah" hidden><label id="lbPindah">Service yang dilayani setelah perubahan</label><div class="cek-sv" id="lPindah"></div><div id="iPindah" class="info-k muted"></div></div>
           <div id="fGanti">
             <div class="f"><label for="iGanti" id="lbGanti">Diganti oleh</label>
               <div class="kotak"><input id="iGanti" type="search" placeholder="Pilih dari saran di bawah, atau ketik nama…" autocomplete="off" spellcheck="false"><button type="button" class="hapus" data-hapus="iGanti" aria-label="Hapus"></button><div class="saran" id="sGanti"></div></div>
@@ -353,6 +361,7 @@
           <ul class="catat">
             <li>Hanya jadwal yang sudah terbit (mulai 14 hari lalu) yang bisa diubah di sini.</li>
             <li>Tukar jadwal: dua orang saling bertukar tanggal pelayanan.</li>
+            <li>Kids: <b>Pindah service</b> kalau orangnya tetap melayani tapi service-nya berubah (mis. KK 1 jadi KK 2 & KK 3). Centang service yang dia layani setelah perubahan.</li>
             <li>Berhalangan mendadak dan tidak ada yang menggantikan? Pilih <b>Tidak ada pengganti</b>: namanya dihapus dari jadwal dan posisinya kosong.</li>
             <li>Setelah disimpan: halaman Jadwal Pelayanan ikut berubah (±1 menit) dan perubahan tercatat di Log Perubahan.</li>
             <li>Perubahan besar (ganti banyak nama / tambah service) lewat file Admin: Draft Jadwal ▸ Edit yang sudah terbit.</li>
@@ -606,7 +615,7 @@ var DATA = window.__DATA__;
   }
 
   /* ---------- Perubahan jadwal: isian (sama dengan tab Form Perubahan Jadwal) ---------- */
-  var F = { jadwal: -1, jenis: 'Diganti orang lain', tukar: -1, simpan: false };
+  var F = { jadwal: -1, jenis: 'Diganti orang lain', tukar: -1, simpan: false, pindah: null, pindahUntuk: -1 };
   var pilihPic = Pilih('iPic', 'sPic', function (n) { try { if (n) localStorage.setItem('jpccTPpic', n); } catch (x) {} gambarCek(); }, { nihil: 'Nama tidak ada di daftar PIC.' });
   var pilihNama = Pilih('iNama', 'sNama', function () { $('hasil').innerHTML = ''; F.jadwal = -1; F.tukar = -1; gambarForm(); },
     { nihil: 'Tidak ada jadwal terbit untuk nama ini (14 hari terakhir s/d ke depan).', ket: function (n) { var j = (IX.tugasNama[IX.nk[norm(n)]] || []).length; return j + ' jadwal'; } });
@@ -642,12 +651,71 @@ var DATA = window.__DATA__;
         '<dt>Campus · Service</dt><dd>' + esc(s[6] + ' · ' + s[5]) + '</dd><dt>Peran</dt><dd>' + esc(t[2]) + '</dd>' +
         '<dt>Call time · Latihan</dt><dd>' + esc('Call time ' + (s[7] || '–') + (s[8] ? '  ·  Latihan ' + s[8] : '')) + '</dd></dl>';
     } else $('dJadwal').innerHTML = '';
+    var LK = layananKids(F.jadwal);
+    $('bPindah').hidden = !LK;
+    if (!LK && F.jenis === 'Pindah service') F.jenis = 'Diganti orang lain';
     Array.prototype.forEach.call($('seg').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-j') === F.jenis); });
     gambarPengganti();
     gambarCek();
   }
   $('lJadwal').addEventListener('click', function (e) { var b = e.target.closest('[data-jd]'); if (!b) return; F.jadwal = +b.getAttribute('data-jd'); F.tukar = -1; gambarForm(); });
-  $('seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $('hasil').innerHTML = ''; F.jenis = b.getAttribute('data-j'); F.tukar = -1; gambarForm(); });
+  $('seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $('hasil').innerHTML = ''; F.jenis = b.getAttribute('data-j'); F.tukar = -1; F.pindah = null; gambarForm(); });
+
+  /* ---------- Kids: pindah service ----------
+     Satu program Kids (mis. KK) di hari & campus yang sama bisa beberapa kolom (KK 1-2 + KK 3); orang bisa pindah service di
+     dalamnya, mis. KK 1 -> KK 2 & KK 3. Centang = service yang dilayani SETELAH perubahan. */
+  function progKids(sv) {
+    var m = /^(TK|UR|SH)\s+(.+?)\s+(\d+)(?:\s*-\s*(\d+))?$/.exec(String(sv || '').trim());
+    return m ? { cp: m[1], prog: m[2].toUpperCase(), lo: +m[3], hi: +(m[4] || m[3]) } : null;
+  }
+  function layananKids(ti) {   // { cp, prog, sv: [{ n, kolom }], lama: { n: true } } atau null (bukan Kids / cuma 1 service)
+    if (!D || ti < 0) return null;
+    var t = D.tugas[ti], s = D.slot[t[0]], p = s[2] === 'Kids' ? progKids(s[5]) : null;
+    if (!p) return null;
+    var sv = [], perSi = {};
+    D.slot.forEach(function (x, si) {
+      var q = x[2] === 'Kids' && x[1] === s[1] ? progKids(x[5]) : null;
+      if (!q || q.cp !== p.cp || q.prog !== p.prog) return;
+      perSi[si] = q;
+      for (var n = q.lo; n <= q.hi; n++) sv.push({ n: n, kolom: x[5] });
+    });
+    if (sv.length < 2) return null;
+    sv.sort(function (a, b) { return a.n - b.n; });
+    var lama = {};
+    D.tugas.forEach(function (u) {
+      var q = perSi[u[0]];
+      if (!q || u[1] !== t[1]) return;
+      var m = /(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(u[6] || ''), lo = m ? +m[1] : q.lo, hi = m ? +(m[2] || m[1]) : q.hi;
+      for (var n = Math.max(lo, q.lo); n <= Math.min(hi, q.hi); n++) lama[n] = true;
+    });
+    return { cp: p.cp, prog: p.prog, sv: sv, lama: lama };
+  }
+  function kodeKids(LK, o) { var L = LK.sv.filter(function (v) { return o && o[v.n]; }).map(function (v) { return LK.prog + ' ' + v.n; }); return L.length ? L.join(', ') : '–'; }
+  function gambarPindah() {
+    var LK = F.jenis === 'Pindah service' ? layananKids(F.jadwal) : null;
+    $('fPindah').hidden = !LK;
+    if (!LK) return;
+    if (!F.pindah || F.pindahUntuk !== F.jadwal) { F.pindah = {}; Object.keys(LK.lama).forEach(function (n) { F.pindah[n] = true; }); F.pindahUntuk = F.jadwal; }
+    $('lbPindah').textContent = 'Service yang dilayani ' + (pilihNama.nilai || 'orang ini') + ' setelah perubahan';
+    $('lPindah').innerHTML = LK.sv.map(function (v) {
+      var on = !!F.pindah[v.n];
+      return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" data-sv="' + v.n + '"' + (on ? ' checked' : '') + '><span><b>' + esc(LK.prog + ' ' + v.n) + '</b><small>' +
+        esc(v.kolom) + (LK.lama[v.n] ? ' · sekarang' : '') + '</small></span></label>';
+    }).join('');
+    var tinggal = {}, ada = false;
+    Object.keys(LK.lama).forEach(function (n) { if (!F.pindah[n]) { tinggal[n] = true; ada = true; } });
+    var g = pilihGanti.nilai;
+    $('iPindah').className = 'info-k muted';
+    $('iPindah').innerHTML = 'Sekarang: <b>' + esc(kodeKids(LK, LK.lama)) + '</b>  →  setelah perubahan: <b>' + esc(kodeKids(LK, F.pindah)) + '</b>' +
+      (ada ? '<br>Service yang ditinggalkan (' + esc(kodeKids(LK, tinggal)) + '): ' + (g ? 'diisi <b>' + esc(g) + '</b>' : 'kosong, atau isi pengganti di bawah (opsional)') : '');
+  }
+  $('lPindah').addEventListener('change', function (e) {
+    var c = e.target.closest('[data-sv]');
+    if (!c) return;
+    F.pindah[c.getAttribute('data-sv')] = c.checked;
+    $('hasil').innerHTML = '';
+    gambarPindah(); gambarCek();
+  });
 
   /** Saran pengganti: rumus yang sama dengan kolom SARAN PENGGANTI di spreadsheet (12 nama teratas). */
   function bisaDitukar(n) {   // jadwal terbit milik n yang tanggalnya beda dengan jadwal yang diganti
@@ -678,9 +746,10 @@ var DATA = window.__DATA__;
     return k.slice(0, 12);
   }
   function gambarPengganti() {
-    var kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal';
+    var kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal', pindah = F.jenis === 'Pindah service';
     $('fGanti').hidden = kosong;
-    $('lbGanti').textContent = tukar ? 'Tukar dengan' : 'Diganti oleh';
+    $('lbGanti').textContent = tukar ? 'Tukar dengan' : pindah ? 'Pengganti untuk service yang ditinggalkan (opsional)' : 'Diganti oleh';
+    gambarPindah();
     $('fKosong').hidden = !kosong;
     if (kosong) {
       $('fKosong').textContent = F.jadwal >= 0 ? '⚠ Posisi ' + D.tugas[F.jadwal][2] + ' di jadwal ini akan kosong (tidak ada pengganti).' : 'Tidak perlu pengganti: posisi ini akan dikosongkan.';
@@ -744,6 +813,15 @@ var DATA = window.__DATA__;
     if (!pilihPic.nilai) return 'Lengkapi: nama PIC';
     if (!pilihNama.nilai) return 'Lengkapi: nama yang berhalangan';
     if (F.jadwal < 0) return 'Lengkapi: pilih jadwalnya dari daftar';
+    if (F.jenis === 'Pindah service') {
+      var LK = layananKids(F.jadwal);
+      if (!LK) return 'Pindah service hanya untuk jadwal Kids';
+      if (!LK.sv.some(function (v) { return F.pindah && F.pindah[v.n]; })) return 'Centang minimal satu service (tidak bisa sama sekali? pilih Diganti orang lain / Tidak ada pengganti)';
+      if (LK.sv.every(function (v) { return !!(F.pindah && F.pindah[v.n]) === !!LK.lama[v.n]; })) return 'Ubah dulu centang service-nya';
+      if (g && g === pilihNama.nilai) return 'Pengganti tidak boleh orang yang sama';
+      if ($('iAlasan').value.trim().length < 4) return 'Lengkapi: tulis alasannya';
+      return '';
+    }
     if (!kosong && !g) return 'Lengkapi: siapa penggantinya';
     if (!kosong && g === pilihNama.nilai) return 'Pengganti tidak boleh orang yang sama';
     if (tukar && F.tukar < 0) return 'Lengkapi: pilih jadwal pengganti yang mau ditukar';
@@ -754,7 +832,14 @@ var DATA = window.__DATA__;
     if (!D) return;
     var kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal', g = pilihGanti.nilai, n = pilihNama.nilai;
     var r = $('ringkas');
-    if (!n || F.jadwal < 0 || (!g && !kosong) || (tukar && F.tukar < 0)) r.innerHTML = 'Ringkasan muncul setelah bagian 2 dan 3 terisi.';
+    var pindah = F.jenis === 'Pindah service', LKr = pindah ? layananKids(F.jadwal) : null;
+    if (!n || F.jadwal < 0 || (!g && !kosong && !pindah) || (tukar && F.tukar < 0)) r.innerHTML = 'Ringkasan muncul setelah bagian 2 dan 3 terisi.';
+    else if (pindah && LKr) {
+      var tl = {}, adaTl = false;
+      Object.keys(LKr.lama).forEach(function (q) { if (!(F.pindah && F.pindah[q])) { tl[q] = true; adaTl = true; } });
+      r.innerHTML = '<b>PINDAH SERVICE</b>' + esc(labelJadwal(F.jadwal)) + '\n' + esc(n + ':  ' + kodeKids(LKr, LKr.lama) + '  →  ' + kodeKids(LKr, F.pindah)) +
+        (adaTl ? '\n' + esc(kodeKids(LKr, tl) + ': ' + (g ? 'diisi ' + g : 'kosong (tanpa pengganti)')) : '');
+    }
     else if (tukar) r.innerHTML = '<b>TUKAR JADWAL</b>' + esc(n + '  →  ' + labelJadwal(F.tukar)) + '\n' + esc(g + '  →  ' + labelJadwal(F.jadwal));
     else if (kosong) r.innerHTML = '<b>TIDAK ADA PENGGANTI</b>' + esc(labelJadwal(F.jadwal)) + '\n' + esc(n + ' dihapus dari jadwal, posisi ' + D.tugas[F.jadwal][2] + ' kosong');
     else r.innerHTML = '<b>GANTI ORANG</b>' + esc(labelJadwal(F.jadwal)) + '\n' + esc(n + '  →  ' + g);
@@ -765,17 +850,18 @@ var DATA = window.__DATA__;
   }
   $('bSimpan').addEventListener('click', function () {
     if (statusForm() || F.simpan) return;
-    var t = D.tugas[F.jadwal], kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal';
+    var t = D.tugas[F.jadwal], kosong = F.jenis === 'Tidak ada pengganti', tukar = F.jenis === 'Tukar jadwal', LKs = F.jenis === 'Pindah service' ? layananKids(F.jadwal) : null;
     var x = { pic: pilihPic.nilai, nama: pilihNama.nilai, jenis: F.jenis, pengganti: kosong ? '' : pilihGanti.nilai, alasan: $('iAlasan').value.trim(),
       k1: D.slot[t[0]][0], p1: t[2], label1: labelJadwal(F.jadwal),
-      k2: tukar ? D.slot[D.tugas[F.tukar][0]][0] : '', p2: tukar ? D.tugas[F.tukar][2] : '', label2: tukar ? labelJadwal(F.tukar) : '' };
+      k2: tukar ? D.slot[D.tugas[F.tukar][0]][0] : '', p2: tukar ? D.tugas[F.tukar][2] : '', label2: tukar ? labelJadwal(F.tukar) : '',
+      layanan: LKs ? LKs.sv.filter(function (v) { return F.pindah && F.pindah[v.n]; }).map(function (v) { return LKs.cp + v.n; }) : [] };
     F.simpan = true; $('bSimpan').disabled = true; $('bSimpan').textContent = 'Menyimpan…'; $('hasil').innerHTML = '';
     panggil('tpSimpan', [TOK, x], function (r) {
       F.simpan = false; $('bSimpan').textContent = 'Simpan perubahan';
       $('hasil').innerHTML = '<div class="hasil ok">✓ ' + esc(r && r.pesan ? r.pesan : 'Tersimpan.') + '</div>';
       // isian kosong lagi (PIC tetap), data dimuat ulang supaya daftar jadwal & saran ikut yang terbaru
       pilihNama.set('', true); pilihGanti.set('', true); $('iAlasan').value = ''; $('hAlasan').textContent = '0 / 1000';
-      F.jadwal = -1; F.tukar = -1; F.jenis = 'Diganti orang lain';
+      F.jadwal = -1; F.tukar = -1; F.jenis = 'Diganti orang lain'; F.pindah = null; F.pindahUntuk = -1;
       muat(true);
     }, function (m) {
       F.simpan = false; $('bSimpan').textContent = 'Simpan perubahan';
