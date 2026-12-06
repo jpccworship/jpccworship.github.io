@@ -193,6 +193,61 @@
   .hasil.gagal { background: var(--badbg); border: 1px solid #F5C2BD; color: var(--bad); }
   .hasil .btn2 { margin-top: 10px; }
 
+  /* ---------- Permintaan dari Jadwal Pelayanan ---------- */
+  .minta-h { justify-content: space-between; margin-bottom: 4px; }
+  .minta-h .judul { display: flex; align-items: center; gap: 10px; }
+  .minta-ket { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .bdg { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--oren); color: #fff;
+    font-size: 12.5px; font-weight: 800; }
+  .bdg.nol { background: #EEEAF4; color: #5A5166; }
+  .pj-h { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .pj { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pj-i { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--line); border-left: 4px solid var(--c, var(--brand));
+    font-size: 12.5px; line-height: 1.3; background: #fff; }
+  .pj-i b { font-weight: 800; white-space: nowrap; }
+  .pj-i .tx { min-width: 0; }
+  .lbl-ket { font-weight: 600; color: var(--muted); font-size: 12px; }
+  .pj-i i { white-space: nowrap; font-style: normal; font-weight: 800; color: var(--oren); background: var(--orenbg); border-radius: 999px; padding: 1px 7px; font-size: 11.5px; }
+  .pj-lagi { font-size: 12.5px; color: var(--muted); align-self: center; }
+  #mintaSeg button i { font-style: normal; display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: rgba(75, 46, 131, .1); font-size: 11.5px; }
+  .mk { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; background: #fff; }
+  .mk.punya { border-color: #CDBDE6; box-shadow: inset 4px 0 0 var(--brand); }
+  .mk.selesai { background: #FCFBFE; }
+  .mk-a { display: flex; gap: 12px; align-items: flex-start; }
+  .mk .tg { flex: none; width: 50px; height: 54px; border-radius: 12px; border: 2px solid var(--c, var(--brand)); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .mk .tg small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--c, var(--brand)); }
+  .mk .tg b { font-size: 20px; line-height: 1; margin-top: 2px; }
+  .mk-t { flex: 1; min-width: 0; }
+  .mk-j { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+  .chip { font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--brand); white-space: nowrap; }
+  .chip.tunggu { background: var(--orenbg); color: var(--oren); }
+  .chip.terima { background: var(--okbg); color: var(--ok); }
+  .chip.tolak { background: var(--badbg); color: var(--bad); }
+  .chip.pic { background: var(--brand); color: #fff; }
+  .mk-n { display: block; font-size: 15.5px; line-height: 1.35; }
+  .mk-n .ar { color: var(--brand); padding: 0 2px; }
+  .mk-t small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .mk-t small.mk-tk { color: #4A4155; }
+  .mk-cek { margin-top: 10px; display: grid; gap: 4px; }
+  .mk-cek div { font-size: 13px; padding: 6px 10px; border-radius: 10px; line-height: 1.45; }
+  .mk-cek .ok { background: var(--okbg); color: #0D652D; }
+  .mk-cek .warn { background: var(--warnbg); color: var(--warn); }
+  .mk-cek .bad { background: var(--badbg); color: var(--bad); font-weight: 700; }
+  .mk-aksi { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .mk-aksi .catat-pic { font-size: 12.5px; color: var(--muted); }
+  .btn2.terima { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn2.terima:hover { background: #0F5C28; }
+  .btn2.tolak { color: var(--bad); border-color: #F1C4BF; }
+  .btn2.tolak:hover { background: var(--badbg); }
+  .btn2:disabled { opacity: .5; cursor: not-allowed; }
+  .mk-konf { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--soft); font-size: 13.5px; line-height: 1.5; color: #3D3646; }
+  .mk-konf.tolak { background: #FDF1EF; }
+  .mk-konf textarea { min-height: 64px; margin-top: 8px; font-size: 14px; }
+  .mk-proses { margin-top: 8px; font-size: 12.5px; color: #4A4155; line-height: 1.45; }
+  .mk-hasil { margin-top: 10px; }
+  .manual-h { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .manual-h::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .kotak input.perlu { border-color: #C5221F; box-shadow: 0 0 0 4px rgba(197, 34, 31, .12); }
   .samping .kartu h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
   .log { list-style: none; margin: 0; padding: 0; }
   .log li { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid #F1EEF5; font-size: 13px; line-height: 1.45; }
@@ -294,6 +349,10 @@
     .mode button { padding: 10px 12px; }
     .mode button b { font-size: 14px; }
     .tim dl { grid-template-columns: 110px minmax(0, 1fr); }
+    .mk-aksi .btn2 { flex: 1; justify-content: center; }
+    .pj { display: grid; }
+    .pj-i .tx { flex: 1; }
+    #mintaSeg button { font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -337,15 +396,28 @@
   <section id="vUbah" hidden>
     <div class="grid2">
       <div>
+        <div class="kartu">
+          <div class="lbl"><span class="no">1</span>Kamu sebagai PIC</div>
+          <div class="f"><label for="iPic">Nama PIC <small class="lbl-ket">· tercatat di log saat menyimpan, menerima, atau menolak</small></label>
+            <div class="kotak"><input id="iPic" type="search" placeholder="Ketik namamu…" autocomplete="off" spellcheck="false"><button type="button" class="hapus" data-hapus="iPic" aria-label="Hapus"></button><div class="saran" id="sPic"></div></div>
+          </div>
+        </div>
+        <div class="kartu" id="kMinta">
+          <div class="lbl minta-h"><span class="judul">Permintaan dari Jadwal Pelayanan</span><span class="bdg nol" id="mintaJml" title="Menunggu untuk jadwal PIC-mu">0</span></div>
+          <p class="minta-ket">Volunteer yang berhalangan memilih pengganti dari Database lalu mengabari PIC lewat WhatsApp; permintaannya muncul di sini. Cek dulu dengan orangnya, lalu <b>Terima</b> (jadwal langsung berubah) atau <b>Tolak</b>.</p>
+          <div id="picJadwal"></div>
+          <div class="seg" id="mintaSeg">
+            <button type="button" data-f="saya">Jadwal PIC-mu<i>0</i></button>
+            <button type="button" data-f="semua">Semua menunggu<i>0</i></button>
+            <button type="button" data-f="selesai">Sudah diproses<i>0</i></button>
+          </div>
+          <div id="mintaHasil"></div>
+          <div id="mintaList"></div>
+        </div>
+        <div class="manual-h">Ubah manual</div>
         <div class="mode" id="mode" aria-label="Jenis pengajuan">
           <button type="button" data-m="ubah" class="on" aria-pressed="true"><b>Ada yang berhalangan</b><small>ganti orang · tukar jadwal · kosongkan</small></button>
           <button type="button" data-m="tambah" aria-pressed="false"><b>Tambah orang</b><small>mis. WL jadi 2 orang, gitaris jadi 2–3</small></button>
-        </div>
-        <div class="kartu">
-          <div class="lbl"><span class="no">1</span>Yang mengajukan</div>
-          <div class="f"><label for="iPic">Nama PIC</label>
-            <div class="kotak"><input id="iPic" type="search" placeholder="Ketik nama PIC…" autocomplete="off" spellcheck="false"><button type="button" class="hapus" data-hapus="iPic" aria-label="Hapus"></button><div class="saran" id="sPic"></div></div>
-          </div>
         </div>
         <div class="kartu" id="k2">
           <div class="lbl"><span class="no">2</span>Jadwal yang berhalangan</div>
@@ -408,6 +480,7 @@
         <div class="kartu"><h3>Perubahan terakhir</h3><ul class="log" id="log"></ul></div>
         <div class="kartu"><h3>Catatan</h3>
           <ul class="catat">
+            <li><b>Permintaan dari Jadwal Pelayanan</b>: isi namamu di bagian 1, lalu cek kartu permintaan untuk jadwal PIC-mu. <b>Terima</b> = jadwal langsung berubah (tercatat atas namamu); <b>Tolak</b> = jadwal tetap.</li>
             <li>Hanya jadwal yang sudah terbit (mulai 14 hari lalu) yang bisa diubah di sini.</li>
             <li>Tukar jadwal: dua orang saling bertukar tanggal pelayanan.</li>
             <li><b>Tambah orang</b>: menambah pelayan ke jadwal yang sudah terbit, mis. WL jadi 2 orang atau gitaris jadi 2–3 (otomatis jadi Guitar 2, Guitar 3). Kids bisa untuk service tertentu saja.</li>
@@ -598,6 +671,7 @@ var DATA = window.__DATA__;
     IX.daftarDb = D.org.map(function (o) { return D.nama[o[0]]; }).sort(urutNama);
     IX.daftarPic = (D.pic && D.pic.length ? D.pic : IX.daftarDb).slice().sort(urutNama);
     gambarLog();
+    gambarMinta();
     pilihPic.daftar = IX.daftarPic; pilihNama.daftar = IX.daftarNama; pilihGanti.daftar = IX.daftarDb; pilihTambah.daftar = IX.daftarDb;
     gambarForm();
     gambarMode();
@@ -668,7 +742,7 @@ var DATA = window.__DATA__;
   /* ---------- Perubahan jadwal: isian (sama dengan tab Form Perubahan Jadwal) ---------- */
   var F = { jadwal: -1, jenis: 'Diganti orang lain', tukar: -1, simpan: false, pindah: null, pindahUntuk: -1,
     mode: 'ubah', tTgl: '', tSlot: '', tPos: '', tSv: null, tSvUntuk: '' };   // mode 'tambah': tSlot = kunci slot, tPos = posisi (mis. 'Guitar')
-  var pilihPic = Pilih('iPic', 'sPic', function (n) { try { if (n) localStorage.setItem('jpccTPpic', n); } catch (x) {} gambarCek(); }, { nihil: 'Nama tidak ada di daftar PIC.' });
+  var pilihPic = Pilih('iPic', 'sPic', function (n) { try { if (n) localStorage.setItem('jpccTPpic', n); } catch (x) {} $('iPic').classList.remove('perlu'); FM.f = ''; FM.konfirm = null; gambarMinta(); gambarCek(); }, { nihil: 'Nama tidak ada di daftar PIC.' });
   var pilihNama = Pilih('iNama', 'sNama', function () { $('hasil').innerHTML = ''; F.jadwal = -1; F.tukar = -1; gambarForm(); },
     { nihil: 'Tidak ada jadwal terbit untuk nama ini (14 hari terakhir s/d ke depan).', ket: function (n) { var j = (IX.tugasNama[IX.nk[norm(n)]] || []).length; return j + ' jadwal'; } });
   var pilihGanti = Pilih('iGanti', 'sGanti', function () { F.tukar = -1; gambarPengganti(); gambarCek(); }, { nihil: 'Nama tidak ada di Database.' });
@@ -1142,6 +1216,158 @@ var DATA = window.__DATA__;
       F.simpan = false; $('bSimpan').textContent = 'Simpan perubahan';
       $('hasil').innerHTML = '<div class="hasil gagal">✗ ' + esc(m) + '</div>';
       gambarCek();
+    });
+  }
+
+  /* ---------- Permintaan dari Jadwal Pelayanan (volunteer pilih pengganti dari Database + kabari PIC lewat WhatsApp) ----------
+     PIC isi namanya (bagian 1) -> tampil jadwalnya sebagai PIC & kartu permintaan untuk jadwal itu. Terima = jadwal langsung
+     berubah lewat server (tpProses -> ubahJadwal_, tercatat di Log Perubahan atas nama PIC); Tolak = jadwal tetap. */
+  var FM = { f: '', konfirm: null, aksi: '', simpan: false, hasil: null };
+  function slotPic() {   // { indeks slot: peran } tempat PIC terpilih bertugas sebagai PIC (mulai hari ini)
+    var o = {}, pi = pilihPic.nilai ? iNama(pilihPic.nilai) : -1;
+    if (pi < 0 || !D) return o;
+    (IX.tugasNama[pi] || []).forEach(function (ti) { var t = D.tugas[ti]; if (/^PIC/.test(t[2]) && D.slot[t[0]][1] >= D.kini) o[t[0]] = t[2]; });
+    return o;
+  }
+  function urutMinta(a, b) { return a.tg < b.tg ? -1 : a.tg > b.tg ? 1 : a.id < b.id ? -1 : 1; }
+  function namaPicSlot(si) {
+    var L = [];
+    (IX.tugasSlot[si] || []).forEach(function (ti) { var t = D.tugas[ti]; if (/^PIC/.test(t[2]) && L.indexOf(D.nama[t[1]]) < 0) L.push(D.nama[t[1]]); });
+    return L.join(' / ');
+  }
+  function cekMinta(m) {   // [{ c: 'ok' | 'warn' | 'bad', t }] — sama dengan pengecekan di form manual
+    var out = [], ni = iNama(m.n), gi = iNama(m.g), tukar = m.j === 'Tukar jadwal';
+    if (m.s < 0) return [{ c: 'bad', t: 'Jadwal ini tidak ada lagi di jadwal terbit. Tolak, lalu ubah manual kalau masih perlu.' }];
+    var isi = (IX.tugasSlot[m.s] || []).map(function (ti) { return D.tugas[ti]; });
+    var hilang = m.p.filter(function (p) { return !isi.some(function (t) { return t[1] === ni && t[2] === p; }); });
+    if (hilang.length) out.push({ c: 'bad', t: 'Jadwal sudah berubah: ' + m.n + ' tidak lagi sebagai ' + hilang.join(', ') + ' di ibadah ini.' });
+    if (gi >= 0 && isi.some(function (t) { return t[1] === gi; })) out.push({ c: 'bad', t: m.g + ' sudah ada di ibadah ini.' });
+    else if (gi >= 0 && blokDi(gi, m.tg, m.mn)) out.push({ c: 'bad', t: m.g + ' sedang blockout di tanggal itu.' });
+    else if (gi >= 0) {
+      var sama = (IX.semuaTgl[m.tg] || []).filter(function (x) { return x[1] === gi; }).map(function (x) { return x[2]; });
+      var bln = Object.keys(IX.semuaNamaBln[gi + '|' + m.tg.slice(0, 7)] || {}).length;
+      out.push(sama.length ? { c: 'warn', t: '⚠ ' + m.g + ' sudah bertugas di tanggal itu: ' + sama.join('; ') } :
+        { c: 'ok', t: '✓ ' + m.g + ' kosong di tanggal itu · jadwal bulan ' + BLN[+m.tg.slice(5, 7) - 1] + ': ' + bln + 'x' });
+    }
+    if (tukar) {
+      if (m.s2 < 0) out.push({ c: 'bad', t: 'Jadwal ' + m.g + ' yang ditukar tidak ada lagi di jadwal terbit.' });
+      else {
+        var isi2 = (IX.tugasSlot[m.s2] || []).map(function (ti) { return D.tugas[ti]; }), mn2 = D.slot[m.s2][2];
+        if (!isi2.some(function (t) { return t[1] === gi && t[2] === m.p2; })) out.push({ c: 'bad', t: 'Jadwal sudah berubah: ' + m.g + ' tidak lagi sebagai ' + m.p2 + ' di ' + labelTgl(m.tg2) + '.' });
+        else if (ni >= 0 && blokDi(ni, m.tg2, mn2)) out.push({ c: 'bad', t: m.n + ' sedang blockout di ' + labelTgl(m.tg2) + '.' });
+        else {
+          var sama2 = (IX.semuaTgl[m.tg2] || []).filter(function (x) { return x[1] === ni; }).map(function (x) { return x[2]; });
+          out.push(sama2.length ? { c: 'warn', t: '⚠ ' + m.n + ' sudah bertugas di ' + labelTgl(m.tg2) + ': ' + sama2.join('; ') } : { c: 'ok', t: '✓ ' + m.n + ' kosong di ' + labelTgl(m.tg2) });
+        }
+      }
+    }
+    return out;
+  }
+  function stChip(st) { return '<span class="chip ' + (st === 'Diterima' ? 'terima' : st === 'Ditolak' ? 'tolak' : 'tunggu') + '">' + esc(st) + '</span>'; }
+  function kartuMinta(m, P) {
+    var d = tglObj(m.tg), tukar = m.j === 'Tukar jadwal', tunggu = m.st === 'Menunggu', punya = m.s in P || (m.s2 >= 0 && m.s2 in P);
+    var cek = tunggu ? cekMinta(m) : [], buruk = cek.some(function (c) { return c.c === 'bad'; });
+    var pics = m.s >= 0 ? namaPicSlot(m.s) : '';
+    var h = '<div class="mk' + (tunggu ? '' : ' selesai') + (tunggu && punya ? ' punya' : '') + '" style="--c:' + (WARNA[m.mn] || '#4B2E83') + '">' +
+      '<div class="mk-a"><span class="tg"><small>' + HARI[d.getDay()] + '</small><b>' + d.getDate() + '</b></span><div class="mk-t">' +
+        '<div class="mk-j">' + stChip(m.st) + '<span class="chip">' + (tukar ? 'Tukar jadwal' : 'Ganti orang') + '</span>' + (punya ? '<span class="chip pic">Jadwal PIC-mu</span>' : '') + '</div>' +
+        '<b class="mk-n">' + esc(m.n) + ' <span class="ar">' + (tukar ? '⇄' : '→') + '</span> ' + esc(m.g) + '</b>' +
+        '<small>' + esc(labelTgl(m.tg) + ' · ' + m.mn + ' · ' + m.ib + ' · ' + m.p.join(', ')) + '</small>' +
+        (tukar ? '<small class="mk-tk">Ditukar: ' + esc(m.n) + ' ambil jadwal ' + esc(m.g) + ', ' + esc(labelTgl(m.tg2) + ' · ' + m.ib2 + ' · ' + m.p2) + '</small>' : '') +
+        '<small>Dikirim ' + esc(m.w) + ' · ' + esc(m.id) + (pics ? ' · PIC: ' + esc(pics) : '') + '</small>' +
+      '</div></div>';
+    if (!tunggu) {
+      return h + '<div class="mk-proses">' + (m.st === 'Diterima' ? '✓ Diterima' : '✗ Ditolak') + ' oleh <b>' + esc(m.oleh) + '</b>' + (m.pada ? ' · ' + esc(m.pada) : '') +
+        (m.cat ? '<br>Catatan: ' + esc(m.cat) : '') + '</div></div>';
+    }
+    if (cek.length) h += '<div class="mk-cek">' + cek.map(function (c) { return '<div class="' + c.c + '">' + esc(c.t) + '</div>'; }).join('') + '</div>';
+    var pic = pilihPic.nilai, sibuk = FM.simpan && FM.konfirm === m.id;
+    if (FM.konfirm === m.id && FM.aksi === 'terima') {
+      h += '<div class="mk-konf"><b>Terima &amp; ubah jadwal sekarang?</b><br>' + esc(tukar ? m.n + ' ⇄ ' + m.g + ' (' + labelTgl(m.tg) + ' ↔ ' + labelTgl(m.tg2) + ')' :
+          m.n + ' → ' + m.g + ' · ' + m.p.join(', ') + ' · ' + labelTgl(m.tg)) + '.<br>Tercatat di Log Perubahan atas nama <b>' + esc(pic) + '</b>.' +
+        '<div class="mk-aksi"><button type="button" class="btn2 terima" data-ya="terima" data-id="' + esc(m.id) + '"' + (sibuk ? ' disabled' : '') + '>' + (sibuk ? 'Memproses…' : '✓ Ya, terima &amp; ubah jadwal') + '</button>' +
+        '<button type="button" class="btn2" data-batal' + (sibuk ? ' disabled' : '') + '>Batal</button></div></div>';
+    } else if (FM.konfirm === m.id && FM.aksi === 'tolak') {
+      h += '<div class="mk-konf tolak"><b>Tolak permintaan ini?</b> Jadwal tidak berubah. Kabari ' + esc(m.n.split(' ')[0]) + ' alasannya lewat WhatsApp.' +
+        '<textarea id="mkCat" maxlength="500" placeholder="Alasan menolak (opsional), mis. pengganti belum konfirmasi"></textarea>' +
+        '<div class="mk-aksi"><button type="button" class="btn2 tolak" data-ya="tolak" data-id="' + esc(m.id) + '"' + (sibuk ? ' disabled' : '') + '>' + (sibuk ? 'Memproses…' : '✗ Tolak permintaan') + '</button>' +
+        '<button type="button" class="btn2" data-batal' + (sibuk ? ' disabled' : '') + '>Batal</button></div></div>';
+    } else {
+      h += '<div class="mk-aksi"><button type="button" class="btn2 terima" data-terima="' + esc(m.id) + '"' + (buruk ? ' disabled title="Tidak bisa diterima otomatis. Tolak, lalu ubah manual kalau perlu."' : '') + '>✓ Terima</button>' +
+        '<button type="button" class="btn2 tolak" data-tolak="' + esc(m.id) + '">✗ Tolak</button>' +
+        (!pic ? '<span class="catat-pic">Isi namamu di bagian 1 dulu.</span>' : buruk ? '<span class="catat-pic">Tidak bisa diterima otomatis; Tolak, lalu ubah manual kalau perlu.</span>' : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function gambarMinta() {
+    if (!D) return;
+    var M = D.minta || [], P = slotPic(), pic = pilihPic.nilai;
+    var tunggu = M.filter(function (m) { return m.st === 'Menunggu'; }).sort(urutMinta);
+    var saya = tunggu.filter(function (m) { return m.s in P || (m.s2 >= 0 && m.s2 in P); });
+    var selesai = M.filter(function (m) { return m.st !== 'Menunggu'; }).sort(function (a, b) { return (b.pt || 0) - (a.pt || 0); });
+    if (!FM.f) FM.f = saya.length || (pic && !tunggu.length) ? 'saya' : 'semua';
+    if (!pic && FM.f === 'saya' && tunggu.length) FM.f = 'semua';
+    $('mintaJml').textContent = pic ? saya.length : tunggu.length;
+    $('mintaJml').className = 'bdg' + ((pic ? saya.length : tunggu.length) ? '' : ' nol');
+    $('mintaJml').title = pic ? 'Menunggu untuk jadwal PIC-mu' : 'Semua yang menunggu';
+    // jadwal PIC
+    var el = $('picJadwal'), L = Object.keys(P).map(Number).sort(function (a, b) { var x = D.slot[a], y = D.slot[b]; return x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : x[11] - y[11] || x[12] - y[12]; });
+    if (!pic) el.innerHTML = '<div class="kosong" style="margin:0 0 12px">Isi namamu di bagian 1 untuk melihat tanggal kamu jadi PIC dan permintaan untuk jadwal itu.</div>';
+    else if (!L.length) el.innerHTML = '<div class="kosong" style="margin:0 0 12px">' + esc(pic) + ' belum terjadwal sebagai PIC mulai hari ini.</div>';
+    else {
+      var nPer = {};
+      saya.forEach(function (m) { nPer[m.s] = (nPer[m.s] || 0) + 1; if (m.s2 >= 0 && m.s2 !== m.s) nPer[m.s2] = (nPer[m.s2] || 0) + 1; });
+      el.innerHTML = '<div class="pj-h">Jadwalmu sebagai PIC</div><div class="pj">' + L.slice(0, 12).map(function (si) {
+        var x = D.slot[si], d = tglObj(x[1]);
+        return '<span class="pj-i" style="--c:' + (WARNA[x[2]] || '#4B2E83') + '"><b>' + HARI2[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()] + '</b><span class="tx">' +
+          esc(x[2] + ' · ' + x[6] + ' ' + x[5] + (P[si] !== 'PIC' ? ' (' + P[si] + ')' : '')) + '</span>' + (nPer[si] ? '<i>' + nPer[si] + ' permintaan</i>' : '') + '</span>';
+      }).join('') + (L.length > 12 ? '<span class="pj-lagi">+' + (L.length - 12) + ' lagi</span>' : '') + '</div>';
+    }
+    // filter
+    var jml = { saya: saya.length, semua: tunggu.length, selesai: selesai.length };
+    Array.prototype.forEach.call($('mintaSeg').querySelectorAll('button'), function (b) {
+      var f = b.getAttribute('data-f');
+      b.classList.toggle('on', f === FM.f); b.querySelector('i').textContent = jml[f];
+    });
+    var daftarM = FM.f === 'saya' ? saya : FM.f === 'semua' ? tunggu : selesai;
+    $('mintaHasil').innerHTML = FM.hasil ? '<div class="hasil ' + (FM.hasil.ok ? 'ok' : 'gagal') + ' mk-hasil">' + (FM.hasil.ok ? '✓ ' : '✗ ') + esc(FM.hasil.t) + '</div>' : '';
+    $('mintaList').innerHTML = daftarM.length ? daftarM.map(function (m) { return kartuMinta(m, P); }).join('') :
+      '<div class="kosong">' + (FM.f === 'saya' ? (pic ? 'Tidak ada permintaan yang menunggu untuk jadwal PIC-mu.' + (tunggu.length ? ' Lihat <b>Semua menunggu</b> untuk jadwal lain.' : '') : 'Isi namamu di bagian 1 dulu.') :
+        FM.f === 'semua' ? 'Tidak ada permintaan yang menunggu.' : 'Belum ada permintaan yang diproses (14 hari terakhir).') + '</div>';
+  }
+  function perluPic() {
+    var i = $('iPic');
+    i.classList.add('perlu'); toast('Isi dulu namamu sebagai PIC (bagian 1)');
+    try { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
+    setTimeout(function () { i.focus(); }, 250);
+  }
+  $('mintaSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b || FM.simpan) return; FM.f = b.getAttribute('data-f'); FM.konfirm = null; FM.hasil = null; gambarMinta(); });
+  $('mintaList').addEventListener('click', function (e) {
+    if (FM.simpan) return;
+    var b = e.target.closest('[data-terima],[data-tolak],[data-batal],[data-ya]');
+    if (!b) return;
+    if (b.hasAttribute('data-batal')) { FM.konfirm = null; FM.aksi = ''; gambarMinta(); return; }
+    if (!pilihPic.nilai) { perluPic(); return; }
+    if (b.hasAttribute('data-terima') || b.hasAttribute('data-tolak')) {
+      FM.aksi = b.hasAttribute('data-terima') ? 'terima' : 'tolak'; FM.konfirm = b.getAttribute(FM.aksi === 'terima' ? 'data-terima' : 'data-tolak'); FM.hasil = null;
+      gambarMinta();
+      if (FM.aksi === 'tolak' && $('mkCat')) $('mkCat').focus();
+      return;
+    }
+    prosesMinta(b.getAttribute('data-id'), b.getAttribute('data-ya'));
+  });
+  function prosesMinta(id, aksi) {
+    var cat = aksi === 'tolak' && $('mkCat') ? $('mkCat').value.trim() : '', pic = pilihPic.nilai;
+    FM.simpan = true; gambarMinta();
+    if ($('mkCat')) $('mkCat').value = cat;
+    panggil('tpProses', [TOK, { id: id, aksi: aksi, pic: pic, catatan: cat }], function (r) {
+      FM.simpan = false; FM.konfirm = null; FM.aksi = ''; FM.hasil = { ok: true, t: r && r.pesan ? r.pesan : 'Tersimpan.' };
+      (D.minta || []).forEach(function (m) { if (m.id === id) { m.st = aksi === 'terima' ? 'Diterima' : 'Ditolak'; m.oleh = pic; m.pada = 'baru saja'; m.cat = cat; m.pt = Date.now(); } });
+      gambarMinta();
+      toast(aksi === 'terima' ? 'Diterima · jadwal diperbarui' : 'Permintaan ditolak');
+      if (aksi === 'terima') muat(true);   // jadwal berubah: data dimuat ulang
+    }, function (m) {
+      FM.simpan = false; FM.hasil = { ok: false, t: m }; gambarMinta();
     });
   }
 
