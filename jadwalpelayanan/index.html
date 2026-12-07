@@ -490,6 +490,15 @@
     font-weight: 600; line-height: 1.4; cursor: pointer; }
   .izin-sdh .izin-tko.on { border-color: var(--brand); background: #FBF9FE; }
   #izinTukar.perlu .izin-tkl { outline: 2px solid #C5221F; outline-offset: 3px; border-radius: 12px; }
+  .izin-pr { margin: 0 0 14px; }
+  .izin-prl { display: flex; flex-wrap: wrap; gap: 8px; }
+  .izin-sdh .izin-prc { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 13px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff;
+    font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .izin-sdh .izin-prc.on { border-color: var(--brand); background: #FBF9FE; color: var(--brand); }
+  .izin-sdh .izin-prc input { -webkit-appearance: auto; appearance: auto; width: 16px; height: 16px; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; accent-color: var(--brand); flex: none; }
+  .izin-pr small, .izin-tkp small { display: block; margin-top: 6px; }
+  .izin-tkp { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #F6F2FC; }
+  .izin-tkp .izin-tkh { margin: 0 0 8px; }
   .izin-ok, .izin-gagal { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; line-height: 1.45; }
   .izin-ok { background: #E6F4EA; color: #0B5A2A; }
   .izin-gagal { background: #FCE8E6; color: #A50E0E; }
@@ -1048,10 +1057,10 @@ var PARAM = window.__PARAM__;
   function pesanIzin(z, pengganti) {
     var f = infoIzin(z);
     var al = alasanSiap(z) ? alasanKalimat(z) : '';
-    var awal = 'Halo Kak ' + (z.pc || z.ko).nm.split(' ')[0] + ', saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + z.peran + (al ? ' karena ' + al : '');
+    var awal = 'Halo Kak ' + (z.pc || z.ko).nm.split(' ')[0] + ', saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + peranTeks(z) + (al ? ' karena ' + al : '');
     if (!pengganti) return awal + '. Saya sudah mencoba mencari pengganti, tapi belum ada yang bisa. Boleh minta bantuannya, Kak? Terima kasih 🙏';
     var tk = z.jenis === 'tukar' && z.tk ? z.tk : null;
-    if (tk) return awal + '. Saya tukar jadwal dengan ' + pengganti + ': ' + pengganti + ' menggantikan saya di jadwal ini, dan saya menggantikan ' + pengganti + ' di ' + labelTukar(tk) + '.' +
+    if (tk) return awal + '. Saya tukar jadwal dengan ' + pengganti + ': ' + pengganti + ' menggantikan saya di jadwal ini, dan saya menggantikan ' + pengganti + ' di ' + labelTukar(tk, z.tkP) + '.' +
       (z.kunci ? ' Permintaan tukarnya juga sudah saya kirim lewat halaman Jadwal Pelayanan (masuk ke PIC kedua jadwal), mohon dicek & di-accept di halaman Process ya. Terima kasih 🙏'
         : ' Mohon bantuannya untuk update jadwal ya. Terima kasih 🙏');
     return awal + ', dan sudah ada pengganti yang bersedia: ' + pengganti + '.' +
@@ -1086,7 +1095,26 @@ var PARAM = window.__PARAM__;
     for (var j = 0; j < DB_IZIN.length; j++) if (DB_IZIN[j].k === k && DB_IZIN[j].i !== kecuali) return DB_IZIN[j];
     return null;
   }
-  function satuPeran(z) { return (perSlot[z.s] || []).filter(function (t) { return t[1] === z.i; }).length === 1; }
+  /* Peran ganda di satu ibadah (mis. MD + Keys 1, PIC + Singer, WL + VA): pilih peran mana yang berhalangan / ditukar, sekaligus.
+     PIC boleh dirangkap dengan peran lain (mis. PIC SH 1-2 sekaligus Singer TK 1-2 di tanggal yang sama). */
+  function isPic(p) { return /^PIC/.test(String(p || '')); }
+  function bentrokPr(ada, masuk) {   // sama dengan server (bentrokPeran_)
+    return (ada.some(function (p) { return !isPic(p); }) && masuk.some(function (p) { return !isPic(p); })) || ada.some(function (p) { return masuk.indexOf(p) >= 0; });
+  }
+  function peranDi(s, i) {
+    var L = [];
+    (perSlot[s] || []).forEach(function (t) { if (t[1] === i && L.indexOf(t[2]) < 0) L.push(t[2]); });
+    return L;
+  }
+  function peranTeks(z) { return z.pilih && z.pilih.length ? z.pilih.join(', ') : z.peran; }
+  function kotakPeran(z) {
+    if (!z.peranL || z.peranL.length < 2) return '';
+    return '<div class="izin-pr" id="izinPeran"><label>Peran yang berhalangan</label><div class="izin-prl" role="group" aria-label="Peran yang berhalangan">' +
+      z.peranL.map(function (p, j) {
+        var on = z.pilih.indexOf(p) >= 0;
+        return '<label class="izin-prc' + (on ? ' on' : '') + '"><input type="checkbox" data-pr="' + j + '"' + (on ? ' checked' : '') + '><span>' + esc(p) + '</span></label>';
+      }).join('') + '</div><small id="izinPrHint">Centang semua peran yang mau diganti / ditukar sekaligus. Yang tidak dicentang tetap kamu pegang.</small></div>';
+  }
   // alasan berhalangan: kategori sama dengan daftar alasan blockout (Pengaturan) + keterangan singkat; ikut ke PIC & Log Perubahan
   var ALASAN_IZIN = (DATA.bo && DATA.bo.alasan && DATA.bo.alasan.length ? DATA.bo.alasan : ['Pekerjaan / tugas kantor', 'Sekolah / kuliah / ujian', 'Acara keluarga',
     'Sakit / pemulihan', 'Bepergian / liburan', 'Pelayanan atau acara gereja lain', 'Istirahat sejenak dari pelayanan', 'Lainnya']).slice();
@@ -1104,12 +1132,10 @@ var PARAM = window.__PARAM__;
     return z.al === 'Lainnya' ? k : z.al.charAt(0).toLowerCase() + z.al.slice(1) + (k ? ' (' + k + ')' : '');
   }
   function kotakPengganti(z) {
-    var bisaTukar = satuPeran(z);
-    return kotakAlasan() + '<label>Jenis perubahan</label>' +
+    return kotakPeran(z) + kotakAlasan() + '<label>Jenis perubahan</label>' +
       '<div class="izin-jenis" id="izinJenis" role="radiogroup" aria-label="Jenis perubahan">' +
         '<button type="button" role="radio" aria-checked="false" data-jenis="ganti"><b>Digantikan</b><small>dia menggantikanmu di jadwal ini</small></button>' +
-        '<button type="button" role="radio" aria-checked="false" data-jenis="tukar"' + (bisaTukar ? '' : ' disabled') + '><b>Tukar jadwal</b><small>' +
-          (bisaTukar ? 'kalian saling menggantikan' : 'hanya bisa kalau peranmu di ibadah ini satu') + '</small></button>' +
+        '<button type="button" role="radio" aria-checked="false" data-jenis="tukar"><b>Tukar jadwal</b><small>kalian saling menggantikan (boleh di tanggal yang sama)</small></button>' +
       '</div>' +
       '<label for="izinNama" id="izinNamaLbl">Nama pengganti yang sudah bersedia</label>' +
       '<input id="izinNama" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Ketik nama penggantimu" ' +
@@ -1141,8 +1167,9 @@ var PARAM = window.__PARAM__;
     var z = izinAktif, inp = $('izinNama'), box = $('izinSaran');
     if (!z || !d) return;
     inp.value = d.n; box.hidden = true; box.innerHTML = ''; inp.setAttribute('aria-expanded', 'false');
-    if ((perSlot[z.s] || []).some(function (t) { return t[1] === d.i; })) {   // sudah melayani di ibadah yang sama
-      z.pg = null; hintIzin(d.n + ' sudah ada di jadwal ibadah ini. Pilih pengganti lain.', 'perlu');
+    var adaPg = peranDi(z.s, d.i);
+    if (adaPg.length && bentrokPr(adaPg, z.pilih)) {   // sudah melayani di ibadah yang sama (PIC boleh dirangkap)
+      z.pg = null; hintIzin(d.n + ' sudah ada di jadwal ibadah ini (' + adaPg.join(', ') + '). Pilih pengganti lain.', 'perlu');
     } else {
       z.pg = d; hintIzin('✓ ' + d.n + '. Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.', 'pas');
     }
@@ -1161,21 +1188,28 @@ var PARAM = window.__PARAM__;
     else if (/Digantikan atau Tukar/.test($('izinHint').textContent)) hintIzin(HINT_IZIN, '');
     gambarTukarIzin(); aturKabari();
   }
-  // tukar jadwal: kamu menggantikan jadwal penggantimu (hanya kalau peranmu di ibadah ini satu)
+  // tukar jadwal: kamu menggantikan jadwal temanmu di ibadah lain (boleh tanggal yang sama, service / campus lain).
+  // Satu pilihan = satu ibadah teman; kalau dia punya beberapa peran di sana, peran yang kamu ambil bisa dipilih (awal: selain PIC).
   function tukarUntuk(z) {
-    if (!z.pg || !satuPeran(z)) return [];
-    var hi = hariIni(), L = [];
+    if (!z.pg) return [];
+    var hi = hariIni(), per = {}, urut = [], L = [];
     (perNama[z.pg.i] || []).forEach(function (t) {
       var x = DATA.slot[t[0]];
-      if (t[0] === z.s || x[0] < hi || !x[10] || /^PIC/.test(t[2]) || t[2] === 'Choir' || spesialKah(x)) return;
-      if ((perSlot[t[0]] || []).some(function (u) { return u[1] === z.i; })) return;   // kamu sudah ada di ibadah itu
-      L.push(t);
+      if (t[0] === z.s || x[0] < hi || !x[10] || t[2] === 'Choir' || spesialKah(x)) return;
+      if (!per[t[0]]) { per[t[0]] = []; urut.push(t[0]); }
+      if (per[t[0]].indexOf(t[2]) < 0) per[t[0]].push(t[2]);
     });
-    return L.sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8);
+    urut.sort(function (a, b) { return a - b; }).forEach(function (s) {
+      var roles = per[s], awal = roles.some(function (p) { return !isPic(p); }) ? roles.filter(function (p) { return !isPic(p); }) : roles.slice();
+      var adaSaya = peranDi(s, z.i);
+      if (adaSaya.length && bentrokPr(adaSaya, awal)) return;   // kamu sudah ada di ibadah itu
+      L.push({ s: s, roles: roles, awal: awal });
+    });
+    return L.slice(0, 8);
   }
-  function labelTukar(t) {
-    var x = DATA.slot[t[0]], d = tglObj(x[0]);
-    return HARI_PJG[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' (' + x[1] + ' · ' + x[5] + (x[6] && x[6] !== 'Semua service' ? ' ' + x[6] : '') + ') sebagai ' + t[2] + (t[5] ? ' (' + t[5] + ')' : '');
+  function labelTukar(o, roles) {
+    var x = DATA.slot[o.s], d = tglObj(x[0]);
+    return HARI_PJG[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' (' + x[1] + ' · ' + x[5] + (x[6] && x[6] !== 'Semua service' ? ' ' + x[6] : '') + ') sebagai ' + (roles || o.roles).join(' + ');
   }
   function gambarTukarIzin() {
     var z = izinAktif, el = $('izinTukar');
@@ -1188,14 +1222,23 @@ var PARAM = window.__PARAM__;
       el.innerHTML = '<p class="izin-gagal">' + esc(z.pg.n) + ' belum punya jadwal yang bisa ditukar (mulai hari ini, selain special event). Pilih <b>Digantikan</b>, atau pilih nama lain.</p>';
       return;
     }
-    if (z.tk && L.indexOf(z.tk) < 0) z.tk = null;
+    if (z.tk) z.tk = L.filter(function (o) { return o.s === z.tk.s; })[0] || null;
     if (!z.tk && L.length === 1) z.tk = L[0];
+    if (!z.tk) z.tkP = [];
+    else if (!z.tkP || !z.tkP.length || z.tkP.some(function (p) { return z.tk.roles.indexOf(p) < 0; })) z.tkP = z.tk.awal.slice();
+    var nm = z.pg.n.split(' ')[0];
     el.innerHTML = '<div class="izin-tkh">Jadwal ' + esc(z.pg.n) + ' yang kamu ambil:</div>' +
-      '<div class="izin-tkl" role="radiogroup" aria-label="Jadwal yang ditukar">' + L.map(function (t, j) {
-        return '<label class="izin-tko' + (z.tk === t ? ' on' : '') + '"><input type="radio" name="izinTk" value="' + j + '"' + (z.tk === t ? ' checked' : '') + '><span>' + esc(labelTukar(t)) + '</span></label>';
-      }).join('') + '</div>';
+      '<div class="izin-tkl" role="radiogroup" aria-label="Jadwal yang ditukar">' + L.map(function (o, j) {
+        var on = z.tk === o;
+        return '<label class="izin-tko' + (on ? ' on' : '') + '"><input type="radio" name="izinTk" value="' + j + '"' + (on ? ' checked' : '') + '><span>' + esc(labelTukar(o, on ? z.tkP : o.awal)) + '</span></label>';
+      }).join('') + '</div>' +
+      (z.tk && z.tk.roles.length > 1 ? '<div class="izin-tkp"><div class="izin-tkh">Peran ' + esc(nm) + ' di jadwal itu yang kamu ambil:</div><div class="izin-prl" role="group" aria-label="Peran yang diambil">' +
+        z.tk.roles.map(function (p, j) {
+          var on = z.tkP.indexOf(p) >= 0;
+          return '<label class="izin-prc' + (on ? ' on' : '') + '"><input type="checkbox" data-tkp="' + j + '"' + (on ? ' checked' : '') + '><span>' + esc(p) + '</span></label>';
+        }).join('') + '</div><small>Yang tidak dicentang tetap dipegang ' + esc(nm) + '.</small></div>' : '');
   }
-  function siapIzin(z) { return !!(z && alasanSiap(z) && z.jenis && z.pg && (z.jenis !== 'tukar' || z.tk)); }
+  function siapIzin(z) { return !!(z && alasanSiap(z) && z.pilih && z.pilih.length && z.jenis && z.pg && (z.jenis !== 'tukar' || (z.tk && z.tkP && z.tkP.length))); }
   function aturKabari() {
     var z = izinAktif, siap = siapIzin(z), a = $('izinKabari'), b = $('izinKirim'), c = $('izinCatatan');
     if (c) c.textContent = z && z.jenis === 'tukar' ? 'Permintaan tukar masuk ke PIC kedua jadwal di halaman Process. Jadwal ditukar setelah kedua PIC menyetujui.' :
@@ -1228,8 +1271,8 @@ var PARAM = window.__PARAM__;
   function kirimPermintaan(z, selesai) {
     var api = (window.JPCC && window.JPCC.api) || '';
     if (!z || !z.kunci || !z.pg || !api) { selesai(false, 'Halaman perlu dimuat ulang dulu.'); return; }
-    var x = { nama: z.saya, k1: z.kunci, pengganti: z.pg.n, alasan: z.al || '', ket: (z.ket || '').trim() };
-    if (z.jenis === 'tukar' && z.tk) { x.k2 = DATA.slot[z.tk[0]][10] || ''; x.p2 = z.tk[2]; }
+    var x = { nama: z.saya, k1: z.kunci, pengganti: z.pg.n, p1: (z.pilih || []).slice(), alasan: z.al || '', ket: (z.ket || '').trim() };
+    if (z.jenis === 'tukar' && z.tk) { x.k2 = DATA.slot[z.tk.s][10] || ''; x.p2 = (z.tkP || []).slice(); }
     var body = JSON.stringify({ fn: 'ajukanPerubahan', args: [x] });
     try {
       fetch(api, { method: 'POST', body: body, keepalive: true })
@@ -1261,10 +1304,10 @@ var PARAM = window.__PARAM__;
     if (!z) return;
     izinAktif = z;
     if (spesialKah(z.x)) return bukaIzinSpesial(z);   // hanya special event yang lewat Tim People
-    if (z.diPic) return bukaIzinPic(z);   // PIC ibadah itu: pergantiannya diatur sendiri (tidak lewat Tim People)
-    // ibadah biasa & Event: cari pengganti sendiri, lalu kabari PIC ibadahnya (tidak lewat Tim People)
+    // ibadah biasa & Event (termasuk PIC ibadah itu): cari pengganti sendiri, lalu kabari PIC ibadahnya (tidak lewat Tim People)
     z.ko = null; z.lbl = 'PIC';
-    z.kunci = z.x[10] || ''; z.pg = null; z.tk = null; z.jenis = ''; z._s = []; z._a = -1; z._L = []; z.al = ''; z.ket = '';
+    z.kunci = z.x[10] || ''; z.pg = null; z.tk = null; z.tkP = []; z.jenis = ''; z._s = []; z._a = -1; z._L = []; z.al = ''; z.ket = '';
+    z.peranL = peranDi(z.s, z.i); z.pilih = z.peranL.slice();
     var f = infoIzin(z), tj = z.pc, lain = namaPicLain(z);
     var kabari = tj ? 'PIC ibadah ini, <b>' + esc(tj.nm) + '</b>,' : lain ? 'PIC ibadah ini (<b>' + esc(lain) + '</b>)' : '<b>PIC ibadah ini</b>';
     izinLapis.innerHTML = '<div class="izin-kotak">' +
@@ -1289,8 +1332,9 @@ var PARAM = window.__PARAM__;
         : z.kunci
           ? '<div class="izin-sdh">' + kotakPengganti(z) +
               '<button type="button" class="izin-wa" id="izinKirim" aria-disabled="true">' + IK.tukar + '<span>Kirim permintaan ke PIC</span></button>' +
+              (z.diPic && !lain ? '<small>Kamu PIC ibadah ini: permintaanmu masuk ke halaman Process dan bisa langsung kamu setujui di sana (isi namamu sebagai PIC).</small>' :
               '<small>Nomor WhatsApp PIC ibadah ini belum terdaftar di sini. Permintaanmu masuk ke halaman Process; kabari juga ' + (lain ? '<b>' + esc(lain) + '</b>' : 'PIC ibadahmu') +
-              ' langsung, mis. lewat grup pelayanan.</small><div id="izinHasil"></div></div>'
+              ' langsung, mis. lewat grup pelayanan.</small>') + '<div id="izinHasil"></div></div>'
           : '<div class="izin-sdh"><small>Nomor WhatsApp PIC ibadah ini belum terdaftar di sini. Hubungi ' + (lain ? '<b>' + esc(lain) + '</b>' : 'PIC ibadahmu') +
               ' langsung, mis. lewat grup pelayanan.</small></div>') +
       '</div>';
@@ -1305,29 +1349,6 @@ var PARAM = window.__PARAM__;
       if (/^PIC/.test(t[2]) && t[1] !== z.i && nm.indexOf(n) < 0) nm.push(n);
     });
     return nm.join(' / ');
-  }
-  // PIC berhalangan: pergantiannya diatur sendiri (mis. tukar dengan sesama PIC), tidak perlu lewat Tim People
-  function pesanPic(z) {
-    var f = infoIzin(z);
-    return 'Halo, saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + z.peran + '. Bisa gantikan atau tukar jadwal dengan saya? Terima kasih 🙏';
-  }
-  function bukaIzinPic(z) {
-    var f = infoIzin(z), lain = namaPicLain(z);
-    izinLapis.innerHTML = '<div class="izin-kotak">' +
-      '<button type="button" class="izin-x" data-tutup aria-label="Tutup">' + IK.x + '</button>' +
-      '<div class="izin-eb">Izin / tukar jadwal · PIC</div>' +
-      '<h3 id="izinJudul">Berhalangan melayani?</h3>' +
-      '<div class="izin-jd"><b>' + esc(z.peran) + '</b> · ' + esc(f.tgl) + '<br>' + esc(f.ibadah) + '</div>' +
-      '<p class="izin-inti">Kamu <b>PIC</b> ibadah ini, jadi pergantiannya <b>kamu atur sendiri</b>; tidak perlu lewat Tim People.</p>' +
-      '<ol class="izin-lkh">' +
-        '<li><b>Cari pengganti</b> untuk ' + (z.hanyaPic ? 'posisi PIC-mu (mis. sesama PIC)' : 'semua peranmu (' + esc(z.peran) + ')') + ', atau ajak tukar jadwal.</li>' +
-        '<li><b>Sudah sepakat?</b> Pergantiannya kalian atur sendiri.</li>' +
-      '</ol>' +
-      '<div class="izin-sdh"><a class="izin-wa" id="izinPic" href="https://wa.me/?text=' + encodeURIComponent(pesanPic(z)) + '" rel="noopener">' + IKON_CHAT + 'Ajak tukar lewat WhatsApp</a>' +
-        '<small>Pilih kontak yang mau kamu ajak; pesannya sudah terisi.' + (lain ? ' PIC lain di ibadah ini: ' + esc(lain) + '.' : '') + '</small></div>' +
-      '</div>';
-    izinLapis.hidden = false;
-    document.documentElement.classList.add('kunci');
   }
   function bukaIzinSpesial(z) {
     var f = infoIzin(z), k = kontakPeople(z);
@@ -1457,7 +1478,26 @@ var PARAM = window.__PARAM__;
     var z = izinAktif;
     if (!z) return;
     if (e.target.id === 'izinAlasan') { aturAlasanIzin(); if (z.al === 'Lainnya') $('izinKet').focus(); return; }
-    if (e.target.name === 'izinTk') z.tk = z._L[+e.target.value] || null;
+    if (e.target.hasAttribute('data-pr')) {   // peran yang berhalangan (minimal satu)
+      var p = z.peranL[+e.target.getAttribute('data-pr')], j = z.pilih.indexOf(p), ph = $('izinPrHint');
+      ph.textContent = 'Centang semua peran yang mau diganti / ditukar sekaligus. Yang tidak dicentang tetap kamu pegang.'; ph.className = '';
+      if (e.target.checked && j < 0) z.pilih.push(p);
+      else if (!e.target.checked && j >= 0) {
+        if (z.pilih.length > 1) z.pilih.splice(j, 1);
+        else { e.target.checked = true; $('izinPrHint').textContent = 'Minimal satu peran dicentang.'; $('izinPrHint').className = 'perlu'; }
+      }
+      z.pilih = z.peranL.filter(function (q) { return z.pilih.indexOf(q) >= 0; });   // urut sesuai jadwal
+      Array.prototype.forEach.call(document.querySelectorAll('#izinPeran .izin-prc'), function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
+      if (z.pg) pilihPengganti(z.pg);   // cek ulang pengganti untuk peran yang dipilih
+      else aturKabari();
+      return;
+    }
+    if (e.target.hasAttribute('data-tkp') && z.tk) {   // peran teman tukar yang kamu ambil (minimal satu)
+      var q = z.tk.roles[+e.target.getAttribute('data-tkp')], k = z.tkP.indexOf(q);
+      if (e.target.checked && k < 0) z.tkP.push(q);
+      else if (!e.target.checked && k >= 0 && z.tkP.length > 1) z.tkP.splice(k, 1);
+      z.tkP = z.tk.roles.filter(function (r) { return z.tkP.indexOf(r) >= 0; });
+    } else if (e.target.name === 'izinTk') { z.tk = z._L[+e.target.value] || null; z.tkP = z.tk ? z.tk.awal.slice() : []; }
     else return;
     gambarTukarIzin(); aturKabari();
     if (z.pg) hintIzin('✓ ' + z.pg.n + '. Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.', 'pas');
