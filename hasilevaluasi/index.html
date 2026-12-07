@@ -189,6 +189,17 @@
   .kat .r { display: grid; grid-template-columns: 180px minmax(0, 1fr) 90px; gap: 10px; align-items: center; font-size: 13.5px; }
   .kat .r small { color: var(--muted); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
   .daftar-n { list-style: none; margin: 0; padding: 0; }
+  .ub-ring { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .ub-n { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 10px 12px; }
+  .ub-n b { display: block; font-size: 22px; font-weight: 800; color: var(--c); font-variant-numeric: tabular-nums; }
+  .ub-n small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .ub-n.nol { border-top-color: var(--line); } .ub-n.nol b { color: #B7B2BF; }
+  .ub-kat { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+  .ub-kat .eyebrow2 { margin-right: 4px; }
+  .ub-list li .tag { flex: none; min-width: 104px; text-align: center; }
+  .ub-list li small { margin-top: 2px; line-height: 1.45; }
+  @media (max-width: 640px) { .ub-list li { flex-direction: column; gap: 4px; } .ub-list li .tag { min-width: 0; } }
+  @media (max-width: 640px) { .ub-ring { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .daftar-n li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid #F1EEF5; font-size: 13.5px; line-height: 1.4; }
   .daftar-n li:first-child { border-top: 0; }
   .daftar-n li .x { flex: none; min-width: 34px; text-align: center; font-weight: 800; border-radius: 7px; padding: 2px 6px; font-size: 12px; }
@@ -915,7 +926,7 @@ var DATA = window.__DATA__;
         '<div class="bar2" style="margin-top:8px"><i class="a" style="width:' + pa + '%"></i><i class="p" style="width:' + (E.n ? 100 - pa : 0) + '%"></i></div><span style="margin-top:6px">' + pa + '% apresiasi</span></div>' +
       '</div>';
     if (!I.n && !E.n) {
-      $('dIsi').innerHTML = h + '<div class="kosong">Belum ada penilaian atau masukan untuk filter ini. Coba ubah periode, ministry, campus, atau peran.</div>';
+      $('dIsi').innerHTML = h + '<div class="kosong">Belum ada penilaian atau masukan untuk filter ini. Coba ubah periode, ministry, campus, atau peran.</div>' + dashUbah(r.ubah);
       return;
     }
     // aspek + kategori eksternal
@@ -1001,12 +1012,48 @@ var DATA = window.__DATA__;
     };
     h += '<div class="grid-2">' + listO('Skor terendah · prioritas pendampingan', '10 orang dengan skor terendah di filter ini.', I.rendah, false) +
       listO('Skor tertinggi · calon mentor', 'Bisa diajak membantu workshop atau jadi mentor.', I.tinggi, true) + '</div>';
+    // tukar / digantikan / izin + alasan (Log Perubahan)
+    h += dashUbah(r.ubah);
     // semua orang
     h += '<div class="kartu" id="dSemua"></div>';
     h += '<p class="ket" style="text-align:right">Dihitung ' + esc(r.dibuat) + '</p>';
     $('dIsi').innerHTML = h;
     gambarSemua();
   }
+  /* Dashboard: tukar jadwal, digantikan & izin di filter ini. U = { n: [tukar, digantikan, izin, menggantikan], orang, kat: [[kategori, n]],
+     o: [[nama, tukar, digantikan, izin, menggantikan, [[kategori, n]]]], baru: [[tanggal, jenis, nama, ibadah, peran, dengan, kategori, alasan]] } */
+  function dashUbah(U) {
+    if (!U || !U.n) return '';
+    var h = '<div class="kartu" id="dUbah"><div class="bag-h"><div><h3 class="judul-bag">Tukar jadwal, digantikan &amp; izin</h3><p class="ket">Dari Log Perubahan: jadwal sejak awal periode (termasuk yang akan datang). ' +
+      'Alasan = kategori yang dipilih saat izin. Klik nama untuk Volunteer Card.</p></div></div>';
+    if (!U.n[0] && !U.n[1] && !U.n[2] && !U.n[3]) return h + '<div class="kosong">Belum ada tukar jadwal, digantikan, atau izin di filter ini.</div></div>';
+    var J = ['Tukar', 'Digantikan', 'Izin tanpa pengganti', 'Menggantikan'];
+    h += '<div class="ub-ring">' + J.map(function (j, i) {
+      return '<div class="ub-n' + (U.n[i] ? '' : ' nol') + '" style="--c:' + JENIS_UBAH[j] + '"><b>' + U.n[i] + '×</b><small>' + esc(j) + '</small></div>';
+    }).join('') + '</div>' + (U.orang ? '<p class="ket" style="margin:-2px 0 14px"><b>' + U.orang + ' orang</b> tukar jadwal, digantikan, atau izin di filter ini.</p>' : '');
+    var mk = Math.max.apply(null, U.kat.map(function (x) { return x[1]; }).concat([1]));
+    var nama = function (n) { var k = kOrang(n); return IX.orang[k] ? orangL(k, n) : esc(n); };
+    h += '<div class="grid-2"><div><h3 style="font-size:14px;margin:4px 0 10px">Alasan</h3>' + (U.kat.length ? '<div class="kat">' + U.kat.map(function (x) {
+      return '<div class="r"><span>' + esc(x[0]) + '</span><span class="bar2" style="width:' + Math.max(6, x[1] / mk * 100) + '%"><i style="width:100%;background:' +
+        (x[0] === 'Belum dicatat' ? '#B7B2BF' : x[0] === 'Membantu tukar' ? '#15803D' : 'var(--brand)') + '"></i></span><small>' + x[1] + '×</small></div>';
+    }).join('') + '</div>' : '<div class="kosong">–</div>') + '</div>' +
+      '<div><h3 style="font-size:14px;margin:4px 0 10px">Terbaru</h3><ul class="daftar-n">' + U.baru.map(function (x) {
+        return '<li><span class="tag" style="--c:' + (JENIS_UBAH[x[1]] || 'var(--brand)') + '">' + esc(x[1] === 'Izin tanpa pengganti' ? 'Izin' : x[1]) + '</span><span>' + nama(x[2]) +
+          (x[5] ? ' <span class="kecil">→ ' + esc(x[5]) + '</span>' : '') + '<small>' + esc(lt(x[0]) + ' · ' + x[3] + ' · ' + x[4]) + ' · <b>' + esc(x[6] || 'Belum dicatat') + '</b></small></span></li>';
+      }).join('') + '</ul></div></div>';
+    h += '<h3 style="font-size:14px;margin:18px 0 8px">Per orang</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Nama</th><th class="c">Tukar</th><th class="c">Digantikan</th><th class="c">Izin</th><th class="c">Menggantikan</th><th>Alasan</th></tr></thead><tbody>' +
+      U.o.map(function (o, i) {
+        return '<tr' + (i >= 12 ? ' class="ub-lebih" hidden' : '') + '><td>' + nama(o[0]) + '</td>' + [1, 2, 3, 4].map(function (j) {
+          return '<td class="c"' + (o[j] ? ' style="font-weight:800;color:' + JENIS_UBAH[J[j - 1]] + '"' : ' style="color:#B7B2BF"') + '>' + (o[j] || '–') + '</td>';
+        }).join('') + '<td>' + (o[5].length ? o[5].map(function (x) { return '<span class="chip' + (x[0] === 'Belum dicatat' ? ' abu' : x[0] === 'Membantu tukar' ? ' hijau' : '') + '" style="margin:2px 4px 2px 0">' + esc(x[0]) + (x[1] > 1 ? ' · ' + x[1] + '×' : '') + '</span>'; }).join('') : '<span class="kecil">–</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' + (U.o.length > 12 ? '<button type="button" class="btn2" id="ubSemua" style="margin-top:10px">Lihat ' + (U.o.length - 12) + ' orang lainnya</button>' : '');
+    return h + '</div>';
+  }
+  $('dIsi').addEventListener('click', function (e) {
+    if (!e.target.closest('#ubSemua')) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#dUbah .ub-lebih'), function (tr) { tr.hidden = false; });
+    e.target.closest('#ubSemua').remove();
+  });
   // "N orang" di bawah standar -> daftar nama + butirnya (klik nama = Volunteer Card)
   $('dIsi').addEventListener('click', function (e) {
     var b = e.target.closest('[data-perlu]');
@@ -1080,6 +1127,43 @@ var DATA = window.__DATA__;
   }
   function teksDelta(d) { return d === null ? '–' : (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d); }
   function kelasDelta(d) { return d === null ? 'tetap' : d >= 3 ? 'naik' : d <= -3 ? 'turun' : 'tetap'; }
+  /* ---------- tukar / digantikan / izin + alasan ---------- */
+  var JENIS_UBAH = { 'Tukar': '#6D28D9', 'Digantikan': '#B45309', 'Izin tanpa pengganti': '#B91C1C', 'Menggantikan': '#15803D' };
+  // keterangan tanpa awalan kategori ("Sakit / pemulihan — demam · permintaan ..." -> "demam · permintaan ...")
+  function ketUbah(x) {
+    var t = String(x[6] || ''), kat = x[5] || '';
+    if (kat && t.toLowerCase().indexOf(kat.toLowerCase()) === 0) t = t.slice(kat.length).replace(/^\s*[—–-]\s*/, '').replace(/^\s*·\s*/, '');
+    return t;
+  }
+  function hitungUbah(L) {
+    var n = { 'Tukar': 0, 'Digantikan': 0, 'Izin tanpa pengganti': 0, 'Menggantikan': 0 }, kat = {};
+    L.forEach(function (x) {
+      n[x[1]] = (n[x[1]] || 0) + 1;
+      if (x[1] !== 'Menggantikan') { var k = x[5] || 'Belum dicatat'; kat[k] = (kat[k] || 0) + 1; }
+    });
+    return { n: n, kat: Object.keys(kat).map(function (k) { return [k, kat[k]]; }).sort(function (a, b) { return b[1] - a[1]; }) };
+  }
+  function kartuUbah(L) {
+    var h = '<div class="kartu"><h3>Tukar jadwal, digantikan &amp; izin</h3><p class="ket">Dari Log Perubahan (halaman Process &amp; permintaan izin di Jadwal Pelayanan). ' +
+      'Alasan = kategori yang dipilih saat izin. <b>Membantu tukar</b> = dia yang diajak tukar oleh rekannya.</p>';
+    if (!L.length) return h + '<div class="kosong">Belum pernah tukar jadwal, digantikan, atau izin.</div></div>';
+    var H = hitungUbah(L);
+    h += '<div class="ub-ring">' + ['Tukar', 'Digantikan', 'Izin tanpa pengganti', 'Menggantikan'].map(function (j) {
+      return '<div class="ub-n' + (H.n[j] ? '' : ' nol') + '" style="--c:' + JENIS_UBAH[j] + '"><b>' + H.n[j] + '×</b><small>' + esc(j) + '</small></div>';
+    }).join('') + '</div>';
+    if (H.kat.length) h += '<div class="ub-kat"><span class="eyebrow2">Alasan</span>' + H.kat.map(function (x) {
+      return '<span class="chip' + (x[0] === 'Belum dicatat' ? ' abu' : x[0] === 'Membantu tukar' ? ' hijau' : '') + '">' + esc(x[0]) + ' · ' + x[1] + '×</span>';
+    }).join('') + '</div>';
+    h += '<ul class="daftar-n ub-list">' + L.slice(0, 40).map(function (x) {
+      var mg = x[1] === 'Menggantikan', ket = ketUbah(x), dg = esc(x[4] || '');
+      var siapa = x[1] === 'Tukar' ? 'tukar dengan ' + dg : x[1] === 'Digantikan' ? 'digantikan ' + dg : mg ? 'menggantikan ' + dg : 'tanpa pengganti';
+      var al = mg ? (x[5] ? ' · alasan ' + esc(String(x[4]).split(' ')[0]) + ': ' + esc(x[5]) : '') :
+        ' · ' + (x[5] ? '<b>' + esc(x[5]) + '</b>' : '<b style="color:var(--muted)">Belum dicatat</b>') + (ket ? ' — ' + esc(ket) : '');
+      return '<li><span class="tag" style="--c:' + (JENIS_UBAH[x[1]] || 'var(--brand)') + '">' + esc(x[1] === 'Izin tanpa pengganti' ? 'Izin' : x[1]) + '</span>' +
+        '<span><b>' + esc(lt(x[0])) + '</b> · ' + esc(x[2]) + ' · ' + esc(x[3]) + '<small>' + siapa + al + '</small></span></li>';
+    }).join('') + '</ul>' + (L.length > 40 ? '<p class="ket" style="margin:8px 0 0">' + (L.length - 40) + ' catatan lebih lama tidak ditampilkan.</p>' : '');
+    return h + '</div>';
+  }
   function tampilKartu(k, r) {
     var d = r.d || {}, o = IX.orang[k] || [k, d.n || k], A = D.opsi.aspek, kini = D.kini, h = '';
     var prog = r.program || [];
@@ -1174,6 +1258,9 @@ var DATA = window.__DATA__;
     h += '<div class="kartu"><h3>Jadwal pelayanan</h3><div class="jadwal2"><div><div class="eyebrow2" style="margin-bottom:4px">Terakhir</div><ul>' + ((d.lalu || []).length ? d.lalu.map(function (x) { return '<li>' + esc(lt(x[0])) + '<small>' + esc(x[1] + ' · ' + x[2]) + '</small></li>'; }).join('') : '<li class="kecil">Belum ada</li>') + '</ul></div>' +
       '<div><div class="eyebrow2" style="margin-bottom:4px">Berikutnya</div><ul>' + ((d.depan || []).length ? d.depan.map(function (x) { return '<li>' + esc(lt(x[0])) + '<small>' + esc(x[1] + ' · ' + x[2]) + '</small></li>'; }).join('') : '<li class="kecil">Belum ada</li>') + '</ul></div></div></div>';
     h += '</div>';
+    // tukar / digantikan / izin + alasan (Log Perubahan; r.ubah langsung dari server, d.ubah dari sinkron Data Kartu)
+    var ub = r.ubah || d.ubah || [];
+    h += kartuUbah(ub);
     // riwayat cuti & blockout (tab Blockout Date + Riwayat Cuti di file Admin)
     var cuti = r.cuti || [];
     var periodeCuti = function (a, b) {
