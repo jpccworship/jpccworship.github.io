@@ -57,6 +57,7 @@
     transition: background .12s, border-color .12s, color .12s; -webkit-tap-highlight-color: transparent; }
   .chip:hover { border-color: #B9A5DC; }
   .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .flab { margin: 2px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #6B6476); }
 
   .tglgrp { margin: 12px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .jd { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px; border: 1.5px solid var(--line);
@@ -197,7 +198,7 @@ var DATA = window.__DATA__;
   var LAIN = DATA.lain || 'Lain-lain', SIFAT = DATA.sifat || ['Apresiasi', 'Perlu perbaikan'];
   var P = DATA.pilihan || { urut: [], k: {} };
 
-  var st = { nama: '', ket: '', kunci: '', camp: '', poin: [], draf: null, kirim: false };
+  var st = { nama: '', ket: '', kunci: '', mn: '', camp: '', poin: [], draf: null, kirim: false };
   var q = $('q'), saran = $('saran'), hapus = $('hapus');
   var daftarNama = (DATA.nama || []).map(function (x) { return { n: x[0], ket: x[1] || '', k: norm(x[0]) }; });
   var byNorm = {};
@@ -273,14 +274,24 @@ var DATA = window.__DATA__;
       $('ibadah').innerHTML = kartu(x, true) + '<button type="button" class="ganti" id="gantiIbadah">Ganti ibadah</button>';
       return;
     }
-    var camp = [];
-    IB.forEach(function (x) { if (camp.indexOf(x.camp) < 0) camp.push(x.camp); });
-    var h = camp.length > 1 ? '<div class="chips" id="chipCamp">' + ['Semua campus'].concat(camp).map(function (c) {
-      var v = c === 'Semua campus' ? '' : c;
-      return '<button type="button" class="chip' + (st.camp === v ? ' on' : '') + '" data-camp="' + esc(v) + '">' + esc(c) + '</button>';
-    }).join('') + '</div>' : '';
+    // filter ibadah (Umum / Youth / Kids) lalu campus, supaya daftarnya tidak panjang
+    var URUT_MN = ['Umum', 'Youth', 'Kids'], mns = [], camp = [];
+    IB.forEach(function (x) { if (mns.indexOf(x.mns) < 0) mns.push(x.mns); });
+    mns.sort(function (a, b) { var i = URUT_MN.indexOf(a), j = URUT_MN.indexOf(b); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j) || (a < b ? -1 : 1); });
+    if (st.mn && mns.indexOf(st.mn) < 0) st.mn = '';
+    var isiMn = IB.filter(function (x) { return !st.mn || x.mns === st.mn; });
+    isiMn.forEach(function (x) { if (camp.indexOf(x.camp) < 0) camp.push(x.camp); });
+    if (st.camp && camp.indexOf(st.camp) < 0) st.camp = '';
+    var jml = function (f) { return IB.filter(f).length; };
+    var h = (mns.length > 1 ? '<div class="flab">Ibadah</div><div class="chips" id="chipMn">' + [''].concat(mns).map(function (m) {
+        return '<button type="button" class="chip' + (st.mn === m ? ' on' : '') + '" data-mn="' + esc(m) + '">' + esc(m || 'Semua') +
+          '<span class="jml">' + jml(function (x) { return !m || x.mns === m; }) + '</span></button>';
+      }).join('') + '</div>' : '') +
+      (camp.length > 1 ? '<div class="flab">Campus</div><div class="chips" id="chipCamp">' + [''].concat(camp).map(function (c) {
+        return '<button type="button" class="chip' + (st.camp === c ? ' on' : '') + '" data-camp="' + esc(c) + '">' + esc(c || 'Semua campus') + '</button>';
+      }).join('') + '</div>' : '');
     var t0 = '';
-    IB.filter(function (x) { return !st.camp || x.camp === st.camp; }).forEach(function (x) {
+    isiMn.filter(function (x) { return !st.camp || x.camp === st.camp; }).forEach(function (x) {
       if (x.t !== t0) { t0 = x.t; h += '<div class="tglgrp">' + esc(x.hari) + '</div>'; }
       h += kartu(x, false);
     });
@@ -295,6 +306,8 @@ var DATA = window.__DATA__;
   }
   $('ibadah').addEventListener('click', function (e) {
     if (e.target.id === 'gantiIbadah') { st.kunci = ''; $('s3').hidden = true; gambarIbadah(); return; }
+    var mb = e.target.closest('[data-mn]');
+    if (mb) { st.mn = mb.getAttribute('data-mn'); st.camp = ''; gambarIbadah(); return; }
     var c = e.target.closest('[data-camp]');
     if (c) { st.camp = c.getAttribute('data-camp'); gambarIbadah(); return; }
     var b = e.target.closest('.jd');
