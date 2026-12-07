@@ -469,6 +469,15 @@
   .izin-sdh .izin-tk input, .izin-sdh .izin-tko input { -webkit-appearance: auto; appearance: auto; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; border: 0; border-radius: 0;
     box-shadow: none; accent-color: var(--brand); flex: none; }
   .izin-tkl { display: grid; gap: 6px; margin-top: 8px; }
+  .izin-jenis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+  .izin-jenis button { text-align: left; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; }
+  .izin-jenis button b { display: block; font-size: 14.5px; }
+  .izin-jenis button small { display: block; margin: 2px 0 0; font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.35; }
+  .izin-jenis button[aria-checked="true"] { border-color: var(--brand); background: #FBF9FE; box-shadow: 0 0 0 3px rgba(75, 46, 131, .12); }
+  .izin-jenis button[aria-checked="true"] b { color: var(--brand); }
+  .izin-jenis button:disabled { opacity: .5; cursor: not-allowed; }
+  .izin-jenis.perlu button:not(:disabled) { border-color: #C5221F; }
+  .izin-tkh { margin: 12px 0 0; font-size: 13px; font-weight: 800; }
   .izin-sdh .izin-tko { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 13.5px;
     font-weight: 600; line-height: 1.4; cursor: pointer; }
   .izin-sdh .izin-tko.on { border-color: var(--brand); background: #FBF9FE; }
@@ -1032,9 +1041,11 @@ var PARAM = window.__PARAM__;
     var f = infoIzin(z);
     var awal = 'Halo Kak ' + (z.pc || z.ko).nm.split(' ')[0] + ', saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + z.peran;
     if (!pengganti) return awal + '. Saya sudah mencoba mencari pengganti, tapi belum ada yang bisa. Boleh minta bantuannya, Kak? Terima kasih 🙏';
-    var tk = z.tkOn && z.tk ? z.tk : null;
+    var tk = z.jenis === 'tukar' && z.tk ? z.tk : null;
+    if (tk) return awal + '. Saya tukar jadwal dengan ' + pengganti + ': ' + pengganti + ' menggantikan saya di jadwal ini, dan saya menggantikan ' + pengganti + ' di ' + labelTukar(tk) + '.' +
+      (z.kunci ? ' Permintaan tukarnya juga sudah saya kirim lewat halaman Jadwal Pelayanan (masuk ke PIC kedua jadwal), mohon dicek & di-accept di halaman Process ya. Terima kasih 🙏'
+        : ' Mohon bantuannya untuk update jadwal ya. Terima kasih 🙏');
     return awal + ', dan sudah ada pengganti yang bersedia: ' + pengganti + '.' +
-      (tk ? ' Kami tukar jadwal: saya menggantikan ' + pengganti + ' di ' + labelTukar(tk) + '.' : '') +
       (z.kunci ? ' Permintaan perubahannya juga sudah saya kirim lewat halaman Jadwal Pelayanan, mohon dicek & di-accept di halaman Process ya. Terima kasih 🙏'
         : ' Mohon bantuannya untuk update jadwal ya. Terima kasih 🙏');
   }
@@ -1066,8 +1077,16 @@ var PARAM = window.__PARAM__;
     for (var j = 0; j < DB_IZIN.length; j++) if (DB_IZIN[j].k === k && DB_IZIN[j].i !== kecuali) return DB_IZIN[j];
     return null;
   }
-  function kotakPengganti() {
-    return '<label for="izinNama">Nama pengganti yang sudah bersedia</label>' +
+  function satuPeran(z) { return (perSlot[z.s] || []).filter(function (t) { return t[1] === z.i; }).length === 1; }
+  function kotakPengganti(z) {
+    var bisaTukar = satuPeran(z);
+    return '<label>Jenis perubahan</label>' +
+      '<div class="izin-jenis" id="izinJenis" role="radiogroup" aria-label="Jenis perubahan">' +
+        '<button type="button" role="radio" aria-checked="false" data-jenis="ganti"><b>Digantikan</b><small>dia menggantikanmu di jadwal ini</small></button>' +
+        '<button type="button" role="radio" aria-checked="false" data-jenis="tukar"' + (bisaTukar ? '' : ' disabled') + '><b>Tukar jadwal</b><small>' +
+          (bisaTukar ? 'kalian saling menggantikan' : 'hanya bisa kalau peranmu di ibadah ini satu') + '</small></button>' +
+      '</div>' +
+      '<label for="izinNama" id="izinNamaLbl">Nama pengganti yang sudah bersedia</label>' +
       '<input id="izinNama" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Ketik nama penggantimu" ' +
         'role="combobox" aria-autocomplete="list" aria-controls="izinSaran" aria-expanded="false">' +
       '<div class="izin-saran" id="izinSaran" role="listbox" hidden></div>' +
@@ -1102,13 +1121,24 @@ var PARAM = window.__PARAM__;
     } else {
       z.pg = d; hintIzin('✓ ' + d.n + '. Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.', 'pas');
     }
-    z.tk = null; z.tkOn = false;
+    z.tk = null;
+    gambarTukarIzin(); aturKabari();
+  }
+  function pilihJenis(j) {
+    var z = izinAktif, box = $('izinJenis');
+    if (!z || !box) return;
+    z.jenis = j; z.tk = null;
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.setAttribute('aria-checked', b.getAttribute('data-jenis') === j ? 'true' : 'false'); });
+    box.classList.remove('perlu');
+    $('izinNamaLbl').textContent = j === 'tukar' ? 'Nama teman yang mau tukar jadwal denganmu' : 'Nama pengganti yang sudah bersedia';
+    $('izinNama').placeholder = j === 'tukar' ? 'Ketik nama temanmu' : 'Ketik nama penggantimu';
+    if (z.pg) hintIzin('✓ ' + z.pg.n + '. Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.', 'pas');
+    else if (/Digantikan atau Tukar/.test($('izinHint').textContent)) hintIzin(HINT_IZIN, '');
     gambarTukarIzin(); aturKabari();
   }
   // tukar jadwal: kamu menggantikan jadwal penggantimu (hanya kalau peranmu di ibadah ini satu)
   function tukarUntuk(z) {
-    if (!z.pg) return [];
-    if ((perSlot[z.s] || []).filter(function (t) { return t[1] === z.i; }).length !== 1) return [];
+    if (!z.pg || !satuPeran(z)) return [];
     var hi = hariIni(), L = [];
     (perNama[z.pg.i] || []).forEach(function (t) {
       var x = DATA.slot[t[0]];
@@ -1125,29 +1155,40 @@ var PARAM = window.__PARAM__;
   function gambarTukarIzin() {
     var z = izinAktif, el = $('izinTukar');
     if (!z || !el) return;
-    var L = z.pg ? tukarUntuk(z) : [];
+    var L = z.jenis === 'tukar' && z.pg ? tukarUntuk(z) : [];
     z._L = L; el.classList.remove('perlu');
-    if (!L.length) { z.tkOn = false; z.tk = null; el.innerHTML = ''; return; }
+    if (z.jenis !== 'tukar' || !z.pg) { z.tk = null; el.innerHTML = ''; return; }
+    if (!L.length) {
+      z.tk = null;
+      el.innerHTML = '<p class="izin-gagal">' + esc(z.pg.n) + ' belum punya jadwal yang bisa ditukar (mulai hari ini, selain special event). Pilih <b>Digantikan</b>, atau pilih nama lain.</p>';
+      return;
+    }
     if (z.tk && L.indexOf(z.tk) < 0) z.tk = null;
-    el.innerHTML = '<label class="izin-tk"><input type="checkbox" id="izinTkOn"' + (z.tkOn ? ' checked' : '') + '><span>Kami <b>tukar jadwal</b>: aku gantikan jadwal ' + esc(z.pg.n) + '</span></label>' +
-      (z.tkOn ? '<div class="izin-tkl" role="radiogroup" aria-label="Jadwal yang ditukar">' + L.map(function (t, j) {
+    if (!z.tk && L.length === 1) z.tk = L[0];
+    el.innerHTML = '<div class="izin-tkh">Jadwal ' + esc(z.pg.n) + ' yang kamu ambil:</div>' +
+      '<div class="izin-tkl" role="radiogroup" aria-label="Jadwal yang ditukar">' + L.map(function (t, j) {
         return '<label class="izin-tko' + (z.tk === t ? ' on' : '') + '"><input type="radio" name="izinTk" value="' + j + '"' + (z.tk === t ? ' checked' : '') + '><span>' + esc(labelTukar(t)) + '</span></label>';
-      }).join('') + '</div>' : '');
+      }).join('') + '</div>';
   }
-  function siapIzin(z) { return !!(z && z.pg && (!z.tkOn || z.tk)); }
+  function siapIzin(z) { return !!(z && z.jenis && z.pg && (z.jenis !== 'tukar' || z.tk)); }
   function aturKabari() {
-    var z = izinAktif, siap = siapIzin(z), a = $('izinKabari'), b = $('izinKirim');
+    var z = izinAktif, siap = siapIzin(z), a = $('izinKabari'), b = $('izinKirim'), c = $('izinCatatan');
+    if (c) c.textContent = z && z.jenis === 'tukar' ? 'Permintaan tukar masuk ke PIC kedua jadwal di halaman Process. Jadwal ditukar setelah kedua PIC menyetujui.' :
+      'Permintaan perubahannya ikut masuk ke halaman Process. Jadwalmu berubah setelah PIC menyetujuinya.';
     if (a) { a.setAttribute('aria-disabled', siap ? 'false' : 'true'); a.href = siap ? linkIzin(z, z.pg.n) : '#'; }
     if (b && !b.getAttribute('data-kirim')) b.setAttribute('aria-disabled', siap ? 'false' : 'true');
   }
   function perluIzin() {
     var z = izinAktif, inp = $('izinNama');
     if (!z || !inp) return;
-    if (!z.pg) {
+    if (!z.jenis) {
+      $('izinJenis').classList.add('perlu'); hintIzin('Pilih dulu: Digantikan atau Tukar jadwal.', 'perlu');
+      try { $('izinJenis').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
+    } else if (!z.pg) {
       if (!/sudah ada di jadwal/.test($('izinHint').textContent)) hintIzin(inp.value.trim() ? 'Pilih nama penggantimu dari daftar (sesuai Database).' : 'Tulis dulu nama penggantimu. Belum ada? Cari pengganti dulu, ya.', 'perlu');
       inp.focus(); if (inp.value.trim()) tampilSaranIzin();
-    } else if (z.tkOn && !z.tk) {
-      $('izinTukar').classList.add('perlu'); hintIzin('Pilih jadwal ' + z.pg.n + ' yang mau ditukar, atau hapus centang tukar jadwal.', 'perlu');
+    } else if (z.jenis === 'tukar' && !z.tk) {
+      $('izinTukar').classList.add('perlu'); hintIzin(z._L.length ? 'Pilih jadwal ' + z.pg.n + ' yang kamu ambil.' : z.pg.n + ' belum punya jadwal yang bisa ditukar. Pilih Digantikan, atau pilih nama lain.', 'perlu');
     }
   }
   // kirim permintaan ke halaman Process; keepalive = tetap terkirim walau WhatsApp langsung terbuka
@@ -1155,7 +1196,7 @@ var PARAM = window.__PARAM__;
     var api = (window.JPCC && window.JPCC.api) || '';
     if (!z || !z.kunci || !z.pg || !api) { selesai(false, 'Halaman perlu dimuat ulang dulu.'); return; }
     var x = { nama: z.saya, k1: z.kunci, pengganti: z.pg.n };
-    if (z.tkOn && z.tk) { x.k2 = DATA.slot[z.tk[0]][10] || ''; x.p2 = z.tk[2]; }
+    if (z.jenis === 'tukar' && z.tk) { x.k2 = DATA.slot[z.tk[0]][10] || ''; x.p2 = z.tk[2]; }
     var body = JSON.stringify({ fn: 'ajukanPerubahan', args: [x] });
     try {
       fetch(api, { method: 'POST', body: body, keepalive: true })
@@ -1190,7 +1231,7 @@ var PARAM = window.__PARAM__;
     if (z.diPic) return bukaIzinPic(z);   // PIC ibadah itu: pergantiannya diatur sendiri (tidak lewat Tim People)
     // ibadah biasa & Event: cari pengganti sendiri, lalu kabari PIC ibadahnya (tidak lewat Tim People)
     z.ko = null; z.lbl = 'PIC';
-    z.kunci = z.x[10] || ''; z.pg = null; z.tk = null; z.tkOn = false; z._s = []; z._a = -1; z._L = [];
+    z.kunci = z.x[10] || ''; z.pg = null; z.tk = null; z.jenis = ''; z._s = []; z._a = -1; z._L = [];
     var f = infoIzin(z), tj = z.pc, lain = namaPicLain(z);
     var kabari = tj ? 'PIC ibadah ini, <b>' + esc(tj.nm) + '</b>,' : lain ? 'PIC ibadah ini (<b>' + esc(lain) + '</b>)' : '<b>PIC ibadah ini</b>';
     izinLapis.innerHTML = '<div class="izin-kotak">' +
@@ -1207,13 +1248,13 @@ var PARAM = window.__PARAM__;
         '<li><b>Sudah berusaha tapi belum ketemu?</b> Baru minta bantuan PIC.</li>' +
       '</ol>' +
       (tj
-        ? '<div class="izin-sdh">' + kotakPengganti() +
+        ? '<div class="izin-sdh">' + kotakPengganti(z) +
             '<a class="izin-wa" id="izinKabari" href="#" rel="noopener" aria-disabled="true">' + IKON_CHAT + 'Kabari PIC lewat WhatsApp</a>' +
-            (z.kunci ? '<small>Permintaan perubahannya ikut masuk ke halaman Process. Jadwalmu berubah setelah PIC menyetujuinya.</small>' : '') + '</div>' +
+            (z.kunci ? '<small id="izinCatatan">Permintaan perubahannya ikut masuk ke halaman Process. Jadwalmu berubah setelah PIC menyetujuinya.</small>' : '') + '</div>' +
           '<div class="izin-blm"><a id="izinBantu" href="' + esc(linkIzin(z, '')) + '" rel="noopener">Sudah berusaha tapi belum ketemu? Minta bantuan PIC</a>' +
             '<small>Pakai ini hanya kalau kamu sudah mencoba mencari pengganti.</small></div>'
         : z.kunci
-          ? '<div class="izin-sdh">' + kotakPengganti() +
+          ? '<div class="izin-sdh">' + kotakPengganti(z) +
               '<button type="button" class="izin-wa" id="izinKirim" aria-disabled="true">' + IK.tukar + '<span>Kirim permintaan ke PIC</span></button>' +
               '<small>Nomor WhatsApp PIC ibadah ini belum terdaftar di sini. Permintaanmu masuk ke halaman Process; kabari juga ' + (lain ? '<b>' + esc(lain) + '</b>' : 'PIC ibadahmu') +
               ' langsung, mis. lewat grup pelayanan.</small><div id="izinHasil"></div></div>'
@@ -1340,7 +1381,7 @@ var PARAM = window.__PARAM__;
   izinLapis.addEventListener('input', function (e) {
     if (e.target.id !== 'izinNama' || !izinAktif) return;
     var z = izinAktif;
-    z.pg = null; z.tk = null; z.tkOn = false;
+    z.pg = null; z.tk = null;
     hintIzin(HINT_IZIN, '');
     tampilSaranIzin(); gambarTukarIzin(); aturKabari();
   });
@@ -1370,8 +1411,7 @@ var PARAM = window.__PARAM__;
   izinLapis.addEventListener('change', function (e) {
     var z = izinAktif;
     if (!z) return;
-    if (e.target.id === 'izinTkOn') { z.tkOn = e.target.checked; z.tk = z.tkOn && z._L.length === 1 ? z._L[0] : null; }
-    else if (e.target.name === 'izinTk') z.tk = z._L[+e.target.value] || null;
+    if (e.target.name === 'izinTk') z.tk = z._L[+e.target.value] || null;
     else return;
     gambarTukarIzin(); aturKabari();
     if (z.pg) hintIzin('✓ ' + z.pg.n + '. Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.', 'pas');
@@ -1388,6 +1428,8 @@ var PARAM = window.__PARAM__;
     if (kpl) { bukaKalenderHP(kpl.getAttribute('data-kalpilih')); return; }
     if (e.target.closest('[data-kalbalik]') && kalPilih) { bukaKalender(kalPilih.s); return; }
     if (e.target.closest('#kalWeb') || e.target.closest('[data-kalweb]')) { setTimeout(tutupIzin, 0); return; }
+    var jb = e.target.closest('[data-jenis]');
+    if (jb && izinAktif) { if (!jb.disabled) pilihJenis(jb.getAttribute('data-jenis')); return; }
     var sb = e.target.closest('[data-pg]');
     if (sb && izinAktif) { pilihPengganti((izinAktif._s || [])[+sb.getAttribute('data-pg')]); return; }
     var kb = e.target.closest('#izinKirim');
