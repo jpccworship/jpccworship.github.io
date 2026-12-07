@@ -392,21 +392,38 @@ var DATA = window.__DATA__;
     if (!g) { $('hasil').innerHTML = '<div class="pesan gagal">Halaman ini perlu dibuka lewat link resmi.</div>'; return; }
     var nilai = kb.map(function (k) { return st.nilai[k]; });
     st.kirim = true; $('kirim').textContent = 'Mengirim…'; cekForm();
-    g.withSuccessHandler(function (x) {
+    // berhasil (atau ternyata sudah tersimpan sebelumnya): tandai terkirim lalu lanjut ke penilaian berikutnya
+    var berhasil = function (x, sudahAda) {
       st.kirim = false;
       r.sudah = true;
-      if (x.hariLengkap) st.jadwal.forEach(function (y) { if (y.tanggal === j.tanggal) y.lengkap = true; });
+      if (x && x.hariLengkap) st.jadwal.forEach(function (y) { if (y.tanggal === j.tanggal) y.lengkap = true; });
       gambarJadwal();
       var lanjut = j.review.filter(function (v) { return !v.sudah; })[0];
+      var info = '✓ Penilaian untuk <b>' + esc(r.nama) + '</b> ' + (sudahAda ? 'sudah tercatat sebelumnya' : 'terkirim') +
+        (x && x.total ? ' (' + x.selesai + ' dari ' + x.total + ')' : '') + '.';
       if (lanjut) {
-        bukaForm(lanjut.id, true, '✓ Penilaian untuk <b>' + esc(r.nama) + '</b> terkirim (' + x.selesai + ' dari ' + x.total + '). Lanjut ke berikutnya:');
+        bukaForm(lanjut.id, true, info + ' Lanjut ke berikutnya:');
       } else {
         st.aktif = ''; $('panel').hidden = true; gambarDaftar();
         $('s3').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    }).withFailureHandler(function (e) {
+    };
+    var gagal = function (m) {
       st.kirim = false; $('kirim').textContent = 'Kirim penilaian'; cekForm();
-      $('hasil').innerHTML = '<div class="pesan gagal">✗ ' + esc(e && e.message ? e.message : e) + '</div>';
+      $('hasil').innerHTML = '<div class="pesan gagal">✗ ' + esc(m) + '</div>';
+    };
+    g.withSuccessHandler(function (x) { berhasil(x, !!(x && x.dobel)); }).withFailureHandler(function (e) {
+      var m = e && e.message ? e.message : String(e);
+      if (/sudah terkirim sebelumnya/.test(m)) return berhasil(null, true);
+      // sinyal putus: bisa jadi penilaiannya sudah sampai di server; cek dulu sebelum minta kirim ulang
+      var g2 = run();
+      if (!g2) return gagal(m);
+      $('kirim').textContent = 'Mengecek…';
+      g2.withSuccessHandler(function (y) {
+        var ada = false;
+        ((y && y.jadwal) || []).forEach(function (jj) { if (jj.kunci === j.kunci) jj.review.forEach(function (v) { if (v.id === r.id && v.sudah) ada = true; }); });
+        if (ada) berhasil(null, true); else gagal(m);
+      }).withFailureHandler(function () { gagal(m); }).evaluasiSaya(st.nama);
     }).simpanEvaluasi({ nama: st.nama, kunci: j.kunci, id: r.id, nilai: nilai, catatan: ($('catatan').value || '').trim() });
   }
 })();
