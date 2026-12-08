@@ -1096,8 +1096,8 @@ var PARAM = window.__PARAM__;
     return null;
   }
   /* Peran ganda di satu ibadah (mis. MD + Keys 1, PIC + Singer, WL + VA): pilih peran mana yang berhalangan / ditukar, sekaligus.
-     PIC boleh dirangkap dengan peran lain (mis. PIC SH 1-2 sekaligus Singer TK 1-2 di tanggal yang sama). */
-  function isPic(p) { return /^PIC/.test(String(p || '')); }
+     PIC & VA (Vocal arranger) boleh dirangkap dengan peran lain (mis. PIC / VA SH 1-2 sekaligus Singer TK 1-2 di tanggal yang sama). */
+  function isPic(p) { return /^(PIC|Vocal arranger|VA\b)/i.test(String(p || '').trim()); }   // PIC & VA (Vocal arranger): boleh dirangkap
   function bentrokPr(ada, masuk) {   // sama dengan server (bentrokPeran_)
     return (ada.some(function (p) { return !isPic(p); }) && masuk.some(function (p) { return !isPic(p); })) || ada.some(function (p) { return masuk.indexOf(p) >= 0; });
   }
@@ -1168,7 +1168,7 @@ var PARAM = window.__PARAM__;
     if (!z || !d) return;
     inp.value = d.n; box.hidden = true; box.innerHTML = ''; inp.setAttribute('aria-expanded', 'false');
     var adaPg = peranDi(z.s, d.i);
-    if (adaPg.length && bentrokPr(adaPg, z.pilih)) {   // sudah melayani di ibadah yang sama (PIC boleh dirangkap)
+    if (adaPg.length && bentrokPr(adaPg, z.pilih)) {   // sudah melayani di ibadah yang sama (PIC & VA boleh dirangkap)
       z.pg = null; hintIzin(d.n + ' sudah ada di jadwal ibadah ini (' + adaPg.join(', ') + '). Pilih pengganti lain.', 'perlu');
     } else {
       z.pg = d; hintIzin('✓ ' + d.n + '. Pastikan dia sudah bilang bersedia sebelum kamu mengabari PIC.', 'pas');
@@ -1189,7 +1189,7 @@ var PARAM = window.__PARAM__;
     gambarTukarIzin(); aturKabari();
   }
   // tukar jadwal: kamu menggantikan jadwal temanmu di ibadah lain (boleh tanggal yang sama, service / campus lain).
-  // Satu pilihan = satu ibadah teman; kalau dia punya beberapa peran di sana, peran yang kamu ambil bisa dipilih (awal: selain PIC).
+  // Satu pilihan = satu ibadah teman; kalau dia punya beberapa peran di sana, peran yang kamu ambil bisa dipilih (awal: selain PIC / VA).
   function tukarUntuk(z) {
     if (!z.pg) return [];
     var hi = hariIni(), per = {}, urut = [], L = [];
