@@ -775,8 +775,8 @@ var DATA = window.__DATA__;
     var s = D.slot[D.tugas[L[0]][0]];
     return labelTgl(s[1]) + ' · ' + s[2] + ' · ' + s[5] + ' · ' + peranPilih(L).join(' + ');
   }
-  // PIC boleh dirangkap (mis. PIC SH 1-2 sekaligus Singer TK 1-2 di tanggal yang sama, PIC Youth + melayani di Umum)
-  function isPic(p) { return /^PIC/.test(String(p || '')); }
+  // PIC & VA (Vocal arranger) boleh dirangkap (mis. PIC / VA SH 1-2 sekaligus Singer TK 1-2 di tanggal yang sama, PIC Youth + melayani di Umum)
+  function isPic(p) { return /^(PIC|Vocal arranger|VA\b)/i.test(String(p || '').trim()); }   // PIC & VA (Vocal arranger): boleh dirangkap
   function lblTugas(ti) { var t = D.tugas[ti], s = D.slot[t[0]]; return s[2] + ' ' + s[5] + ' · ' + t[2]; }   // = label di D.semua
   function peranLbl(l) { var i = String(l).lastIndexOf(' · '); return i >= 0 ? l.slice(i + 3) : l; }
   // jadwal gi di tanggal tg yang bentrok dengan peran yang masuk; kecuali = label jadwal yang ia tinggalkan (tukar)
@@ -784,7 +784,7 @@ var DATA = window.__DATA__;
     if (masuk.length && masuk.every(isPic)) return [];
     return (IX.semuaTgl[tg] || []).filter(function (x) { return x[1] === gi && !isPic(peranLbl(x[2])) && (kecuali || []).indexOf(x[2]) < 0; }).map(function (x) { return x[2]; });
   }
-  // pilihan awal saat memilih ibadah: semua peranmu di ibadah itu; teman tukar: peran selain PIC (kalau ada)
+  // pilihan awal saat memilih ibadah: semua peranmu di ibadah itu; teman tukar: peran selain PIC / VA (kalau ada)
   function pilihSlot(L, ti, tanpaPic) {
     var si = D.tugas[ti][0], S = L.filter(function (x) { return D.tugas[x][0] === si; });
     if (tanpaPic && S.some(function (x) { return !isPic(D.tugas[x][2]); })) S = S.filter(function (x) { return !isPic(D.tugas[x][2]); });
@@ -925,7 +925,7 @@ var DATA = window.__DATA__;
     var kolAkt = mn === 'Umum' ? 4 : mn === 'Youth' ? 5 : 6;
     var kolSk = /^Keys/.test(pr) ? 8 : pr === 'Bass' ? 9 : pr === 'Drums' ? 10 : /^Guitar/.test(pr) ? 11 : 12;
     var sibuk = {}, masukPic = peranPilih(F.jd).every(isPic);
-    // sibuk = sudah bertugas di tanggal itu (PIC boleh dirangkap); tukar: boleh yang bertugas di tanggal sama (jadwalnya yang ditukar)
+    // sibuk = sudah bertugas di tanggal itu (PIC & VA boleh dirangkap); tukar: boleh yang bertugas di tanggal sama (jadwalnya yang ditukar)
     if (!tukar && !masukPic) (IX.semuaTgl[tg] || []).forEach(function (x) { if (!isPic(peranLbl(x[2]))) sibuk[x[1]] = true; });
     (IX.tugasSlot[t[0]] || []).forEach(function (ti) { if (!isPic(D.tugas[ti][2]) && !masukPic) sibuk[D.tugas[ti][1]] = true; });   // sudah di ibadah ini
     var saya = iNama(pilihNama.nilai), ym = tg.slice(0, 7);
@@ -955,7 +955,7 @@ var DATA = window.__DATA__;
     u.hidden = false;
     if (!S) { u.innerHTML = '<div class="usul-h"><b>Saran pengganti</b></div><div class="nihil">Pilih jadwal dulu.</div>'; }
     else {
-      u.innerHTML = '<div class="usul-h"><b>' + (tukar ? 'Saran teman tukar' : 'Saran pengganti') + '</b><small>posisi sama · active at ministry ini · ' + (tukar ? 'punya jadwal terbit di ibadah lain untuk ditukar (boleh tanggal yang sama)' : 'kosong di tanggal itu (PIC boleh dirangkap)') +
+      u.innerHTML = '<div class="usul-h"><b>' + (tukar ? 'Saran teman tukar' : 'Saran pengganti') + '</b><small>posisi sama · active at ministry ini · ' + (tukar ? 'punya jadwal terbit di ibadah lain untuk ditukar (boleh tanggal yang sama)' : 'kosong di tanggal itu (PIC & VA boleh dirangkap)') +
         ' · tidak blockout<br>campus sama di atas, lalu yang paling jarang dijadwalkan bulan itu</small></div>' +
         (S.length ? '<div class="usul-isi">' + S.map(function (x) {
           return '<button type="button" data-ganti="' + esc(x.n) + '" class="' + (x.n === pilihGanti.nilai ? 'on' : '') + '"><span class="n"><b>' + esc(x.n) + '</b><small>' + esc(x.ket) + '</small></span>' +
@@ -1352,7 +1352,7 @@ var DATA = window.__DATA__;
     if (gi >= 0 && bentrokSlot) out.push({ c: 'bad', t: m.g + ' sudah ada di ibadah ini (' + adaG.join(', ') + ').' });
     else if (gi >= 0 && blokDi(gi, m.tg, m.mn)) out.push({ c: 'bad', t: m.g + ' sedang blockout di tanggal itu.' });
     else if (gi >= 0) {
-      // tukar 2 bagian: jadwal yang ditinggalkan pengganti (bagian lain tukar ini) tidak dihitung bentrok; PIC boleh dirangkap
+      // tukar 2 bagian: jadwal yang ditinggalkan pengganti (bagian lain tukar ini) tidak dihitung bentrok; PIC & VA boleh dirangkap
       var lepas = dua && m.s2 >= 0 ? p2L.map(function (p) { return slotL(m.s2) + p; }) : [];
       var sama = bentrokTgl(gi, m.tg, m.p, lepas);
       var bln = Object.keys(IX.semuaNamaBln[gi + '|' + m.tg.slice(0, 7)] || {}).length;
