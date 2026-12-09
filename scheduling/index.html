@@ -1150,6 +1150,7 @@ var S = { akun: null, hal: 'beranda', mn: 'Umum', ym: '', tgl: '', aktif: null, 
 try { S.zoom = +localStorage.getItem('jpccSusunZoom') || 1; } catch (x) {}
 function boleh(apa, mn) {
   var h = (S.akun && S.akun.hak) || [];
+  if (apa === 'dblihat') return (h.indexOf('admin') >= 0 && h.indexOf('database') >= 0) || h.indexOf('dblihat') >= 0;   // melihat Database (tanpa skor)
   if (apa === 'database') return h.indexOf('admin') >= 0 && h.indexOf('database') >= 0;
   if (h.indexOf('admin') >= 0) return true;
   if (apa === 'susun') return h.indexOf(mn) >= 0;
@@ -1157,7 +1158,8 @@ function boleh(apa, mn) {
   if (apa === 'aturan') return MN.some(function (m) { return h.indexOf(m) >= 0; });
   return false;
 }
-function labelHak(h) { return h.indexOf('admin') >= 0 ? (h.indexOf('database') >= 0 ? 'Admin + Database' : 'Admin · semua bagian') : h.indexOf('lihat') >= 0 && h.length === 1 ? 'Lihat saja' : (MN.some(function (x) { return h.indexOf(x) >= 0; }) ? 'Penyusun ' + h.filter(function (x) { return MN.indexOf(x) >= 0; }).join(' & ') : 'Lihat') + (h.indexOf('publish') >= 0 ? ' · boleh menerbitkan' : ''); }
+function labelHak(h) { var x = labelHak0(h.filter(function (q) { return q !== 'dblihat'; })); return h.indexOf('dblihat') < 0 ? x : h.length === 1 ? 'Lihat Database' : x + ' · Lihat Database'; }
+function labelHak0(h) { return h.indexOf('admin') >= 0 ? (h.indexOf('database') >= 0 ? 'Admin + Database' : 'Admin · semua bagian') : h.indexOf('lihat') >= 0 && h.length === 1 ? 'Lihat saja' : (MN.some(function (x) { return h.indexOf(x) >= 0; }) ? 'Penyusun ' + h.filter(function (x) { return MN.indexOf(x) >= 0; }).join(' & ') : 'Lihat') + (h.indexOf('publish') >= 0 ? ' · boleh menerbitkan' : ''); }
 function roti(t, urung) {
   var r = $('roti');
   if (urung) { r.innerHTML = '<span>' + esc(t) + '</span><button type="button" class="roti-b" data-aksi="urung">↶ Urungkan</button>'; r.classList.add('aksi'); }
@@ -1199,7 +1201,7 @@ function gambarNav() {
   var bkAktif = orangBkAktif().length;
   $('sisi').innerHTML = NAV.map(function (n) {
     if (n.length === 1) return '<div class="grp">' + n[0] + '</div>';
-    if (n[0] === 'db' && !boleh('database')) return '';
+    if (n[0] === 'db' && !boleh('dblihat')) return '';
     var angka = n[0] === 'cek' && berat ? berat : n[0] === 'blockout' && bkAktif ? bkAktif : 0;
     var ket = n[0] === 'cek' ? berat + ' catatan yang harus dicek sebelum terbit' : bkAktif + ' orang punya blockout / cuti yang masih berlaku (tanggalnya belum lewat)';
     return '<button type="button" data-hal="' + n[0] + '" class="' + (S.hal === n[0] ? 'on' : '') + '">' + ikon(n[0]) + '<span>' + n[1] + '</span>' +
@@ -1983,7 +1985,7 @@ LAYAR.atur = function () {
 };
 
 /* ---------- Akses & sistem ---------- */
-var HAK = [['admin', 'Admin', 'Semua bagian, termasuk data, akun, dan menerbitkan'], ['database', 'Database', 'Bersama Admin: melihat & mengubah Database anggota. Hanya bisa diberikan oleh akun Admin + Database'], ['Umum', 'Susun Umum', 'Mengisi jadwal Umum'], ['Youth', 'Susun Youth', 'Mengisi jadwal Youth'], ['Kids', 'Susun Kids', 'Mengisi jadwal Kids'], ['publish', 'Boleh menerbitkan', 'Menerbitkan & menarik jadwal terbit'], ['lihat', 'Lihat saja', 'Hanya melihat, tidak bisa mengubah']];
+var HAK = [['admin', 'Admin', 'Semua bagian, termasuk data, akun, dan menerbitkan'], ['database', 'Database', 'Bersama Admin: melihat & mengubah Database anggota. Hanya bisa diberikan oleh akun Admin + Database'], ['dblihat', 'Lihat Database', 'Melihat Database anggota (tanpa skor), tidak bisa mengubah. Hanya bisa diberikan oleh akun Admin + Database'], ['Umum', 'Susun Umum', 'Mengisi jadwal Umum'], ['Youth', 'Susun Youth', 'Mengisi jadwal Youth'], ['Kids', 'Susun Kids', 'Mengisi jadwal Kids'], ['publish', 'Boleh menerbitkan', 'Menerbitkan & menarik jadwal terbit'], ['lihat', 'Lihat saja', 'Hanya melihat, tidak bisa mengubah']];
 LAYAR.sistem = function () {
   var admin = boleh('data');
   var h = '<div class="lebar"><div class="judul"><div><h2>Akses & sistem</h2><p>Siapa boleh mengerjakan apa, dan pekerjaan otomatis di belakang layar.</p></div></div>' +
@@ -1992,7 +1994,7 @@ LAYAR.sistem = function () {
     h += hanyaLihat('data') + '<div class="kolom2"><div class="kartu"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><h3 style="margin:0">Akun · ' + D.akun.length + '</h3><span style="flex:1"></span><button type="button" class="btn kcl" data-aksi="akunTambah"' + (admin ? '' : ' disabled') + '>+ Tambah akun</button></div>' +
       '<div class="tw" style="border:0"><table class="t"><thead><tr><th>Nama</th>' + (admin ? '<th>Hak akses</th><th></th>' : '') + '</tr></thead><tbody>' + D.akun.map(function (a, i) {
         return '<tr><td><b>' + esc(a[1]) + '</b>' + (a[0] === S.akun.id ? ' <span class="chip abu" style="height:18px;font-size:10px">kamu</span>' : '') + (a[3] ? ' <span class="chip warn" style="height:18px;font-size:10px" title="Masih memakai PIN sementara">belum buat PIN</span>' : '') + '</td>' +
-          (admin ? '<td>' + (a[2] || []).map(function (x) { var d = HAK.filter(function (q) { return q[0] === x; })[0]; return '<span class="chip ' + (x === 'admin' ? 'ungu' : x === 'database' ? 'biru' : MN.indexOf(x) >= 0 ? x : x === 'lihat' ? 'abu' : 'ok') + '">' + (d ? d[1] : x) + '</span>'; }).join(' ') + '</td>' +
+          (admin ? '<td>' + (a[2] || []).map(function (x) { var d = HAK.filter(function (q) { return q[0] === x; })[0]; return '<span class="chip ' + (x === 'admin' ? 'ungu' : x === 'database' || x === 'dblihat' ? 'biru' : MN.indexOf(x) >= 0 ? x : x === 'lihat' ? 'abu' : 'ok') + '">' + (d ? d[1] : x) + '</span>'; }).join(' ') + '</td>' +
           '<td style="white-space:nowrap;text-align:right"><button type="button" class="btn garis kcl" data-akun="' + i + '">Ubah</button> <button type="button" class="btn garis kcl" data-pin="' + i + '">Reset PIN</button></td>' : '') + '</tr>';
       }).join('') + '</tbody></table></div></div>' +
       '<div class="kartu"><h3>Arti hak akses</h3><p class="ket">Semua akun bisa melihat semua bagian; yang dibatasi hanya yang bisa diubah. Penyusun (Umum / Youth / Kids) juga bisa mengisi blockout, cuti peran, dan aturan pelayan.</p><ul class="daftar">' + HAK.map(function (x) { return '<li><span class="sp"><b>' + x[1] + '</b><small>' + x[2] + '</small></span></li>'; }).join('') + '</ul>' +
@@ -2015,7 +2017,7 @@ function modalAkun(i) {
   var a = i >= 0 ? D.akun[i] : ['', '', ['Umum']];
   bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>' + (i >= 0 ? 'Ubah akun' : 'Tambah akun') + '</h3><p class="ket">Hak akses bisa lebih dari satu (mis. Susun Umum + Susun Youth + Boleh menerbitkan).</p>' +
     '<label class="lbl">Nama</label><input class="isian" id="akNama" style="width:100%" maxlength="60" value="' + esc(a[1]) + '">' + (i < 0 ? '<p class="kecil" style="margin-top:6px">PIN sementara dibuat otomatis setelah disimpan. Orangnya diminta membuat PIN sendiri saat pertama masuk.</p>' : '') +
-    '<span class="lbl" style="margin-top:12px">Hak akses</span>' + HAK.filter(function (x) { return x[0] !== 'database' || boleh('database'); }).map(function (x) { return '<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #F1EEF5"><input type="checkbox" name="akHak" value="' + x[0] + '"' + ((a[2] || []).indexOf(x[0]) >= 0 ? ' checked' : '') + ' style="margin-top:3px"><span><b style="display:block">' + x[1] + '</b><span class="kecil">' + x[2] + '</span></span></label>'; }).join('') +
+    '<span class="lbl" style="margin-top:12px">Hak akses</span>' + HAK.filter(function (x) { return (x[0] !== 'database' && x[0] !== 'dblihat') || boleh('database'); }).map(function (x) { return '<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #F1EEF5"><input type="checkbox" name="akHak" value="' + x[0] + '"' + ((a[2] || []).indexOf(x[0]) >= 0 ? ' checked' : '') + ' style="margin-top:3px"><span><b style="display:block">' + x[1] + '</b><span class="kecil">' + x[2] + '</span></span></label>'; }).join('') +
     '<div class="aksi">' + (i >= 0 && a[0] !== S.akun.id ? '<button type="button" class="btn bahaya" data-ok="akunHapus" data-id="' + i + '" style="margin-right:auto">Cabut akses</button>' : '') + '<button type="button" class="btn garis" data-tutup="modal">Batal</button><button type="button" class="btn" data-ok="akun" data-id="' + i + '">Simpan</button></div>');
 }
 
@@ -2974,18 +2976,21 @@ function kirimChat() {
   });
 })();
 
-/* ---------- Database (khusus Admin + Database) ---------- */
-var DB = null, DBF = { q: '', st: 'aktif', mn: '', kc: '', pos: '' }, DBV = '';
+/* ---------- Database (ubah: Admin + Database; lihat saja: hak Lihat Database, tanpa skor) ---------- */
+var DB = null, DBF = { q: '', st: 'aktif', mn: '', kc: '', hb: '', pos: '' }, DBV = '';
 var DBK = { nama: 1, lain: 2, p1: 3, p2: 4, p3: 5, wl: 6, ur: 7, tk: 8, sh: 9, umum: 10, youth: 11, kids: 12, role: 13, form: 14, tglForm: 15, home: 16, sebagai: 17, keys: 18, bass: 19, drum: 20, gitar: 21, skor: 22, aktif: 24, suara: 25, wlmn: 26, va: 27, m1: 28, tr: 29 };
 function muatDb(diam) {
-  if (!boleh('database')) return Promise.resolve();
+  if (!boleh('dblihat')) return Promise.resolve();
   if (!diam && !DB) $('isi').innerHTML = '<div class="kartu"><div class="kosong">Memuat Database…' + AYAT + '</div></div>';
   return api('scDbData').then(function (r) { DB = r; DBV = r.v; if (S.hal === 'db') gambarAman(); if (diam && $('laci').classList.contains('buka') && DBE.baris) roti('ℹ Database baru saja diubah orang lain. Data di layar sudah diperbarui.'); },
     function (e) { if (S.hal === 'db') $('isi').innerHTML = '<div class="kartu"><div class="pesan bad">' + esc(e.message) + '</div></div>'; });
 }
 function dbAktif(r) { return !/inactive|resigned/i.test(r[DBK.role]); }
+/* Home-base Campus (kolom P, dari Form Mapping 2026) -> kode campus; '-' = belum ada (belum isi form) */
+function dbHome(v) { v = String(v || ''); return /kasablanka|^tk$/i.test(v) ? 'TK' : /sutera|^sh$/i.test(v) ? 'SH' : /upper|agora|^ur$/i.test(v) ? 'UR' : v.trim() ? v.trim() : '-'; }
 LAYAR.db = function () {
-  if (!boleh('database')) return '<div class="kartu"><div class="kosong">Bagian ini hanya untuk akun Admin + Database.</div></div>';
+  if (!boleh('dblihat')) return '<div class="kartu"><div class="kosong">Bagian ini hanya untuk akun Admin + Database atau akun dengan hak Lihat Database.</div></div>';
+  var ro = !boleh('database');   // lihat saja: tanpa skor, tidak bisa mengubah
   if (!DB) { setTimeout(function () { muatDb(false); }, 0); return '<div class="kartu"><div class="kosong">Memuat Database…' + AYAT + '</div></div>'; }
   var F = DBF, q = kn(F.q), pos = (DB.pilihan.pos || []);
   var L = DB.baris.filter(function (r) {
@@ -2993,18 +2998,23 @@ LAYAR.db = function () {
     if (q && kn(r[1]).indexOf(q) < 0) return false;
     if (F.mn && r[{ Umum: 10, Youth: 11, Kids: 12 }[F.mn]] !== 'Yes') return false;
     if (F.kc && r[{ UR: 7, TK: 8, SH: 9 }[F.kc]] !== 'Yes') return false;
+    if (F.hb && dbHome(r[DBK.home]) !== F.hb) return false;
     if (F.pos && [r[3], r[4], r[5]].indexOf(F.pos) < 0) return false;
     return true;
   });
   var sel = function (id, isi, v) { return '<select class="isian" data-dbf="' + id + '">' + isi.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
   var yn = function (r, k) { return r[k] === 'Yes' ? '✓' : r[k] === 'No' ? '–' : ''; };
-  var h = '<div class="judul"><div><h2>Database</h2><p>Tab Database di file Database (Mapping 2026). Perubahan di sini langsung tersimpan di sana dan dipakai pilihan nama, isi otomatis, dan halaman lain. Kolom rumus (status form, skor) hanya dibaca.</p></div><span class="sp"></span><button type="button" class="btn" data-dbbaru="1">+ Anggota baru</button></div>';
+  var h = '<div class="judul"><div><h2>Database</h2><p>' + (ro ? 'Tab Database di file Database (Mapping 2026), <b>hanya lihat</b> (tanpa skor). Perubahan data dilakukan akun Admin + Database.' :
+    'Tab Database di file Database (Mapping 2026). Perubahan di sini langsung tersimpan di sana dan dipakai pilihan nama, isi otomatis, dan halaman lain. Kolom rumus (status form, home-base, skor) hanya dibaca.') +
+    ' Home-base = campus asal dari Form Mapping 2026 (kosong kalau belum isi form). UR / TK / SH = campus yang bisa dijadwalkan.</p></div><span class="sp"></span>' + (ro ? '' : '<button type="button" class="btn" data-dbbaru="1">+ Anggota baru</button>') + '</div>';
   h += '<div class="alat"><input class="isian" type="search" data-dbf="q" placeholder="Cari nama…" value="' + esc(F.q) + '" style="width:200px">' +
     sel('st', [['aktif', 'Aktif saja'], ['', 'Semua status'], ['non', 'Inactive / resigned']], F.st) + sel('mn', [['', 'Semua ministry'], ['Umum', 'Umum'], ['Youth', 'Youth'], ['Kids', 'Kids']], F.mn) +
-    sel('kc', [['', 'Semua campus'], ['TK', 'TK'], ['UR', 'UR'], ['SH', 'SH']], F.kc) + sel('pos', [['', 'Semua posisi']].concat(pos.map(function (p) { return [p, p]; })), F.pos) + '<span class="kecil">' + L.length + ' orang</span></div>';
-  h += '<div class="tw" style="max-height:calc(100vh - 250px)"><table class="t"><thead><tr><th>Nama</th><th>Posisi</th><th>WL/MD</th><th>UR</th><th>TK</th><th>SH</th><th>Umum</th><th>Youth</th><th>Kids</th><th>Role</th><th>Form</th><th>Suara</th><th>Skor</th></tr></thead><tbody>' + L.slice(0, 400).map(function (r) {
+    sel('kc', [['', 'Semua campus'], ['TK', 'TK'], ['UR', 'UR'], ['SH', 'SH']], F.kc) +
+    sel('hb', [['', 'Semua home-base'], ['TK', 'Home-base TK'], ['UR', 'Home-base UR'], ['SH', 'Home-base SH'], ['-', 'Home-base belum ada']], F.hb) + sel('pos', [['', 'Semua posisi']].concat(pos.map(function (p) { return [p, p]; })), F.pos) + '<span class="kecil">' + L.length + ' orang</span></div>';
+  h += '<div class="tw" style="max-height:calc(100vh - 250px)"><table class="t"><thead><tr><th>Nama</th><th>Posisi</th><th>WL/MD</th><th title="Bisa dijadwalkan di campus ini">UR</th><th title="Bisa dijadwalkan di campus ini">TK</th><th title="Bisa dijadwalkan di campus ini">SH</th><th title="Home-base Campus dari Form Mapping 2026">Home-base</th><th>Umum</th><th>Youth</th><th>Kids</th><th>Role</th><th>Form</th><th>Suara</th>' + (ro ? '' : '<th>Skor</th>') + '</tr></thead><tbody>' + L.slice(0, 400).map(function (r) {
+    var hb = dbHome(r[DBK.home]);
     return '<tr class="klik" data-db="' + r[0] + '"><td><b>' + esc(r[1]) + '</b></td><td>' + esc([r[3], r[4], r[5]].filter(String).join(', ') + (r[2] ? ' · ' + r[2] : '')) + '</td><td>' + (r[6] === 'Yes' ? '<span class="chip ungu" style="height:18px;font-size:10px">WL/MD' + (r[26] && r[26] !== 'Semua ministry' ? ' · ' + esc(r[26]) : '') + '</span>' : '') + '</td>' +
-      '<td>' + yn(r, 7) + '</td><td>' + yn(r, 8) + '</td><td>' + yn(r, 9) + '</td><td>' + yn(r, 10) + '</td><td>' + yn(r, 11) + '</td><td>' + yn(r, 12) + '</td><td>' + esc(r[13]) + (r[29] === true && !/trainee/i.test(r[13]) ? ' · Trainee' : '') + '</td><td class="kecil">' + esc(r[14]) + '</td><td>' + esc(r[25]) + '</td><td>' + esc(r[22]) + '</td></tr>';
+      '<td>' + yn(r, 7) + '</td><td>' + yn(r, 8) + '</td><td>' + yn(r, 9) + '</td><td title="' + esc(r[DBK.home] || 'Belum isi Form Mapping') + '">' + (hb === '-' ? '<span class="kecil">–</span>' : '<b>' + esc(hb) + '</b>') + '</td><td>' + yn(r, 10) + '</td><td>' + yn(r, 11) + '</td><td>' + yn(r, 12) + '</td><td>' + esc(r[13]) + (r[29] === true && !/trainee/i.test(r[13]) ? ' · Trainee' : '') + '</td><td class="kecil">' + esc(r[14]) + '</td><td>' + esc(r[25]) + '</td>' + (ro ? '' : '<td>' + esc(r[22]) + '</td>') + '</tr>';
   }).join('') + '</tbody></table></div>' + (L.length > 400 ? '<p class="kecil" style="margin-top:6px">Menampilkan 400 pertama. Persempit dengan filter.</p>' : '');
   return h;
 };
@@ -3012,6 +3022,8 @@ var DBE = { baris: 0, asal: null };
 function laciDb(baris) {
   var r = baris ? DB.baris.filter(function (x) { return x[0] === baris; })[0] : null;
   if (baris && !r) { roti('✗ Baris itu sudah berubah. Database dimuat ulang.'); muatDb(true); return; }
+  var ro = !boleh('database');
+  if (ro && !baris) return;
   DBE = { baris: baris || 0, asal: r || [0].concat(new Array(29).fill('')) };
   var v = DBE.asal, P = DB.pilihan;
   var pil = function (k, daftar, kosong) { return '<select class="isian" data-dbk="' + k + '" style="width:100%">' + (kosong ? '<option value="">' + kosong + '</option>' : '') + (daftar || []).concat(v[k] && (daftar || []).indexOf(v[k]) < 0 ? [v[k]] : []).map(function (o) { return '<option' + (o === v[k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; };
@@ -3025,14 +3037,17 @@ function laciDb(baris) {
     '<div><label class="lbl">WL/MD di ministry</label>' + pil(26, P.wlmn, '–') + '</div><div><label class="lbl">Campus khusus minggu 1</label>' + pil(28, P.m1, '–') + '</div></div>' +
     '<span class="lbl" style="margin-top:12px">WL / MD, Vocal arranger & Trainee</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(6, 'WL / MD') + '<label class="centang"><input type="checkbox" data-dbva="27"' + (v[27] === true ? ' checked' : '') + '><span>Vocal arranger</span></label>' +
       '<label class="centang" title="Volunteer / Young Volunteer yang sedang Trainee"><input type="checkbox" data-dbtr="29"' + (v[29] === true || /trainee/i.test(v[13]) ? ' checked' : '') + '><span>Sedang Trainee</span></label></div>' +
-    '<span class="lbl" style="margin-top:12px">Campus</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(7, 'UpperRoom') + ynB(8, 'The Kasablanka') + ynB(9, 'Sutera Hall') + '</div>' +
+    '<span class="lbl" style="margin-top:12px">Campus yang bisa dijadwalkan</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(7, 'UpperRoom') + ynB(8, 'The Kasablanka') + ynB(9, 'Sutera Hall') + '</div>' +
+    '<p class="kecil" style="margin-top:6px">Home-base: <b>' + esc(v[16] || 'belum ada (belum isi Form Mapping 2026)') + '</b>' + (v[16] ? ' · dari Form Mapping 2026' : '') + '</p>' +
     '<span class="lbl" style="margin-top:12px">Active at</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + ynB(10, 'Umum (Main service)') + ynB(11, 'Youth') + ynB(12, 'Kids') + '</div>' +
     (baris ? '<span class="lbl" style="margin-top:14px">Dari form & evaluasi (hanya baca)</span><dl style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 10px;margin:0;font-size:13px">' + baca('Status form', v[14]) + baca('Tanggal isi form', String(v[15]).replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d).*$/, '$1 $2')) + baca('Home-base', v[16]) + baca('Melayani sebagai', v[17]) +
-      baca('Skor Keys / Bass / Drum / Gitar', [v[18], v[19], v[20], v[21]].map(function (x) { return x === '' ? '–' : x; }).join(' / ')) + baca('Skor akhir', v[22]) + baca('Aktif', v[24]) + '</dl>' : '') +
-    '</div><div class="kk"><span class="kecil" id="dbKet"></span><button type="button" class="btn" data-dbsimpan="1" style="margin-left:auto">Simpan ke Database</button></div>');
+      (ro ? '' : baca('Skor Keys / Bass / Drum / Gitar', [v[18], v[19], v[20], v[21]].map(function (x) { return x === '' ? '–' : x; }).join(' / ')) + baca('Skor akhir', v[22])) + baca('Aktif', v[24]) + '</dl>' : '') +
+    '</div><div class="kk"><span class="kecil" id="dbKet">' + (ro ? 'Hanya lihat. Perubahan Database dilakukan akun Admin + Database.' : '') + '</span>' + (ro ? '' : '<button type="button" class="btn" data-dbsimpan="1" style="margin-left:auto">Simpan ke Database</button>') + '</div>');
+  if (ro) Array.prototype.forEach.call(document.querySelectorAll('#laci input, #laci select, #laci textarea'), function (e) { e.disabled = true; });
   $('app').classList.add('ada-laci');   // tabel bergeser, tidak tertutup laci
 }
 function simpanDb() {
+  if (!boleh('database')) return;
   var v = DBE.asal, ubah = {}, nilai = function (k, x) { if (String(x) !== String(v[k] === true ? true : v[k] === false ? false : v[k])) ubah[k] = [v[k], x]; };
   Array.prototype.forEach.call(document.querySelectorAll('#laci [data-dbk]'), function (e) { nilai(+e.getAttribute('data-dbk'), e.value.trim()); });
   Array.prototype.forEach.call(document.querySelectorAll('#laci [data-dbyn]'), function (e) {
