@@ -317,6 +317,31 @@
   .bo-info b { display: block; font-size: 14px; margin-top: 3px; line-height: 1.35; }
   .bo-info .cat { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.5; }
   .bo-info .cat b { display: inline; font-size: inherit; color: #7A3E00; }
+  /* blockout yang sudah tercatat: bisa diubah / dibuka satu tanggal / dibatalkan sendiri */
+  .bo-sdh { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; }
+  .bo-sdh[hidden] { display: none; }
+  .bo-sdh h4 { margin: 0 0 4px; font-size: 14px; }
+  .bo-sdh > p { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .bo-it { border-top: 1px solid var(--line); padding: 10px 0 2px; }
+  .bo-it:first-of-type { border-top: 0; padding-top: 2px; }
+  .bo-it .rg { font-size: 14px; font-weight: 800; line-height: 1.35; }
+  .bo-it .ch { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--brand); font-size: 11.5px; font-weight: 700; vertical-align: 1px; }
+  .bo-it .ch.cp { background: #FFF4E5; color: #7A3E00; }
+  .bo-it .ak { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .bo-it .ak button { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--brand); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .bo-it .ak button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .bo-it .ak button.bh { color: #B3261E; }
+  .bo-it .ak button.bh.on { background: #B3261E; border-color: #B3261E; color: #fff; }
+  .bo-ed { margin-top: 8px; background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+  .bo-ed .tg { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .bo-ed label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .bo-ed input[type=date] { height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; background: #fff; color: var(--ink); min-width: 150px; }
+  .bo-ed .ok2 { margin-top: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--brand); color: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .bo-ed .ok2.bh { background: #B3261E; }
+  .bo-ed .ok2[disabled] { opacity: .55; cursor: default; }
+  .bo-sdh .ps { margin-top: 8px; font-size: 13px; line-height: 1.5; border-radius: 10px; padding: 8px 10px; }
+  .bo-sdh .ps.ok { background: #E6F4EA; color: #137333; }
+  .bo-sdh .ps.gagal { background: #FCE8E6; color: #A50E0E; }
   .kal { border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: #fff; }
   .kal-atas { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 17px; }
   .kal-nav { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 22px; line-height: 1; color: var(--ink); cursor: pointer; }
@@ -665,6 +690,7 @@
         <div class="f"><small>Melayani di</small><b id="boMin"></b></div>
         <p class="cat"><span id="boSudah"></span>Data dari Database JPCC Worship. Ada yang tidak sesuai? <button type="button" class="kelink" data-ke="tim">Hubungi tim People</button>.</p>
       </div>
+      <div class="bo-sdh" id="boSdh" hidden></div>
 
       <div class="bo-l"><span class="no">2</span>Tanggal blockout <span class="w">*</span></div>
       <p class="bo-sub">Blockout ditutup saat jadwalnya mulai disusun (jadwal dipublish 2 bulan sekaligus). Yang masih dibuka: jadwal
@@ -2137,26 +2163,108 @@ var PARAM = window.__PARAM__;
     var g = window.google && google.script && google.script.run;
     if (g) {
       $('boSudah').textContent = 'Memuat blockout yang sudah tercatat… ';
-      google.script.run.withSuccessHandler(function (r) {
-        if (bo.o !== d) return;
-        bo.sudah = r || [];
-        boGambarSudah(); gambarKal();
-      }).withFailureHandler(function () { if (bo.o === d) $('boSudah').textContent = ''; }).blockoutSaya(d.n);
+      boMuatRinci(d);
     }
     gambarKal(); boIsiPeran(); boIsiIbadah(); boCek();
   }
+  function boMuatRinci(d, pesan) {
+    google.script.run.withSuccessHandler(function (r) {
+      if (bo.o !== d) return;
+      boTerimaRinci(r);
+      if (pesan) boEdPesan(pesan[0], pesan[1]);
+    }).withFailureHandler(function () {
+      google.script.run.withSuccessHandler(function (r) { if (bo.o !== d) return; bo.rinci = null; bo.sudah = r || []; boGambarSudah(); gambarKal(); })
+        .withFailureHandler(function () { if (bo.o === d) $('boSudah').textContent = ''; }).blockoutSaya(d.n);
+    }).blockoutSayaRinci(d.n);
+  }
+  function boTerimaRinci(r) {
+    bo.rinci = (r && r.list) || []; bo.batas = (r && r.batas) || boMin; bo.ed = null;
+    bo.sudah = bo.rinci.map(function (o) { return [o.mulai, o.selesai, o.peran, o.ib]; });
+    boGambarSudah(); gambarKal(); boCek();
+  }
   function boLepasNama() {
-    bo.o = null; bo.sudah = [];
+    bo.o = null; bo.sudah = []; bo.rinci = null; bo.ed = null; $('boSdh').hidden = true;
     $('boInfo').hidden = true;
     gambarKal(); boIsiPeran(); boIsiIbadah(); boCek();
   }
   function boGambarSudah() {
     var el = $('boSudah');
+    if (bo.rinci) { el.textContent = ''; boGambarRinci(); return; }
     var semua = bo.sudah.filter(function (r) { return !r[2]; }), peran = bo.sudah.filter(function (r) { return r[2]; });
     if (!bo.sudah.length) { el.textContent = ''; return; }
     el.innerHTML = (semua.length ? 'Blockout yang sudah tercatat: <b>' + semua.map(function (r) { return esc(rentang(r[0], r[1]) + (r[3] ? ' (hanya ' + r[3] + ')' : '')); }).join(' · ') + '</b>. ' : '') +
       (peran.length ? 'Cuti peran: <b>' + peran.map(function (r) { return esc(r[2] + ' · ' + rentang(r[0], r[1]) + (r[3] ? ' (hanya ' + r[3] + ')' : '')); }).join(' · ') + '</b>. ' : '') + 'Mau membatalkan? Hubungi tim People.<br>';
   }
+
+  /* ---------- blockout yang sudah tercatat: diubah sendiri ---------- */
+  function boGambarRinci() {
+    var w = $('boSdh'), L = bo.rinci || [], hi = hariIni();
+    if (!bo.o || !L.length) { w.hidden = true; w.innerHTML = ''; return; }
+    var lbl = function (o) { return o.peran ? '<span class="ch cp">Cuti peran: ' + esc(o.peran) + '</span>' : '<span class="ch">' + (o.ib ? 'hanya ' + esc(o.ib) : 'semua pelayanan') + '</span>'; };
+    w.innerHTML = '<h4>Blockout-mu yang sudah tercatat</h4><p>Rencana berubah? Ubah sendiri di sini: ganti tanggal, buka satu tanggal yang ternyata bisa melayani, atau batalkan.</p>' +
+      L.map(function (o, i) {
+        var e = bo.ed && bo.ed.i === i ? bo.ed.a : '';
+        var bt = function (a, t, bh) { return '<button type="button" data-boed="' + a + '" data-i="' + i + '" class="' + (bh ? 'bh' : '') + (e === a ? ' on' : '') + '">' + t + '</button>'; };
+        var h = '<div class="bo-it"><div class="rg">' + esc(rentang(o.mulai, o.selesai)) + ' <span style="font-weight:600;color:var(--muted);font-size:12.5px">(' + jmlHari(o.mulai, o.selesai) + ' hari)</span>' + lbl(o) + '</div>' +
+          '<div class="ak">' + bt('ubah', 'Ubah tanggal') + (o.mulai !== o.selesai ? bt('buka', 'Bisa melayani 1 tanggal') : '') + bt('batal', 'Batalkan', true) + '</div>';
+        if (e === 'ubah') {
+          var mulaiLewat = o.mulai < hi;
+          h += '<div class="bo-ed">Pilih tanggal baru. Mempersingkat selalu bisa; <b>menambah tanggal</b> hanya bisa mulai <b>' + esc(labelTgl(bo.batas || boMin)) + '</b>.' +
+            '<div class="tg"><label>Mulai<input type="date" id="boEdA" value="' + o.mulai + '"' + (mulaiLewat ? ' disabled title="Sudah berjalan"' : ' min="' + hi + '"') + '></label>' +
+            '<label>Selesai<input type="date" id="boEdB" value="' + o.selesai + '" min="' + (mulaiLewat ? hi : o.mulai) + '"></label></div>' +
+            (mulaiLewat ? '<div style="color:var(--muted)">Blockout ini sudah berjalan sejak ' + esc(labelTgl(o.mulai)) + ', jadi yang bisa diubah tanggal selesainya.</div>' : '') +
+            '<button type="button" class="ok2" data-boya="ubah" data-i="' + i + '">Simpan tanggal</button></div>';
+        } else if (e === 'buka') {
+          var dari = o.mulai > hi ? o.mulai : hi;
+          h += '<div class="bo-ed">Tanggal berapa kamu ternyata <b>bisa melayani</b>? Tanggal itu dikeluarkan dari ' + (o.peran ? 'cuti peran' : 'blockout') + ' ini' + ' (kalau di tengah, sisanya tetap tercatat sebelum & sesudahnya).' +
+            '<div class="tg"><label>Bisa melayani di<input type="date" id="boEdT" min="' + dari + '" max="' + o.selesai + '"></label></div>' +
+            '<button type="button" class="ok2" data-boya="buka" data-i="' + i + '">Simpan</button></div>';
+        } else if (e === 'batal') {
+          h += '<div class="bo-ed">Batalkan ' + (o.peran ? 'cuti peran' : 'blockout') + ' <b>' + esc(rentang(o.mulai, o.selesai)) + '</b>? Setelah dibatalkan kamu bisa dijadwalkan lagi di tanggal itu.' +
+            '<br><button type="button" class="ok2 bh" data-boya="batal" data-i="' + i + '">Ya, batalkan</button></div>';
+        }
+        return h + '</div>';
+      }).join('') + '<div id="boSdhPs"></div>';
+    w.hidden = false;
+  }
+  function boEdPesan(jenis, html) { var el = $('boSdhPs'); if (el) el.innerHTML = '<div class="ps ' + jenis + '">' + html + '</div>'; }
+  $('boSdh').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-boed]');
+    if (b) {
+      var i = +b.getAttribute('data-i'), a = b.getAttribute('data-boed');
+      bo.ed = bo.ed && bo.ed.i === i && bo.ed.a === a ? null : { i: i, a: a };
+      boGambarRinci();
+      return;
+    }
+    b = e.target.closest('[data-boya]');
+    if (!b || bo.edKirim) return;
+    var o = (bo.rinci || [])[+b.getAttribute('data-i')], ak = b.getAttribute('data-boya');
+    if (!o || !bo.o) return;
+    var d = { nama: bo.o.n, id: o.id, sig: o.sig, aksi: ak };
+    if (ak === 'ubah') {
+      d.mulai = $('boEdA').disabled ? o.mulai : $('boEdA').value; d.selesai = $('boEdB').value;
+      if (!d.mulai || !d.selesai) { boEdPesan('gagal', '✗ Isi tanggal mulai dan selesai.'); return; }
+    }
+    if (ak === 'buka') { d.tgl = $('boEdT').value; if (!d.tgl) { boEdPesan('gagal', '✗ Pilih tanggalnya dulu.'); return; } }
+    var g = window.google && google.script && google.script.run;
+    if (!g) { boEdPesan('gagal', '✗ Belum bisa menyimpan dari halaman ini. Buka lewat link resmi halaman Jadwal Pelayanan.'); return; }
+    bo.edKirim = true; b.disabled = true; b.textContent = 'Menyimpan…';
+    var orang = bo.o;
+    google.script.run.withSuccessHandler(function (r) {
+      bo.edKirim = false;
+      if (bo.o !== orang) return;
+      boTerimaRinci(r);
+      if (!bo.rinci.length) { $('boSdh').hidden = false; $('boSdh').innerHTML = '<h4>Blockout-mu yang sudah tercatat</h4><div id="boSdhPs"></div>'; }
+      boEdPesan('ok', '✓ ' + esc(r.pesan || 'Tersimpan.') + ' Tim scheduling langsung melihat perubahannya.');
+    }).withFailureHandler(function (err) {
+      bo.edKirim = false;
+      var m = err && err.message ? err.message : String(err);
+      if (/berubah/.test(m)) { boMuatRinci(orang, ['gagal', '✗ ' + esc(m)]); return; }
+      b.disabled = false; b.textContent = ak === 'batal' ? 'Ya, batalkan' : ak === 'ubah' ? 'Simpan tanggal' : 'Simpan';
+      boEdPesan('gagal', '✗ ' + esc(m));
+    }).ubahBlockoutSaya(d);
+  });
+  $('boSdh').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });   // jangan mengirim form blockout baru
 
   // jadwal terbit orang ini (untuk peringatan) & blockout yang sudah ada
   function boTugas() {
@@ -2348,6 +2456,7 @@ var PARAM = window.__PARAM__;
       Array.prototype.forEach.call(boPeranEl.querySelectorAll('input'), function (x) { x.checked = false; });
       boIsiIbadah();
       boGambarSudah(); gambarKal(); boCek();
+      if (bo.rinci && bo.o) boMuatRinci(bo.o);
       if (r.peran) { boPesan('ok', '✓ <b>Cuti peran tersimpan.</b> ' + esc(r.nama) + ' · ' + esc(rentang(r.mulai, r.selesai)) + ' (' + r.hari + ' hari) · ' + esc(r.alasan) +
         '. Selama itu kamu tidak dijadwalkan sebagai <b>' + esc(r.peran) + '</b>' + (r.berlaku ? ' di ibadah <b>' + esc(r.berlaku) + '</b>' : '') + ', tapi tetap bisa dijadwalkan di peran lain.'); return; }
       boPesan('ok', '✓ <b>Blockout tersimpan.</b> ' + esc(r.nama) + ' · ' + esc(rentang(r.mulai, r.selesai)) + ' (' + r.hari + ' hari) · ' + esc(r.alasan) +
