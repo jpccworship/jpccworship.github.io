@@ -128,6 +128,17 @@
     .nilai button { height: 46px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .rahasia { margin: 10px 0 2px; font-size: 12.5px; line-height: 1.5; color: #1E4D33; background: #EAF6EE; border: 1px solid #CDE9D6; border-radius: 10px; padding: 8px 10px; }
+  .rahasia b { color: #137333; }
+  .md-bg { position: fixed; inset: 0; z-index: 50; background: rgba(28, 18, 48, .45); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .md { width: 100%; max-width: 400px; background: #fff; border-radius: 18px; padding: 18px 18px 16px; box-shadow: 0 20px 50px rgba(28, 18, 48, .3); }
+  .md h4 { margin: 0 0 8px; font-size: 17px; line-height: 1.3; color: var(--ink); }
+  .md p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: #4A4155; }
+  .md p b { color: var(--brand); }
+  .md .aksi { display: flex; gap: 10px; margin-top: 14px; }
+  .md .aksi button { flex: 1; height: 46px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .md .cek { border: 0; background: var(--brand); color: #fff; }
+  .md .ya { border: 1.5px solid #CFC7DD; background: #fff; color: #4A4155; }
 </style>
 </head>
 <body>
@@ -137,7 +148,7 @@
     <div class="eyebrow">JPCC Worship<span class="people">People</span></div>
     <h1>Evaluasi Pelayanan</h1></div></div>
   </header>
-  <p class="intro">Isi setelah selesai melayani: nilai rekan satu tim sesuai peranmu (MD, musisi, WL, atau singer). Semua penilaian di jadwalmu perlu dikirim, paling lambat <b id="batas"></b> hari setelah tanggal pelayanan. Cukup klik angka 1–5 (<b>3 = sesuai standar</b>), sekitar 1–2 menit per orang.</p>
+  <p class="intro">Isi setelah selesai melayani: nilai rekan satu tim sesuai peranmu (MD, musisi, WL, atau singer). Semua penilaian di jadwalmu perlu dikirim, paling lambat <b id="batas"></b> hari setelah tanggal pelayanan. Cukup klik angka 1–5 (<b>3 = sesuai standar</b>, 5 = teladan), sekitar 1–2 menit per orang.</p>
 
   <div class="l"><span class="no">1</span>Nama kamu</div>
   <div class="kotak">
@@ -327,7 +338,7 @@ var DATA = window.__DATA__;
   function bukaForm(id, gulir, info) {
     var r = cariReview(id);
     if (!r) return;
-    st.aktif = id; st.nilai = {};
+    st.aktif = id; st.nilai = {}; st.yakin5 = '';
     var tek = (DATA.soal[r.soal] || []), tek2 = r.soal2 ? (DATA.soal[r.soal2] || []) : [], umum = DATA.soal['Umum'] || [];
     var butir = tek.map(function (b, i) { return { k: 't' + i, b: b }; }).concat(tek2.map(function (b, i) { return { k: 's' + i, b: b }; }),
       umum.map(function (b, i) { return { k: 'u' + i, b: b }; }));
@@ -351,8 +362,10 @@ var DATA = window.__DATA__;
     p.innerHTML = (info ? '<div class="pesan ok" style="margin:0 0 12px">' + info + '</div>' : '') +
       '<div class="ph"><div><small>' + esc(r.peran) + (r.inst ? ' · ' + esc(r.inst) : '') + ' · ' + butir.length + ' butir</small><h3>' + esc(r.nama) + '</h3></div>' +
       '<button type="button" class="tutup" id="tutup">Tutup</button></div>' +
+      '<div class="rahasia">🔒 <b>Penilaianmu rahasia.</b> ' + (r.self ? 'Penilaian dirimu hanya dibaca tim People untuk pengembangan, jadi isi sejujurnya.' :
+        'Skor dan catatanmu <b>tidak ditampilkan ke ' + esc(r.nama.split(' ')[0]) + '</b>, hanya dibaca tim People untuk pengembangan pelayan. Isi sejujurnya sesuai yang kamu lihat di pelayanan ini.') + '</div>' +
       '<div class="skala">' + DATA.skala.map(function (s, i) { return '<span><b>' + (i + 1) + '</b> ' + esc(s) + '</span>'; }).join('') + '</div>' +
-      '<div class="patokan"><b>3 = sesuai standar</b> (yang diharapkan dari setiap pelayan). Beri 4–5 hanya kalau memang di atas standar, 1–2 kalau di bawah. Pilih angka untuk melihat gambarannya.</div>' +
+      '<div class="patokan"><b>3 = Sesuai standar</b>: pelayanan yang baik, ini yang diharapkan dari setiap pelayan. <b>4</b> kalau di atas standar. <b>5 = Teladan</b>: layak jadi contoh untuk seluruh tim. 1–2 kalau belum sesuai standar. Pilih angka untuk melihat gambarannya.</div>' +
       '<div class="aspek">' + esc(judul1) + '</div>' + butir.slice(0, 4).map(blok).join('') +
       (judul2 ? '<div class="aspek">' + esc(judul2) + '</div>' + butir.slice(4, 8).map(function (x, i) { return blok(x, i + 4); }).join('') : '') +
       '<div class="aspek">Soft skill · worship, kesiapan &amp; karakter</div>' + butir.slice(nTek).map(function (x, i) { return blok(x, i + nTek); }).join('') +
@@ -385,12 +398,35 @@ var DATA = window.__DATA__;
     arti.innerHTML = '<b>' + v + ' · ' + esc(DATA.skala[v - 1]) + '</b>' + (d ? ' — ' + esc(d) : '');
     cekForm();
   });
+  // pengingat: semua butir diberi 5 (Teladan) -> minta cek lagi sebelum dikirim
+  function ingat5(r, n) {
+    var lama = document.getElementById('ingat5'); if (lama) lama.parentNode.removeChild(lama);
+    var siapa = r.self ? 'kamu' : esc(r.nama.split(' ')[0]);
+    var bg = document.createElement('div');
+    bg.className = 'md-bg'; bg.id = 'ingat5';
+    bg.innerHTML = '<div class="md" role="dialog" aria-modal="true" aria-labelledby="ingat5-j">' +
+      '<h4 id="ingat5-j">Semua ' + n + ' butir bernilai 5 (Teladan)</h4>' +
+      '<p>5 artinya <b>layak jadi contoh untuk seluruh tim</b> di butir itu. Apakah ' + siapa + ' memang teladan di semua butir pada pelayanan ini?</p>' +
+      '<p>Kalau ada yang sebenarnya <b>sesuai standar (3)</b> atau <b>di atas standar (4)</b>, ubah dulu ya.</p>' +
+      '<div class="aksi"><button type="button" class="cek" data-md="cek">Cek lagi</button><button type="button" class="ya" data-md="ya">Ya, kirim</button></div></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener('click', function (e) {
+      var a = e.target.getAttribute('data-md');
+      if (!a && e.target !== bg) return;
+      bg.parentNode.removeChild(bg);
+      if (a === 'ya') { st.yakin5 = st.aktif; kirim(); return; }
+      var p1 = document.querySelector('#panel .butir');
+      if (p1) p1.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    var c = bg.querySelector('.cek'); if (c) c.focus();
+  }
   function kirim() {
     var j = st.jadwal[st.pilih], r = cariReview(st.aktif), g = run();
     var kb = st.kunciButir || [];
     if (!j || !r || st.kirim || !kb.length || kb.some(function (k) { return !st.nilai[k]; })) return;
     if (!g) { $('hasil').innerHTML = '<div class="pesan gagal">Halaman ini perlu dibuka lewat link resmi.</div>'; return; }
     var nilai = kb.map(function (k) { return st.nilai[k]; });
+    if (st.yakin5 !== st.aktif && nilai.every(function (v) { return v === 5; })) return ingat5(r, nilai.length);
     st.kirim = true; $('kirim').textContent = 'Mengirim…'; cekForm();
     // berhasil (atau ternyata sudah tersimpan sebelumnya): tandai terkirim lalu lanjut ke penilaian berikutnya
     var berhasil = function (x, sudahAda) {
