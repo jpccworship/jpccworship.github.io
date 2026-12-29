@@ -128,6 +128,27 @@
     .nilai button { height: 46px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* warna skala = Master Rank Paramount */
+  .nilai button[data-v="1"] { box-shadow: inset 0 -4px 0 #F4B183; } .nilai button[data-v="2"] { box-shadow: inset 0 -4px 0 #FFE699; }
+  .nilai button[data-v="3"] { box-shadow: inset 0 -4px 0 #C5E0B4; } .nilai button[data-v="4"] { box-shadow: inset 0 -4px 0 #B4C7E7; }
+  .nilai button[data-v="5"] { box-shadow: inset 0 -4px 0 #1F3864; }
+  .nilai button.on[data-v="1"] { background: #F4B183; border-color: #F4B183; color: #843C0C; box-shadow: none; }
+  .nilai button.on[data-v="2"] { background: #FFE699; border-color: #FFE699; color: #7F6000; box-shadow: none; }
+  .nilai button.on[data-v="3"] { background: #C5E0B4; border-color: #C5E0B4; color: #375623; box-shadow: none; }
+  .nilai button.on[data-v="4"] { background: #B4C7E7; border-color: #B4C7E7; color: #1F3864; box-shadow: none; }
+  .nilai button.on[data-v="5"] { background: #1F3864; border-color: #1F3864; color: #fff; box-shadow: none; }
+  .arti.v1 { background: #FBE3D3; } .arti.v1 b { color: #843C0C; }
+  .arti.v2 { background: #FFF4CC; } .arti.v2 b { color: #7F6000; }
+  .arti.v3 { background: #E5F1DC; } .arti.v3 b { color: #375623; }
+  .arti.v4 { background: #E3EBF7; } .arti.v4 b { color: #1F3864; }
+  .arti.v5 { background: #1F3864; color: #fff; } .arti.v5 b { color: #fff; }
+  .skala span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+  .skala .v1 { background: #F4B183; color: #843C0C; } .skala .v2 { background: #FFE699; color: #7F6000; } .skala .v3 { background: #C5E0B4; color: #375623; }
+  .skala .v4 { background: #B4C7E7; color: #1F3864; } .skala .v5 { background: #1F3864; color: #fff; }
+  .skala .v1 b, .skala .v2 b, .skala .v3 b, .skala .v4 b, .skala .v5 b { color: inherit; }
+  .patokan .w3 { color: #375623; } .patokan .w5 { color: #1F3864; }
+  .md p b.w3 { color: #375623; } .md p b.w4 { color: #2F5597; } .md p b.w5 { color: #1F3864; }
+  .std span:nth-child(3) { color: #375623; font-weight: 700; }
   .rahasia { margin: 10px 0 2px; font-size: 12.5px; line-height: 1.5; color: #1E4D33; background: #EAF6EE; border: 1px solid #CDE9D6; border-radius: 10px; padding: 8px 10px; }
   .rahasia b { color: #137333; }
   .md-bg { position: fixed; inset: 0; z-index: 50; background: rgba(28, 18, 48, .45); display: flex; align-items: center; justify-content: center; padding: 18px; }
@@ -364,8 +385,8 @@ var DATA = window.__DATA__;
       '<button type="button" class="tutup" id="tutup">Tutup</button></div>' +
       '<div class="rahasia">🔒 <b>Penilaianmu rahasia.</b> ' + (r.self ? 'Penilaian dirimu hanya dibaca tim People untuk pengembangan, jadi isi sejujurnya.' :
         'Skor dan catatanmu <b>tidak ditampilkan ke ' + esc(r.nama.split(' ')[0]) + '</b>, hanya dibaca tim People untuk pengembangan pelayan. Isi sejujurnya sesuai yang kamu lihat di pelayanan ini.') + '</div>' +
-      '<div class="skala">' + DATA.skala.map(function (s, i) { return '<span><b>' + (i + 1) + '</b> ' + esc(s) + '</span>'; }).join('') + '</div>' +
-      '<div class="patokan"><b>3 = Sesuai standar</b>: pelayanan yang baik, ini yang diharapkan dari setiap pelayan. <b>4</b> kalau di atas standar. <b>5 = Teladan</b>: layak jadi contoh untuk seluruh tim. 1–2 kalau belum sesuai standar. Pilih angka untuk melihat gambarannya.</div>' +
+      '<div class="skala">' + DATA.skala.map(function (s, i) { return '<span class="v' + (i + 1) + '"><b>' + (i + 1) + '</b> ' + esc(s) + '</span>'; }).join('') + '</div>' +
+      '<div class="patokan"><b class="w3">3 = Sesuai standar</b>: pelayanan yang baik, ini yang diharapkan dari setiap pelayan. <b>4</b> kalau di atas standar. <b class="w5">5 = Teladan</b>: layak jadi contoh untuk seluruh tim. 1–2 kalau belum sesuai standar. Pilih angka untuk melihat gambarannya.</div>' +
       '<div class="aspek">' + esc(judul1) + '</div>' + butir.slice(0, 4).map(blok).join('') +
       (judul2 ? '<div class="aspek">' + esc(judul2) + '</div>' + butir.slice(4, 8).map(function (x, i) { return blok(x, i + 4); }).join('') : '') +
       '<div class="aspek">Soft skill · worship, kesiapan &amp; karakter</div>' + butir.slice(nTek).map(function (x, i) { return blok(x, i + nTek); }).join('') +
@@ -394,7 +415,7 @@ var DATA = window.__DATA__;
     st.nilai[k] = v;
     Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
     var arti = $('arti-' + k), d = (st.deskripsi[k] || [])[v - 1];
-    arti.className = 'arti on' + (v < 3 ? ' bawah' : v > 3 ? ' atas' : '');
+    arti.className = 'arti on v' + v;
     arti.innerHTML = '<b>' + v + ' · ' + esc(DATA.skala[v - 1]) + '</b>' + (d ? ' — ' + esc(d) : '');
     cekForm();
   });
@@ -406,8 +427,8 @@ var DATA = window.__DATA__;
     bg.className = 'md-bg'; bg.id = 'ingat5';
     bg.innerHTML = '<div class="md" role="dialog" aria-modal="true" aria-labelledby="ingat5-j">' +
       '<h4 id="ingat5-j">Semua ' + n + ' butir bernilai 5 (Teladan)</h4>' +
-      '<p>5 artinya <b>layak jadi contoh untuk seluruh tim</b> di butir itu. Apakah ' + siapa + ' memang teladan di semua butir pada pelayanan ini?</p>' +
-      '<p>Kalau ada yang sebenarnya <b>sesuai standar (3)</b> atau <b>di atas standar (4)</b>, ubah dulu ya.</p>' +
+      '<p>5 artinya <b class="w5">layak jadi contoh untuk seluruh tim</b> di butir itu. Apakah ' + siapa + ' memang teladan di semua butir pada pelayanan ini?</p>' +
+      '<p>Kalau ada yang sebenarnya <b class="w3">sesuai standar (3)</b> atau <b class="w4">di atas standar (4)</b>, ubah dulu ya.</p>' +
       '<div class="aksi"><button type="button" class="cek" data-md="cek">Cek lagi</button><button type="button" class="ya" data-md="ya">Ya, kirim</button></div></div>';
     document.body.appendChild(bg);
     bg.addEventListener('click', function (e) {
