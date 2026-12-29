@@ -1068,9 +1068,9 @@ var PARAM = window.__PARAM__;
     return t ? { nm: t[2], no: t[3], bagian: t[1] } : null;
   }
   function pesanPeople(z, k) {
-    var f = infoIzin(z);
-    return 'Halo Kak ' + k.nm.split(' ')[0] + ', saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + z.peran +
-      '. Karena ini special event, boleh minta rekomendasi nama pengganti yang bisa saya hubungi? Terima kasih 🙏';
+    return 'Halo Kak ' + k.nm.split(' ')[0] + ' 😊\n\nSaya *' + z.saya + '*, izin tidak bisa melayani di *special event* berikut:\n\n' +
+      '*Tanggal:* ' + tglPesan(z.dt) + '\n*Ibadah:* ' + ibadahPesan(z.x, z.mn) + '\n*Peran:* ' + peranPesan(String(z.peran || '').split(', ')) +
+      '\n\nBoleh minta rekomendasi nama pengganti yang bisa saya hubungi, Kak? Terima kasih 🙏';
   }
   function infoIzin(z) {
     var x = z.x, dt = z.dt;
@@ -1079,19 +1079,45 @@ var PARAM = window.__PARAM__;
       ibadah: [z.mn, x[5] + (x[6] && x[6] !== 'Semua service' ? ' ' + x[6] : ''), x[4] === 'Special event' || x[4] === 'Event' ? x[2] : ''].filter(String).join(' · ')
     };
   }
+  // ---------- pesan WhatsApp ke PIC / Tim People: per baris supaya mudah dibaca (*teks* = tebal di WhatsApp) ----------
+  function tglPesan(d) { return HARI_PJG[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear(); }
+  // "Umum | TK 1-2 (OS)", "Kids Christ Crew | SH 1-3", "Umum Christmas Service | TK 1-4"
+  function ibadahPesan(x, mn) {
+    var c = String(x[5] || ''), kode = /kasablanka/i.test(c) ? 'TK' : /upper/i.test(c) ? 'UR' : /sutera/i.test(c) ? 'SH' : c;
+    var acara = String(x[2] || ''), prog = '';
+    if (x[4] === 'Special event' || x[4] === 'Event') prog = acara;
+    else if (!/^(main|youth) service$/i.test(acara)) prog = acara.replace(/\s*\([^)]*\)\s*$/, '');   // "Christ Crew (CC)" -> "Christ Crew"
+    var sv = x[6] && x[6] !== 'Semua service' ? ' ' + x[6] : '';
+    return (mn || x[1]) + (prog ? ' ' + prog : '') + ' | ' + kode + sv + (x.os ? ' (OS)' : '');
+  }
+  function alasanPesan(z) {
+    if (!z || !z.al) return '';
+    var k = (z.ket || '').trim();
+    return z.al === 'Lainnya' ? k : z.al + (k ? ' (' + k + ')' : '');
+  }
+  function peranPesan(L) { return (L || []).join(' + '); }
+  var TUTUP_PESAN = 'Terima kasih 🙏';
   // pengganti diisi = kabari PIC; kosong = sudah berusaha tapi belum ketemu, minta bantuan PIC
   function pesanIzin(z, pengganti) {
-    var f = infoIzin(z);
-    var al = alasanSiap(z) ? alasanKalimat(z) : '';
-    var awal = 'Halo Kak ' + (z.pc || z.ko).nm.split(' ')[0] + ', saya ' + z.saya + '. Saya berhalangan melayani di ' + f.tgl + ' (' + f.ibadah + ') sebagai ' + peranTeks(z) + (al ? ' karena ' + al : '');
-    if (!pengganti) return awal + '. Saya sudah mencoba mencari pengganti, tapi belum ada yang bisa. Boleh minta bantuannya, Kak? Terima kasih 🙏';
+    var sapa = 'Halo Kak ' + (z.pc || z.ko).nm.split(' ')[0] + ' 😊\n\n';
+    var al = alasanSiap(z) ? alasanPesan(z) : '';
+    var peran = peranPesan(z.pilih && z.pilih.length ? z.pilih : String(z.peran || '').split(', '));
+    var jadwal = '*Tanggal:* ' + tglPesan(z.dt) + '\n*Ibadah:* ' + ibadahPesan(z.x, z.mn) + '\n*Peran:* ' + peran + (al ? '\n*Alasan:* ' + al : '');
+    var berhalangan = sapa + 'Saya *' + z.saya + '*, izin tidak bisa melayani di jadwal berikut:\n\n' + jadwal;
+    if (!pengganti) return berhalangan + '\n\nSaya sudah mencoba mencari pengganti, tapi *belum ada yang bisa*. Boleh minta bantuannya untuk dicarikan, Kak? ' + TUTUP_PESAN;
     var tk = z.jenis === 'tukar' && z.tk ? z.tk : null;
-    if (tk) return awal + '. Saya tukar jadwal dengan ' + pengganti + ': ' + pengganti + ' menggantikan saya di jadwal ini, dan saya menggantikan ' + pengganti + ' di ' + labelTukar(tk, z.tkP) + '.' +
-      (z.kunci ? ' Permintaan tukarnya juga sudah saya kirim lewat halaman Jadwal Pelayanan (masuk ke PIC kedua jadwal), mohon dicek & di-accept di halaman Process ya. Terima kasih 🙏'
-        : ' Mohon bantuannya untuk update jadwal ya. Terima kasih 🙏');
-    return awal + ', dan sudah ada pengganti yang bersedia: ' + pengganti + '.' +
-      (z.kunci ? ' Permintaan perubahannya juga sudah saya kirim lewat halaman Jadwal Pelayanan, mohon dicek & di-accept di halaman Process ya. Terima kasih 🙏'
-        : ' Mohon bantuannya untuk update jadwal ya. Terima kasih 🙏');
+    if (tk) {
+      var dp = pengganti.split(' ')[0], x2 = DATA.slot[tk.s], d2 = tglObj(x2[0]);
+      return sapa + 'Saya *' + z.saya + '*, izin *tukar jadwal* dengan ' + pengganti + '.\n\n' +
+        '*Jadwal saya (digantikan ' + dp + '):*\nTanggal: ' + tglPesan(z.dt) + '\nIbadah: ' + ibadahPesan(z.x, z.mn) + '\nPeran: ' + peran + '\n\n' +
+        '*Jadwal ' + dp + ' (saya gantikan):*\nTanggal: ' + tglPesan(d2) + '\nIbadah: ' + ibadahPesan(x2, x2[1]) + '\nPeran: ' + peranPesan(z.tkP && z.tkP.length ? z.tkP : tk.roles) +
+        (al ? '\n\n*Alasan:* ' + al : '') + '\n\n' +
+        (z.kunci ? 'Permintaan tukarnya sudah saya kirim lewat halaman Jadwal Pelayanan (masuk ke PIC kedua jadwal). Mohon dicek & di-accept di halaman Process ya, Kak. '
+          : 'Mohon bantuannya untuk update jadwal ya, Kak. ') + TUTUP_PESAN;
+    }
+    return berhalangan + '\n\n*Digantikan oleh:*\nNama: ' + pengganti + ' (sudah bersedia)\n\n' +
+      (z.kunci ? 'Permintaannya sudah saya kirim lewat halaman Jadwal Pelayanan. Mohon dicek & di-accept di halaman Process ya, Kak. '
+        : 'Mohon bantuannya untuk update jadwal ya, Kak. ') + TUTUP_PESAN;
   }
   function linkIzin(z, pengganti) { return 'https://wa.me/' + (z.pc || z.ko).no + '?text=' + encodeURIComponent(pesanIzin(z, pengganti)); }   // PIC, atau Coordinator kalau PIC tidak bisa dihubungi
 
