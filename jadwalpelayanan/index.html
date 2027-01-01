@@ -48,6 +48,45 @@
   .blokbtn:active { transform: translateY(1px); }
   .blokbtn.on { background: #2E1A55; box-shadow: 0 0 0 3px rgba(75, 46, 131, .22); }
   .blokbtn .hp { display: none; }
+  .infobtn { flex: none; position: relative; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; color: var(--brand); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .infobtn svg { width: 18px; height: 18px; flex: none; }
+  .infobtn.on { border-color: var(--brand); background: #F3EEFB; }
+  @media (hover: hover) and (pointer: fine) { .infobtn:hover { background: #F8F5FC; } }
+  .infobtn .badge { position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #E0312B; color: #fff;
+    font-size: 11px; font-weight: 800; font-style: normal; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+  .infobtn .badge[hidden] { display: none; }
+  @media (min-width: 641px) and (max-width: 1100px) {   /* tablet / laptop kecil: tombol dipadatkan supaya judul tidak tertimpa */
+    .infobtn { width: 44px; padding: 0; justify-content: center; }
+    .infobtn .lg { display: none; }
+    .blokbtn .lg { display: none; }
+    .blokbtn .hp { display: inline; }
+  }
+  @media (min-width: 641px) and (max-width: 900px) {   /* menu pindah ke baris kedua supaya judul tetap terbaca */
+    .atas { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "merek info blok" "mode mode mode"; align-items: center; gap: 10px 12px; }
+    .merek { grid-area: merek; } .infobtn { grid-area: info; } .blokbtn { grid-area: blok; }
+    .sekat { display: none; }
+    .mode { grid-area: mode; display: flex; }
+    .mode button { flex: 1 1 auto; }
+  }
+  .info-baru { display: flex; gap: 10px; align-items: flex-start; margin: -4px 0 16px; padding: 12px 12px 12px 14px; border-radius: 14px; background: #F3EEFB; border: 1px solid #E2D6F5; }
+  .info-baru[hidden] { display: none; }
+  .info-baru .ib-isi { flex: 1; min-width: 0; }
+  .info-baru .ib-lbl { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--brand); text-transform: uppercase; }
+  .info-baru .ib-j { display: block; font-size: 15px; line-height: 1.35; margin-top: 2px; color: var(--ink); }
+  .info-baru .ib-baca { margin-top: 8px; border: 0; background: var(--brand); color: #fff; font: inherit; font-size: 13.5px; font-weight: 800; padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+  .info-baru .ib-tutup { flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; font-size: 22px; line-height: 1; color: #7A7288; cursor: pointer; }
+  #vInfo { max-width: 640px; margin: 0 auto; padding-top: 10px; }
+  .info-item { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: #fff; margin-bottom: 12px; }
+  .info-item.baru { border-color: #CDB8EE; box-shadow: 0 0 0 3px #F1EAFB; }
+  .info-item .ii-tgl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .info-item .ii-baru { background: var(--brand); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 99px; }
+  .info-item h3 { margin: 4px 0 6px; font-size: 17px; line-height: 1.3; }
+  .info-item .ii-isi p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.55; color: #3D3646; }
+  .info-item .ii-isi ul { margin: 0 0 6px; padding-left: 20px; font-size: 14.5px; line-height: 1.55; color: #3D3646; }
+  .info-item .ii-isi a { color: var(--brand); font-weight: 700; }
+  .info-item .ii-ke { display: inline-block; margin-top: 4px; border: 1.5px solid var(--brand); background: #fff; color: var(--brand); font: inherit; font-size: 13.5px; font-weight: 800;
+    padding: 7px 12px; border-radius: 10px; cursor: pointer; text-decoration: none; }
 
   section.v { transition: opacity .2s var(--ease), transform .2s var(--ease); }
   section.v.keluar, section.v.masuk { opacity: 0; transform: translateY(8px); }
@@ -353,7 +392,9 @@
     display: flex; flex-direction: column; align-items: flex-start; padding: 7px 9px; transition: background .12s, border-color .12s, color .12s; -webkit-tap-highlight-color: transparent; }
   .hari .n { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
   .hari.mg .n { color: #C5221F; }
-  .hari:hover:not(:disabled):not(.dalam) { border-color: #C7B9E0; background: #FBF9FE; }
+  @media (hover: hover) and (pointer: fine) { .hari:hover:not(:disabled):not(.pilih):not(.jangkar) { border-color: #C7B9E0; background: #FBF9FE; } }
+  .hari:focus { outline: none; }
+  .hari:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .hari:disabled { background: #EFEDF2; border-color: #E8E5EC; cursor: not-allowed; }
   .hari:disabled .n { color: #B2ACBA; }
   .hari.ini { box-shadow: inset 0 0 0 2px #CFC7DD; }
@@ -419,7 +460,9 @@
 
   @media (max-width: 640px) {
     .wrap { padding: 14px 16px 36px; }
-    .atas { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "merek blok" "mode mode"; align-items: center; gap: 10px; }
+    .atas { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; grid-template-areas: "merek blok blok" "mode mode info"; align-items: center; gap: 10px; }
+    .infobtn { grid-area: info; width: 44px; height: 44px; padding: 0; justify-content: center; }
+    .infobtn .lg { display: none; }
     .merek { grid-area: merek; }
     .blokbtn { grid-area: blok; height: 40px; padding: 0 12px; font-size: 13.5px; gap: 6px; }
     .blokbtn .lg { display: none; }
@@ -429,7 +472,7 @@
     .mode button { flex: 1; padding: 9px 8px; }
     .mode .lg { display: none; }
     .mode .hp { display: inline; }
-    .mode button { padding: 9px 4px; }
+    .mode button { padding: 9px 4px; flex: 1 1 auto; white-space: nowrap; }
     table.g thead th.pojok, table.g .kiri { min-width: 92px; }
     .hero h2 { font-size: 22px; }
     .filter { display: block; }
@@ -631,12 +674,26 @@
       <button type="button" data-mode="tim" role="tab"><span class="lg">Tim &amp; kontak</span><span class="hp">Kontak</span></button>
     </div>
     <span class="sekat" aria-hidden="true"></span>
+    <!-- Pengumuman: fitur baru & info dari Tim People (tab Pengumuman di file Admin) -->
+    <button type="button" class="infobtn" id="infoBtn" aria-pressed="false" aria-label="Pengumuman">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <span class="lg">Info</span><i class="badge" id="infoBadge" hidden></i>
+    </button>
     <!-- Blockout date: tombol aksi sendiri, sengaja tidak masuk deretan menu -->
     <button type="button" class="blokbtn" id="blokBtn" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg>
       <span class="lg">Blockout date</span><span class="hp">Blockout</span>
     </button>
   </header>
+  <div class="info-baru" id="infoBaru" role="status" hidden></div>
+
+  <section id="vInfo" class="v" hidden>
+    <div class="hero">
+      <h2>Pengumuman</h2>
+      <p>Info terbaru dari Tim People: fitur baru, perubahan, dan hal penting lainnya.</p>
+    </div>
+    <div id="infoList"></div>
+  </section>
 
   <section id="vJadwal" class="v" hidden>
     <div class="kontrol">
@@ -2441,8 +2498,9 @@ var PARAM = window.__PARAM__;
     }
     gambarKal(); boCek();
   });
+  var BISA_HOVER = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);   // HP: tanpa pratinjau hover
   boKal.addEventListener('mouseover', function (e) {   // pratinjau rentang sebelum tanggal akhir ditekan (laptop)
-    if (bo.mode !== 'rentang' || !bo.jangkar) return;
+    if (!BISA_HOVER || bo.mode !== 'rentang' || !bo.jangkar) return;
     var x = e.target.closest('.hari'), t = x && !x.disabled ? x.getAttribute('data-t') : '';
     var a = t && t < bo.jangkar ? t : bo.jangkar, z = t && t > bo.jangkar ? t : bo.jangkar;
     Array.prototype.forEach.call(boKal.querySelectorAll('.hari'), function (y) {
@@ -2579,6 +2637,61 @@ var PARAM = window.__PARAM__;
     else { gambarKal(); boCek(); }
   }
 
+  /* ---------- Pengumuman (tab Pengumuman di file Admin): tombol Info + kotak "Baru" ---------- */
+  var INFO = (DATA.info || []).map(function (r) { return { t: r[0], j: r[1], isi: r[2], ke: r[3] || '', id: r[0] + '|' + r[1] }; });
+  var INFO_KUNCI = 'jpccInfoDibaca', infoDibaca = {};
+  try { (JSON.parse(localStorage.getItem(INFO_KUNCI) || '[]') || []).forEach(function (id) { infoDibaca[id] = 1; }); } catch (x) {}
+  function infoSimpan() { try { localStorage.setItem(INFO_KUNCI, JSON.stringify(Object.keys(infoDibaca).slice(-80))); } catch (x) {} }
+  function infoBelum() { return INFO.filter(function (x) { return !infoDibaca[x.id]; }); }
+  function infoFormat(a) {   // **tebal**, [teks](https://link), "- " poin, baris baru
+    var h = esc(a).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, function (m, t, u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>'; });
+    var out = [], ul = false;
+    h.split('\n').forEach(function (l) {
+      if (/^- /.test(l)) { if (!ul) { out.push('<ul>'); ul = true; } out.push('<li>' + l.slice(2) + '</li>'); }
+      else { if (ul) { out.push('</ul>'); ul = false; } if (l.trim()) out.push('<p>' + l + '</p>'); }
+    });
+    if (ul) out.push('</ul>');
+    return out.join('');
+  }
+  var INFO_KE = { blockout: ['blok', 'Buka Blockout date'], blok: ['blok', 'Buka Blockout date'], cari: ['cari', 'Buka Cari namaku'], jadwal: ['jadwal', 'Buka jadwal per ministry'], kontak: ['tim', 'Buka Tim & kontak'], tim: ['tim', 'Buka Tim & kontak'] };
+  function infoTombol(ke) {
+    var k = String(ke || '').trim(), m = INFO_KE[k.toLowerCase()];
+    if (m) return '<button type="button" class="ii-ke" data-ke="' + m[0] + '">' + esc(m[1]) + ' ›</button>';
+    if (/^https:\/\/\S+$/.test(k)) return '<a class="ii-ke" href="' + esc(k) + '" target="_blank" rel="noopener">Buka link ›</a>';
+    return '';
+  }
+  function gambarInfoBadge() {
+    var n = infoBelum().length, b = $('infoBadge');
+    b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
+    $('infoBtn').setAttribute('aria-label', 'Pengumuman' + (n ? ' (' + n + ' baru)' : ''));
+  }
+  function gambarInfoBaru() {
+    var el = $('infoBaru'), bl = infoBelum();
+    if (!bl.length || modeNow === 'info') { el.hidden = true; return; }
+    var x = bl[0];
+    el.innerHTML = '<div class="ib-isi"><div class="ib-lbl">Pengumuman baru · ' + esc(labelTgl(x.t)) + '</div><b class="ib-j">' + esc(x.j) + '</b>' +
+      '<button type="button" class="ib-baca" data-info="baca">Baca' + (bl.length > 1 ? ' (' + bl.length + ' baru)' : '') + '</button></div>' +
+      '<button type="button" class="ib-tutup" data-info="tutup" aria-label="Tutup pengumuman ini">×</button>';
+    el.hidden = false;
+  }
+  function gambarInfo() {
+    var baru = {};
+    infoBelum().forEach(function (x) { baru[x.id] = 1; });
+    $('infoList').innerHTML = !INFO.length ? '<div class="kosong">Belum ada pengumuman.</div>' : INFO.map(function (x) {
+      return '<article class="info-item' + (baru[x.id] ? ' baru' : '') + '"><div class="ii-tgl">' + esc(labelTgl(x.t)) + (baru[x.id] ? '<span class="ii-baru">BARU</span>' : '') + '</div>' +
+        '<h3>' + esc(x.j) + '</h3><div class="ii-isi">' + infoFormat(x.isi) + '</div>' + infoTombol(x.ke) + '</article>';
+    }).join('');
+    INFO.forEach(function (x) { infoDibaca[x.id] = 1; });   // sudah dibuka = sudah dibaca
+    infoSimpan(); gambarInfoBadge(); gambarInfoBaru();
+  }
+  $('infoBaru').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-info]');
+    if (!b) return;
+    if (b.getAttribute('data-info') === 'baca') { setMode('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var bl = infoBelum(); if (bl.length) { infoDibaca[bl[0].id] = 1; infoSimpan(); }
+    gambarInfoBadge(); gambarInfoBaru();
+  });
+
   /* ---------- ganti mode dengan transisi halus ---------- */
   var pil = document.querySelector('.mode .pil');
   var blokBtn = $('blokBtn');
@@ -2587,7 +2700,8 @@ var PARAM = window.__PARAM__;
     pil.style.opacity = b ? 1 : 0;   // di Blockout date tidak ada menu yang aktif
     if (b) { pil.style.left = b.offsetLeft + 'px'; pil.style.width = b.offsetWidth + 'px'; }
   }
-  var SEKSI = { cari: $('vCari'), jadwal: $('vJadwal'), tim: $('vTim'), blok: $('vBlok') };
+  var SEKSI = { cari: $('vCari'), jadwal: $('vJadwal'), tim: $('vTim'), blok: $('vBlok'), info: $('vInfo') };
+  var infoBtn = $('infoBtn');
   function setMode(md, langsung) {
     if (!SEKSI[md]) md = 'cari';
     if (md === modeNow && !langsung) return;
@@ -2595,10 +2709,13 @@ var PARAM = window.__PARAM__;
     Array.prototype.forEach.call(document.querySelectorAll('.mode button'), function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === md); });
     blokBtn.classList.toggle('on', md === 'blok');
     blokBtn.setAttribute('aria-pressed', md === 'blok' ? 'true' : 'false');
+    infoBtn.classList.toggle('on', md === 'info');
+    infoBtn.setAttribute('aria-pressed', md === 'info' ? 'true' : 'false');
     geserPil();
+    gambarInfoBaru();
     var masuk = SEKSI[md];
     var keluar = Object.keys(SEKSI).filter(function (k) { return k !== md && !SEKSI[k].hidden; }).map(function (k) { return SEKSI[k]; });
-    var siapkan = function () { if (md === 'jadwal') gambarJadwal(false); if (md === 'tim') gambarTim(); if (md === 'blok') siapkanBlok(); sikEl.forEach(sikTata); };
+    var siapkan = function () { if (md === 'jadwal') gambarJadwal(false); if (md === 'tim') gambarTim(); if (md === 'blok') siapkanBlok(); if (md === 'info') gambarInfo(); sikEl.forEach(sikTata); };
     if (langsung) { keluar.forEach(function (s) { s.hidden = true; }); masuk.hidden = false; siapkan(); simpanUrl(); return; }
     keluar.forEach(function (s) { s.classList.add('keluar'); });
     setTimeout(function () {
@@ -2611,6 +2728,7 @@ var PARAM = window.__PARAM__;
   }
   document.querySelector('.mode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.getAttribute('data-mode')); });
   blokBtn.addEventListener('click', function () { setMode('blok'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  infoBtn.addEventListener('click', function () { setMode('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   var tundaUkur = null;
   window.addEventListener('resize', function () { geserPil(); clearTimeout(tundaUkur); tundaUkur = setTimeout(pasLayar, 150); });
   seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.getAttribute('data-m') !== pilihMn) { pilihMn = b.getAttribute('data-m'); pilihAcara = null; pilihTgl = ''; gambarJadwal(true); } });
@@ -2754,6 +2872,7 @@ var PARAM = window.__PARAM__;
 
   setMode('cari', true);   // selalu mulai dari Cari namaku
   geserPil();
+  gambarInfoBadge(); gambarInfoBaru();
 })();
 </script>
 <script src="../assets/jpcc.js"></script>
