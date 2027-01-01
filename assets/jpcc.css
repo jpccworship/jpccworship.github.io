@@ -3,11 +3,11 @@
   background: #F6F3FA; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   transition: opacity .25s ease; }
 #jpcc-muat.selesai { opacity: 0; pointer-events: none; }
-#jpcc-muat .jm-kotak { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 320px; text-align: center; }
-#jpcc-muat .jm-putar { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #DDD3EC; border-top-color: #4B2E83; animation: jm-putar .8s linear infinite; }
+#jpcc-muat .jm-kotak { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 480px; text-align: center; }
+#jpcc-muat .jm-putar { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #DDD3EC; border-top-color: #4B2E83; animation: jm-putar .8s linear infinite; }
 #jpcc-muat .jm-teks { font-size: 15px; line-height: 1.5; color: #3D3646; }
 #jpcc-muat.gagal .jm-putar { display: none; }
-#jpcc-muat .jm-ulang { height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: #4B2E83; color: #fff; font: inherit; font-size: 15px;
+#jpcc-muat .jm-ulang { height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: #4B2E83; color: #FCFCFD; font: inherit; font-size: 15px;
   font-weight: 800; cursor: pointer; }
 @keyframes jm-putar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #jpcc-muat .jm-putar { animation-duration: 2.4s; } }
@@ -18,8 +18,19 @@
 #jpcc-muat .jm-ayat-isi { font-size: 15px; font-style: italic; line-height: 1.5; color: #3D3646; text-wrap: balance; }
 @keyframes jm-ayat { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 /* logo JPCC Worship di kepala halaman */
-.jw-kop { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.jw-kop { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .jw-kop .jw-teks { min-width: 0; }
-.jw-logo { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(31, 27, 36, .12), 0 3px 10px rgba(40, 20, 80, .10); }
-@media (max-width: 600px) { .jw-logo { width: 38px; height: 38px; } .jw-kop { gap: 10px; } }
-#jpcc-muat .jm-kotak::before { content: ''; width: 64px; height: 64px; border-radius: 50%; background: #fff url("logo-192.png") center / cover no-repeat; box-shadow: 0 0 0 1px rgba(31, 27, 36, .10), 0 8px 24px rgba(40, 20, 80, .14); }
+.jw-logo { width: 48px; height: 48px; flex: none; border-radius: 50%; background: #FCFCFD; box-shadow: 0 0 0 1px rgba(31, 27, 36, .12), 0 3px 10px rgba(40, 20, 80, .10); }
+@media (max-width: 600px) { .jw-logo { width: 40px; height: 40px; } .jw-kop { gap: 8px; } }
+#jpcc-muat .jm-kotak::before { content: ''; width: 64px; height: 64px; border-radius: 50%; background: #FCFCFD url("logo-192.png") center / cover no-repeat; box-shadow: 0 0 0 1px rgba(31, 27, 36, .10), 0 8px 24px rgba(40, 20, 80, .14); }
+
+/* memuat: kerangka isi (skeleton), bukan putaran */
+#jpcc-muat .jm-putar { display: none; }
+#jpcc-muat .jm-kerangka { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+#jpcc-muat .jm-kerangka span { display: block; height: 88px; border-radius: 16px; background: linear-gradient(100deg, #ECE6F4 40%, #F8F5FB 50%, #ECE6F4 60%) 0 0 / 300% 100%; animation: jm-kilau 1.4s linear infinite; }
+#jpcc-muat .jm-kerangka span:first-child { height: 48px; width: 64%; align-self: center; }
+#jpcc-muat .jm-kerangka span:last-child { height: 56px; }
+#jpcc-muat.gagal .jm-kerangka { display: none; }
+@keyframes jm-kilau { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { #jpcc-muat .jm-kerangka span { animation: none; } }
+@media (pointer: coarse) { #jpcc-muat .jm-ulang { min-height: 48px; } }

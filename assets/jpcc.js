@@ -46,6 +46,11 @@
     ayat.className = 'jm-ayat';
     ayat.innerHTML = '<span class="jm-ayat-ref">Amsal 16:32a</span><span class="jm-ayat-isi">Orang yang sabar melebihi seorang pahlawan</span>';
     ulang.parentNode.insertBefore(ayat, ulang);
+    // kerangka isi (skeleton) selama data dimuat
+    var kerangka = document.createElement('div');
+    kerangka.className = 'jm-kerangka'; kerangka.setAttribute('aria-hidden', 'true');
+    kerangka.innerHTML = '<span></span><span></span><span></span><span></span>';
+    teks.parentNode.insertBefore(kerangka, teks.nextSibling);
     var awal = teks.textContent, coba = 0, lama;
     var muat = function () {
       coba++;
