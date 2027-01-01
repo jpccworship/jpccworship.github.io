@@ -371,6 +371,23 @@
   .kal-leg .g { background: #EFEDF2; border: 1px solid #E2DEE8; }
   .kal-leg .t { background: #E0312B; border-radius: 50%; width: 9px; height: 9px; vertical-align: 0; }
   .kal-leg .s { background: repeating-linear-gradient(135deg, #fff 0 3px, rgba(192, 81, 10, .35) 3px 5px); border: 1px solid #F2C9AE; }
+  .kal .hari.pilih { background: var(--brand); border-color: var(--brand); }
+  .hari.pilih .n, .hari.pilih .lbl { color: #fff; }
+  .hari.pilih .ttk { box-shadow: 0 0 0 2px #fff; }
+  .kal .hari.jangkar { background: #EDE5F9; border: 2px dashed var(--brand); }
+  .bo-mode { display: flex; gap: 6px; margin: 0 0 6px; }
+  .bo-mode button { flex: 1; min-height: 42px; border-radius: 11px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .bo-mode button.on { background: #EDE5F9; border-color: var(--brand); color: var(--brand); }
+  .bo-mode-ket { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .bo-mode-ket b { color: var(--ink); }
+  .md-bg { position: fixed; inset: 0; z-index: 60; background: rgba(28, 18, 48, .45); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .md { width: 100%; max-width: 400px; background: #fff; border-radius: 18px; padding: 18px 18px 16px; box-shadow: 0 20px 50px rgba(28, 18, 48, .3); }
+  .md h4 { margin: 0 0 8px; font-size: 17px; line-height: 1.3; color: var(--ink); }
+  .md p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: #4A4155; }
+  .md .aksi { display: flex; gap: 10px; margin-top: 14px; }
+  .md .aksi button { flex: 1; min-height: 46px; border-radius: 12px; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; padding: 6px 10px; }
+  .md .utama { border: 0; background: var(--brand); color: #fff; }
+  .md .kedua { border: 1.5px solid #CFC7DD; background: #fff; color: #4A4155; }
   .bo-pilih { font-size: 14px; line-height: 1.6; }
   .bo-pilih .redup { color: var(--muted); }
   .bo-warn { background: #FFF4E5; border: 1px solid #F6D3A8; color: #7A3E00; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; }
@@ -695,7 +712,12 @@
       <div class="bo-l"><span class="no">2</span>Tanggal blockout <span class="w">*</span></div>
       <p class="bo-sub">Blockout ditutup saat jadwalnya mulai disusun (jadwal dipublish 2 bulan sekaligus). Yang masih dibuka: jadwal
         <b id="boPaket"></b>, tanggal mulai <b id="boMulaiBisa"></b>, ditutup <b id="boTutup"></b>.<br>
-        Klik sekali = tanggal mulai. Klik tanggal lain = tanggal terakhir. Klik tanggal yang sama lagi = batal.</p>
+        Bisa pilih beberapa tanggal sekaligus <b>dalam satu bulan</b>, mis. 1–7, 10, dan 14–17. Bulan lain dikirim terpisah.</p>
+      <div class="bo-mode" id="boMode" role="group" aria-label="Cara memilih tanggal">
+        <button type="button" data-mode="satu" class="on" aria-pressed="true">Pilih satu-satu</button>
+        <button type="button" data-mode="rentang" aria-pressed="false">Pilih rentang</button>
+      </div>
+      <p class="bo-mode-ket" id="boModeKet"></p>
       <div class="kal" id="boKal"></div>
       <div class="bo-pilih" id="boPilih"></div>
       <div class="bo-warn" id="boWarn" hidden></div>
@@ -2140,7 +2162,8 @@ var PARAM = window.__PARAM__;
     return { mulai: tambahHari(kini, 31), tutup: kini, idx: -1 };
   }
   var boAtur = boHitung(hariIni()), boMin = boAtur.mulai;
-  var bo = { o: null, mulai: '', selesai: '', ym: boMin.slice(0, 7), sudah: [], kirim: false, ib: [] };   // kalender langsung di bulan yang sudah bisa dipilih
+  // pilih: tanggal-tanggal yang dipilih (hanya di satu bulan, bo.ym); mode satu-satu / rentang; jangkar = tanggal awal rentang yang menunggu tanggal akhir
+  var bo = { o: null, pilih: {}, mode: 'satu', jangkar: '', ym: boMin.slice(0, 7), sudah: [], kirim: false, ib: [] };   // kalender langsung di bulan yang sudah bisa dipilih
   var boQ = $('boQ'), boSaran = $('boSaran'), boHapus = $('boHapus'), boKal = $('boKal'), boAlasan = $('boAlasan'),
     boDesk = $('boDesk'), boKirim = $('boKirim'), boPilihan = [], boAktif = -1;
   BO.alasan.forEach(function (a) { var op = document.createElement('option'); op.value = a; op.textContent = a; boAlasan.appendChild(op); });
@@ -2308,7 +2331,7 @@ var PARAM = window.__PARAM__;
   function gambarKal() {
     var y = +bo.ym.slice(0, 4), m = +bo.ym.slice(5, 7), hi = hariIni(), kini = hi.slice(0, 7), maks = bulanGeser(kini, 12);
     var mulaiHari = new Date(y, m - 1, 1).getDay(), jml = new Date(y, m, 0).getDate();
-    var tg = boTugas(), a = bo.mulai, b = bo.selesai || bo.mulai;
+    var tg = boTugas();
     var h = '<div class="kal-atas"><button type="button" class="kal-nav" data-nav="-1"' + (bo.ym <= kini ? ' disabled' : '') + ' aria-label="Bulan sebelumnya">‹</button>' +
       '<b>' + BULAN[m - 1] + ' ' + y + '</b><button type="button" class="kal-nav" data-nav="1"' + (bo.ym >= maks ? ' disabled' : '') + ' aria-label="Bulan berikutnya">›</button></div>' +
       '<div class="kal-grid">' + HARI2.map(function (x, i) { return '<div class="kal-h' + (i === 0 ? ' mg' : '') + '">' + x + '</div>'; }).join('');
@@ -2317,71 +2340,127 @@ var PARAM = window.__PARAM__;
       var t = tglT(y, m, d), cls = ['hari'], judul = [];
       if ((mulaiHari + d - 1) % 7 === 0) cls.push('mg');
       if (t === hi) cls.push('ini');
-      if (a && t >= a && t <= b) cls.push('dalam');
-      if (a && t === a) cls.push('kal-awal');
-      if (a && t === b) cls.push('kal-akhir');
+      if (bo.pilih[t]) cls.push('pilih');
+      if (t === bo.jangkar) { cls.push('jangkar'); judul.push('Tanggal awal rentang: tekan tanggal akhir'); }
       var sudah = boSudahKah(t);
       if (sudah) { cls.push('sudah'); judul.push('Sudah tercatat blockout'); }
       if (tg[t]) judul.push('Kamu terjadwal: ' + tg[t].join('; '));
       if (t >= hi && t < boMin) judul.push('Sudah ditutup: jadwal tanggal ini sudah mulai disusun. Berhalangan? Pakai Izin / tukar jadwal');
       h += '<button type="button" class="' + cls.join(' ') + '" data-t="' + t + '"' + (t < boMin ? ' disabled' : '') +
-        (judul.length ? ' title="' + esc(judul.join(' · ')) + '"' : '') + ' aria-pressed="' + (a && t >= a && t <= b ? 'true' : 'false') + '">' +
+        (judul.length ? ' title="' + esc(judul.join(' · ')) + '"' : '') + ' aria-pressed="' + (bo.pilih[t] ? 'true' : 'false') + '">' +
         '<span class="n">' + d + '</span>' + (tg[t] ? '<span class="ttk" aria-hidden="true"></span>' : '') + (sudah ? '<span class="lbl">BLOCKOUT</span>' : '') + '</button>';
     }
     h += '</div><div class="kal-leg"><span><i class="p"></i>Dipilih</span><span><i class="g"></i>Sudah ditutup (jadwal sedang disusun)</span>' +
       '<span><i class="t"></i>Kamu sudah terjadwal</span><span><i class="s"></i>Sudah blockout</span></div>';
     boKal.innerHTML = h;
+    gambarModeKet();
     gambarPilihan();
+  }
+  // tanggal terpilih -> rentang bersambung [[awal, akhir], ...]
+  function boRentang() {
+    var t = Object.keys(bo.pilih).sort(), out = [];
+    t.forEach(function (x) {
+      var z = out[out.length - 1];
+      if (z && tambahHari(z[1], 1) === x) z[1] = x; else out.push([x, x]);
+    });
+    return out;
+  }
+  // "1–7, 10, 14–17 Apr 2027" (satu bulan); lain bulan -> rentang lengkap
+  function boRingkas(R) {
+    if (!R.length) return '';
+    var ym = R[0][0].slice(0, 7), satu = R.every(function (r) { return r[0].slice(0, 7) === ym && r[1].slice(0, 7) === ym; });
+    if (!satu) return R.map(function (r) { return rentang(r[0], r[1]); }).join(', ');
+    var d = tglObj(R[0][0]), bln = BLN3[d.getMonth()].charAt(0) + BLN3[d.getMonth()].slice(1).toLowerCase();
+    return R.map(function (r) { return +r[0].slice(8) + (r[1] !== r[0] ? '–' + +r[1].slice(8) : ''); }).join(', ') + ' ' + bln + ' ' + d.getFullYear();
+  }
+  function gambarModeKet() {
+    var el = $('boModeKet');
+    Array.prototype.forEach.call($('boMode').children, function (b) { var on = b.getAttribute('data-mode') === bo.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (bo.mode === 'satu') el.innerHTML = 'Tekan tanggal untuk memilih, tekan lagi untuk batal.';
+    else if (bo.jangkar) el.innerHTML = 'Tanggal awal: <b>' + esc(labelTgl(bo.jangkar)) + '</b>. Sekarang tekan <b>tanggal akhir</b>.';
+    else el.innerHTML = 'Tekan <b>tanggal awal</b>, lalu <b>tanggal akhir</b>: semua tanggal di antaranya ikut terpilih. Satu tanggal saja? Tekan tanggal itu dua kali.';
   }
   function gambarPilihan() {
     var el = $('boPilih'), w = $('boWarn');
-    if (!bo.mulai) { el.innerHTML = '<span class="redup">Belum ada tanggal yang dipilih.</span>'; w.hidden = true; return; }
-    var a = bo.mulai, b = bo.selesai || bo.mulai, n = jmlHari(a, b);
-    el.innerHTML = 'Blockout: <b>' + esc(rentang(a, b)) + '</b> · ' + n + ' hari' +
-      (bo.selesai ? '' : ' <span class="redup">(klik tanggal lain kalau lebih dari sehari)</span>') +
+    var dip = Object.keys(bo.pilih).sort();
+    if (!dip.length) { el.innerHTML = '<span class="redup">Belum ada tanggal yang dipilih.</span>'; w.hidden = true; return; }
+    var R = boRentang();
+    el.innerHTML = 'Blockout: <b>' + esc(boRingkas(R)) + '</b> · ' + dip.length + ' hari' +
       ' &nbsp;<button type="button" class="kelink" id="boReset">Hapus pilihan</button>';
-    var tg = boTugas(), bentrok = Object.keys(tg).filter(function (t) { return t >= a && t <= b; }).sort();
+    var tg = boTugas(), bentrok = Object.keys(tg).filter(function (t) { return bo.pilih[t]; }).sort();
     var pesan = [];
     if (bentrok.length) {
       pesan.push('⚠ Kamu sudah terjadwal di ' + bentrok.map(function (t) { return '<b>' + esc(labelTgl(t)) + '</b> (' + esc(tg[t].join('; ')) + ')'; }).join(', ') +
         '. Blockout tidak mengubah jadwal yang sudah terbit. Cari penggantimu dulu, lalu buka <button type="button" class="kelink" data-ke="cari">Cari namaku</button> dan tekan <b>Izin / tukar jadwal</b> di jadwal itu untuk mengabari PIC-nya.');
     }
-    if (bo.sudah.some(function (r) { return r[0] <= b && r[1] >= a; })) pesan.push('Sebagian tanggal ini sudah tercatat sebagai blockout.');
+    if (dip.some(function (t) { return bo.sudah.some(function (r) { return t >= r[0] && t <= r[1]; }); })) pesan.push('Sebagian tanggal ini sudah tercatat sebagai blockout.');
     w.hidden = !pesan.length;
     w.innerHTML = pesan.join('<br>');
   }
 
+  // pindah bulan: pilihan hanya untuk satu bulan; yang belum dikirim akan hilang kalau pindah
+  function boPindahBulan(n) {
+    var ke = bulanGeser(bo.ym, n), jml = Object.keys(bo.pilih).length;
+    var pindah = function () { bo.pilih = {}; bo.jangkar = ''; bo.ym = ke; gambarKal(); boCek(); };
+    if (!jml) { pindah(); return; }
+    var nmB = function (ym) { return BULAN[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); };
+    var lama = document.getElementById('boPindah'); if (lama) lama.parentNode.removeChild(lama);
+    var bg = document.createElement('div');
+    bg.className = 'md-bg'; bg.id = 'boPindah';
+    bg.innerHTML = '<div class="md" role="dialog" aria-modal="true" aria-labelledby="boPindahJ">' +
+      '<h4 id="boPindahJ">Kirim dulu blockout ' + esc(nmB(bo.ym)) + '</h4>' +
+      '<p>Kamu sudah memilih <b>' + jml + ' tanggal</b> di ' + esc(nmB(bo.ym)) + ' (' + esc(boRingkas(boRentang())) + ') yang belum dikirim.</p>' +
+      '<p>Blockout dikirim per bulan. Lengkapi dan kirim yang ' + esc(nmB(bo.ym)) + ' dulu, baru pindah ke ' + esc(nmB(ke)) + '. Kalau tetap pindah, pilihan ' + esc(nmB(bo.ym)) + ' akan <b>hilang</b>.</p>' +
+      '<div class="aksi"><button type="button" class="utama" data-md="tetap">Tetap di ' + esc(BULAN[+bo.ym.slice(5, 7) - 1]) + '</button>' +
+      '<button type="button" class="kedua" data-md="pindah">Pindah ke ' + esc(BULAN[+ke.slice(5, 7) - 1]) + '</button></div></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener('click', function (e) {
+      var a = e.target.getAttribute('data-md');
+      if (!a && e.target !== bg) return;
+      bg.parentNode.removeChild(bg);
+      if (a === 'pindah') pindah();
+    });
+    var t = bg.querySelector('.utama'); if (t) t.focus();
+  }
   boKal.addEventListener('click', function (e) {
     var nav = e.target.closest('.kal-nav');
-    if (nav) { bo.ym = bulanGeser(bo.ym, Number(nav.getAttribute('data-nav'))); gambarKal(); return; }
+    if (nav) { boPindahBulan(Number(nav.getAttribute('data-nav'))); return; }
     var x = e.target.closest('.hari');
     if (!x || x.disabled) return;
     var t = x.getAttribute('data-t');
-    if (!bo.mulai) { bo.mulai = t; bo.selesai = ''; }
-    else if (!bo.selesai) {
-      if (t === bo.mulai) bo.mulai = '';                       // klik tanggal yang sama = batal
-      else if (t < bo.mulai) { bo.selesai = bo.mulai; bo.mulai = t; }
-      else bo.selesai = t;
+    if (bo.mode === 'satu') {
+      if (bo.pilih[t]) delete bo.pilih[t]; else bo.pilih[t] = true;
+    } else if (!bo.jangkar) {
+      bo.jangkar = t;                                              // tanggal awal rentang, tunggu tanggal akhir
+    } else {
+      var a = bo.jangkar < t ? bo.jangkar : t, z = bo.jangkar < t ? t : bo.jangkar, isi = [];
+      for (var u = a; u <= z; u = tambahHari(u, 1)) if (u >= boMin) isi.push(u);
+      var semua = isi.every(function (u) { return bo.pilih[u]; });   // rentang yang sudah terpilih semua = dibatalkan
+      isi.forEach(function (u) { if (semua) delete bo.pilih[u]; else bo.pilih[u] = true; });
+      bo.jangkar = '';
     }
-    else if (t === bo.mulai) { bo.mulai = bo.selesai; bo.selesai = ''; }   // batalkan ujung awal
-    else if (t === bo.selesai) bo.selesai = '';                           // batalkan ujung akhir
-    else { bo.mulai = t; bo.selesai = ''; }                                // mulai pilihan baru
     gambarKal(); boCek();
   });
-  boKal.addEventListener('mouseover', function (e) {   // pratinjau rentang sebelum klik kedua (laptop)
-    if (!bo.mulai || bo.selesai) return;
+  boKal.addEventListener('mouseover', function (e) {   // pratinjau rentang sebelum tanggal akhir ditekan (laptop)
+    if (bo.mode !== 'rentang' || !bo.jangkar) return;
     var x = e.target.closest('.hari'), t = x && !x.disabled ? x.getAttribute('data-t') : '';
-    var a = t && t < bo.mulai ? t : bo.mulai, z = t && t > bo.mulai ? t : bo.mulai;
+    var a = t && t < bo.jangkar ? t : bo.jangkar, z = t && t > bo.jangkar ? t : bo.jangkar;
     Array.prototype.forEach.call(boKal.querySelectorAll('.hari'), function (y) {
       var u = y.getAttribute('data-t');
-      y.classList.toggle('pratinjau', !!t && u >= a && u <= z && u !== bo.mulai);
+      y.classList.toggle('pratinjau', !!t && u >= a && u <= z && u !== bo.jangkar && !bo.pilih[u]);
     });
   });
   boKal.addEventListener('mouseleave', function () {
     Array.prototype.forEach.call(boKal.querySelectorAll('.pratinjau'), function (y) { y.classList.remove('pratinjau'); });
   });
+  $('boMode').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-mode]');
+    if (!b || b.getAttribute('data-mode') === bo.mode) return;
+    bo.mode = b.getAttribute('data-mode'); bo.jangkar = '';
+    gambarKal();
+  });
   $('boPilih').addEventListener('click', function (e) {
-    if (e.target.id === 'boReset') { bo.mulai = bo.selesai = ''; gambarKal(); boCek(); }
+    if (e.target.id === 'boReset') { bo.pilih = {}; bo.jangkar = ''; gambarKal(); boCek(); }
   });
 
   // berlaku untuk: semua pelayanan / peran tertentu (cuti peran)
@@ -2427,7 +2506,7 @@ var PARAM = window.__PARAM__;
   function boCek() {
     var kurang = [];
     if (!bo.o) kurang.push('nama');
-    if (!bo.mulai) kurang.push('tanggal');
+    if (!Object.keys(bo.pilih).length) kurang.push('tanggal');
     if (boJenis() === 'peran' && !boPeranDipilih().length) kurang.push('peran yang dicutikan');
     if (!boAlasan.value) kurang.push('alasan');
     if (boDesk.value.trim().length < 5) kurang.push('deskripsi');
@@ -2473,20 +2552,22 @@ var PARAM = window.__PARAM__;
     var g = window.google && google.script && google.script.run;
     if (!g) { boPesan('gagal', 'Belum bisa mengirim dari halaman ini. Buka lewat link resmi halaman Jadwal Pelayanan.'); return; }
     bo.kirim = true; boKirim.textContent = 'Mengirim…'; boCek();
-    var data = { nama: bo.o.n, mulai: bo.mulai, selesai: bo.selesai || bo.mulai, alasan: boAlasan.value, deskripsi: boDesk.value.trim(), peran: boJenis() === 'peran' ? boPeranDipilih() : [], ibadah: bo.ib.slice() };
+    var R = boRentang();
+    var data = { nama: bo.o.n, mulai: R[0][0], selesai: R[0][1], rentang: R, alasan: boAlasan.value, deskripsi: boDesk.value.trim(), peran: boJenis() === 'peran' ? boPeranDipilih() : [], ibadah: bo.ib.slice() };
     google.script.run.withSuccessHandler(function (r) {
       bo.kirim = false; boKirim.textContent = 'Kirim blockout';
-      bo.sudah.push(r.peran ? [r.mulai, r.selesai, r.peran, r.berlaku || ''] : [r.mulai, r.selesai, '', r.berlaku || '']);
-      bo.mulai = bo.selesai = ''; boAlasan.value = ''; boDesk.value = '';
+      var RR = r.rentang && r.rentang.length ? r.rentang : [[r.mulai, r.selesai]], teksTgl = boRingkas(RR);
+      RR.forEach(function (x) { bo.sudah.push(r.peran ? [x[0], x[1], r.peran, r.berlaku || ''] : [x[0], x[1], '', r.berlaku || '']); });
+      bo.pilih = {}; bo.jangkar = ''; boAlasan.value = ''; boDesk.value = '';
       document.querySelector('input[name="boJenis"][value="semua"]').checked = true; boPeranEl.hidden = true;
       Array.prototype.forEach.call(boPeranEl.querySelectorAll('input'), function (x) { x.checked = false; });
       boIsiIbadah();
       boGambarSudah(); gambarKal(); boCek();
       if (bo.rinci && bo.o) boMuatRinci(bo.o);
-      if (r.peran) { boPesan('ok', '✓ <b>Cuti peran tersimpan.</b> ' + esc(r.nama) + ' · ' + esc(rentang(r.mulai, r.selesai)) + ' (' + r.hari + ' hari) · ' + esc(r.alasan) +
+      if (r.peran) { boPesan('ok', '✓ <b>Cuti peran tersimpan.</b> ' + esc(r.nama) + ' · ' + esc(teksTgl) + ' (' + r.hari + ' hari) · ' + esc(r.alasan) +
         '. Selama itu kamu tidak dijadwalkan sebagai <b>' + esc(r.peran) + '</b>' + (r.berlaku ? ' di ibadah <b>' + esc(r.berlaku) + '</b>' : '') + ', tapi tetap bisa dijadwalkan di peran lain.'); return; }
-      boPesan('ok', '✓ <b>Blockout tersimpan.</b> ' + esc(r.nama) + ' · ' + esc(rentang(r.mulai, r.selesai)) + ' (' + r.hari + ' hari) · ' + esc(r.alasan) +
-        (r.berlaku ? '. Tim scheduling tidak akan memasukkan namamu di ibadah <b>' + esc(r.berlaku) + '</b> pada tanggal itu; di ibadah lain kamu tetap bisa dijadwalkan.' : '. Tim scheduling tidak akan memasukkan namamu di tanggal itu.') + ' Kalau ada tanggal lain, pilih lagi di kalender.');
+      boPesan('ok', '✓ <b>Blockout tersimpan.</b> ' + esc(r.nama) + ' · ' + esc(teksTgl) + ' (' + r.hari + ' hari) · ' + esc(r.alasan) +
+        (r.berlaku ? '. Tim scheduling tidak akan memasukkan namamu di ibadah <b>' + esc(r.berlaku) + '</b> pada tanggal itu; di ibadah lain kamu tetap bisa dijadwalkan.' : '. Tim scheduling tidak akan memasukkan namamu di tanggal itu.') + ' Kalau ada tanggal lain atau bulan lain, pilih lagi di kalender.');
     }).withFailureHandler(function (err) {
       bo.kirim = false; boKirim.textContent = 'Kirim blockout'; boCek();
       boPesan('gagal', '✗ ' + esc(err && err.message ? err.message : String(err)));
