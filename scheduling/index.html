@@ -3068,7 +3068,10 @@ function dbMasalah(r) {   // catatan data yang perlu dicek (orang aktif saja)
   }
   return o;
 }
-function dbTL() { return ((DB && DB.tl) || []).filter(function (x) { return !x[4]; }); }
+/* Catatan yang hanya berisi jabatan struktur ("Jabatan: TL Music (TK)") tidak dihitung perlu ditindaklanjuti.
+   Kalau ada keterangan lain setelah " | ", catatan tetap dihitung. */
+function dbTLStruktur(c) { return /^\s*Jabatan\s*:/i.test(c || '') && !/\|\s*\S/.test(c || ''); }
+function dbTL() { return ((DB && DB.tl) || []).filter(function (x) { return !x[4] && !dbTLStruktur(x[2]); }); }
 function dbTLOrang(nama) { var k = kn(nama); return dbTL().filter(function (x) { return kn(x[1]) === k; }); }
 function dbRiwayat(nama) { var k = kn(nama); return ((DB && DB.riwayat) || []).filter(function (x) { return kn(x[1]) === k; }); }
 function dbBaris(b) { return DB ? DB.baris.filter(function (x) { return x[0] === b; })[0] : null; }
