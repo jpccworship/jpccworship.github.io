@@ -501,6 +501,10 @@
   .muat i { margin-bottom: 176px; }
   @keyframes kilau { to { background-position: 160% 0, 0 0, 0 40px, 0 72px, 0 112px; } }
   @media (prefers-reduced-motion: reduce) { .muat i { animation: none; } }
+
+  /* ikon tombol (SVG simetris): selalu tepat di tengah tombol */
+  .ikg { display: block; width: .8em; height: .8em; margin: auto; flex: none; pointer-events: none; }
+  .ikg.ikc { width: 1em; height: 1em; }
 </style>
 </head>
 <body>
@@ -1615,7 +1619,7 @@ var DATA = window.__DATA__;
     $('ePesL').innerHTML = EP.peserta.length ? EP.peserta.map(function (q, i) {
       var k = kOrang(q.n), o = IX.orang[k];
       return '<div class="pes-r"><span>' + esc(q.n) + '<small>' + esc(o ? [o[2], o[3]].filter(String).join(' · ') : '⚠ tidak ada di Database') + '</small></span>' +
-        '<select data-st-pes="' + i + '">' + opsiSel(D.opsi.statusPeserta, q.s) + '</select><button type="button" class="x" data-hapus-pes="' + i + '" aria-label="Hapus">×</button></div>';
+        '<select data-st-pes="' + i + '">' + opsiSel(D.opsi.statusPeserta, q.s) + '</select><button type="button" class="x" data-hapus-pes="' + i + '" aria-label="Hapus"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button></div>';
     }).join('') : '<div class="kosong" style="margin:0;border-radius:0">Belum ada peserta.</div>';
   }
   function simpanProgram() {
