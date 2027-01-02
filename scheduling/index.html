@@ -479,6 +479,10 @@
   .putar::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; border-radius: 999px; background: var(--brand); animation: jalan 1.2s ease-in-out infinite; }
   @keyframes jalan { to { left: 100%; } }
   @media (prefers-reduced-motion: reduce) { .putar::after { animation-duration: 3s; } }
+
+  /* ikon tombol (SVG simetris): selalu tepat di tengah tombol */
+  .ikg { display: block; width: .8em; height: .8em; margin: auto; flex: none; pointer-events: none; }
+  .ikg.ikc { width: 1em; height: 1em; }
 </style>
 </head>
 <body>
@@ -1338,7 +1342,7 @@ LAYAR.susun = function () {
   var h = '<div class="judul"><div><h2>Susun jadwal</h2><p>' + (st.n ? 'Draft ' + S.mn + ': ' + st.n + ' service · ' + ltp(st.dari) + ' – ' + lt(st.sampai).replace(/^\w+, /, '') + ' · ' + st.isi + '/' + st.perlu + ' peran terisi' : 'Belum ada draft ' + S.mn + '.') + '</p></div><span class="sp"></span>' +
     '<button class="btn garis" type="button" data-hal="cek">Cek & terbit ›</button></div>' + hanyaLihat('susun', S.mn) + '<div id="susunOnline" class="susun-on"></div>';
   h += '<div class="alat">' + mnSeg(S.mn, 'data-mn') +
-    '<div class="seg"><button type="button" data-bln="-1"' + (iB <= 0 ? ' disabled style="opacity:.35"' : '') + '>‹</button><button type="button" class="on" style="min-width:132px;justify-content:center">' + lbln(S.ym) + '</button><button type="button" data-bln="1"' + (iB >= B.length - 1 ? ' disabled style="opacity:.35"' : '') + '>›</button></div>' +
+    '<div class="seg"><button type="button" data-bln="-1"' + (iB <= 0 ? ' disabled style="opacity:.35"' : '') + ' aria-label="Bulan sebelumnya"><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button><button type="button" class="on" style="min-width:132px;justify-content:center">' + lbln(S.ym) + '</button><button type="button" data-bln="1"' + (iB >= B.length - 1 ? ' disabled style="opacity:.35"' : '') + ' aria-label="Bulan berikutnya"><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button></div>' +
     '<span class="sp"></span>' +
     '<button class="btn garis kcl" type="button" data-aksi="buat"' + (bisa ? '' : ' disabled') + '>+ Buat jadwal bulan</button>' +
     '<button class="btn garis kcl" type="button" data-aksi="se"' + (bisa ? '' : ' disabled') + ' title="Tambah kolom Event atau Special event">+ Event</button>' +
@@ -1353,8 +1357,8 @@ LAYAR.susun = function () {
   }).join('') + '</div><div class="alat-tabel">' +
     (bisa && S.tgl ? '<button class="btn garis kcl" type="button" data-aksi="hapustgl" style="color:#B3261E" title="Hapus semua kolom service di tanggal ini dari draft. Satu kolom saja: klik judul kolomnya lalu Hapus kolom.">Hapus tanggal ini</button>' : '') +
     (bisa ? '<button class="btn garis kcl" type="button" data-aksi="urung"' + (RIWAYAT.length ? ' title="' + esc('Urungkan: ' + ketUrung(RIWAYAT[RIWAYAT.length - 1]) + ' (Ctrl+Z)') + '"' : ' disabled title="Belum ada isian yang bisa diurungkan"') + '>↶ Urungkan</button>' : '') +
-    '<div class="seg zoomk" role="group" aria-label="Zoom tabel jadwal"><button type="button" data-zoom="-1" title="Perkecil tabel"' + (zoomSusun() <= ZOOM[0] ? ' disabled style="opacity:.35"' : '') + '>−</button>' +
-    '<button type="button" class="zl on" data-zoom="0" title="Kembali ke 100%">' + Math.round(zoomSusun() * 100) + '%</button><button type="button" data-zoom="1" title="Perbesar tabel"' + (zoomSusun() >= ZOOM[ZOOM.length - 1] ? ' disabled style="opacity:.35"' : '') + '>+</button>' +
+    '<div class="seg zoomk" role="group" aria-label="Zoom tabel jadwal"><button type="button" data-zoom="-1" title="Perkecil tabel"' + (zoomSusun() <= ZOOM[0] ? ' disabled style="opacity:.35"' : '') + '><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button>' +
+    '<button type="button" class="zl on" data-zoom="0" title="Kembali ke 100%">' + Math.round(zoomSusun() * 100) + '%</button><button type="button" data-zoom="1" title="Perbesar tabel"' + (zoomSusun() >= ZOOM[ZOOM.length - 1] ? ' disabled style="opacity:.35"' : '') + '><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button>' +
     '<button type="button" data-zoom="pas" title="Kecilkan supaya semua kolom muat di layar">Pas layar</button></div></div></div>';
   // tabel
   var grupTgl = []; K.forEach(function (c) { var g = grupTgl[grupTgl.length - 1]; if (g && g.t === c.t) g.k.push(c); else grupTgl.push({ t: c.t, k: [c] }); });
@@ -1493,7 +1497,7 @@ function gambarPemilih() {
   if (q) daftar = (PM.tab === 'semua' ? semua : daftar).filter(function (a) { return a.k.indexOf(q) >= 0; });
   var layK = {}; lay.forEach(function (a) { layK[a.k] = 1; });
   var kh = opsiKhusus(c.sv);
-  var h = '<div class="kp"><button type="button" class="x" data-tutup="laci" aria-label="Tutup">×</button><small>' + esc(mn + ' · ' + lt(c.t) + ' · ' + (c.sv || c.acara)) + '</small><h3>' + esc(label) + '</h3></div><div class="bd">';
+  var h = '<div class="kp"><button type="button" class="x" data-tutup="laci" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><small>' + esc(mn + ' · ' + lt(c.t) + ' · ' + (c.sv || c.acara)) + '</small><h3>' + esc(label) + '</h3></div><div class="bd">';
   // Choir = teks bebas (bukan nama orang dari Database), mis. "JPCC Worship Choir" / "JPCC Worship Choir & Kids Choir"
   if (label === 'Choir') {
     var cj = choirPisah(v);
@@ -1552,7 +1556,7 @@ function modalBuat(mn) {
   var NB = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var th0 = TH.indexOf(+awal.slice(0, 4)) >= 0 ? +awal.slice(0, 4) : TH[0];
   var pola = D.atur.pola[mn] || { hari: '-', sv: [] };
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Buat jadwal bulan · ' + mn + '</h3><p class="ket">Kolom dibuat untuk setiap ' + esc(pola.hari) + ' sesuai Pola jadwal mingguan: <b>' + esc(pola.sv.join(', ') || '(belum diatur)') + '</b>. Kolom yang sudah ada tidak diubah.</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Buat jadwal bulan · ' + mn + '</h3><p class="ket">Kolom dibuat untuk setiap ' + esc(pola.hari) + ' sesuai Pola jadwal mingguan: <b>' + esc(pola.sv.join(', ') || '(belum diatur)') + '</b>. Kolom yang sudah ada tidak diubah.</p>' +
     '<div class="bidang"><div><label class="lbl" for="mbBulan">Bulan</label><select class="isian" id="mbBulan">' + NB.map(function (n, i) { var b = (i < 9 ? '0' : '') + (i + 1); return '<option value="' + b + '"' + (b === awal.slice(5, 7) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
     '<div><label class="lbl" for="mbTahun">Tahun</label><select class="isian" id="mbTahun">' + TH.map(function (y) { return '<option value="' + y + '"' + (y === th0 ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>' +
     '<div class="penuh"><label class="lbl">Nama pelayan</label><select class="isian" id="mbIsi"><option value="1">Isi otomatis sesuai Formasi Tim</option><option value="0">Kosong dulu, saya isi sendiri</option></select></div></div>' +
@@ -1569,7 +1573,7 @@ function aturInfoSv() {
   $('ifSvLbl').textContent = eks ? 'Lokasi / detail' : 'Service (kode)';
 }
 function modalSE() {
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Tambah event · ' + S.mn + '</h3><p class="ket">Kolom diselipkan sesuai urutan tanggal. Lebih dari 1 hari: tim cukup diisi di Hari 1, hari berikutnya otomatis ikut (masih bisa dibedakan per hari).</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Tambah event · ' + S.mn + '</h3><p class="ket">Kolom diselipkan sesuai urutan tanggal. Lebih dari 1 hari: tim cukup diisi di Hari 1, hari berikutnya otomatis ikut (masih bisa dibedakan per hari).</p>' +
     '<div class="bidang"><div class="penuh"><label class="lbl" for="seJenis">Jenis</label><select class="isian" id="seJenis"><option value="Event">Event · mis. TBN, Lead Together</option><option value="Special event">Special event · Jumat Agung, Paskah, Natal, TWC, Anniversary, 17 Agustusan, event keluar (undangan, mission trip)</option></select>' +
       '<div class="kecil" style="margin-top:4px">Special event: pelayan yang berhalangan diarahkan ke Tim People untuk rekomendasi pengganti. Event: izin / tukar jadwal seperti ibadah biasa.</div></div>' +
     '<div class="penuh"><label class="lbl">Nama acara</label><input class="isian" id="seNama" placeholder="mis. Lead Together, Paskah, Mission Trip"></div>' +
@@ -1581,7 +1585,7 @@ function modalSE() {
 function modalInfo(id) {
   var o = kolById(id), c = o.c, bisa = boleh('susun', o.mn), se = evKah(c.jenis), eks = se && c.lk === 'Eksternal', dis = bisa ? '' : ' disabled';
   var kode = Object.keys(SV).filter(function (k) { return mnDariSv(k) === o.mn || k === c.sv; });
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Info service</h3><p class="ket">' + esc(o.mn) + ' · ' + lt(c.t) + (c.tarik ? ' · sedang diedit dari versi terbit' : '') + '</p><div class="bidang">' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Info service</h3><p class="ket">' + esc(o.mn) + ' · ' + lt(c.t) + (c.tarik ? ' · sedang diedit dari versi terbit' : '') + '</p><div class="bidang">' +
     '<div><label class="lbl">Tanggal</label><input class="isian" id="ifT" type="date" value="' + c.t + '"' + dis + '></div>' +
     '<div><label class="lbl">Jenis</label><select class="isian" id="ifJenis"' + dis + '>' + ['Reguler', 'Event', 'Special event'].map(function (j) { return '<option' + (j === (se ? c.jenis : 'Reguler') ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>' +
       '<div class="kecil" style="margin-top:4px">Special event: Jumat Agung, Paskah, Natal, TWC, Anniversary, 17 Agustusan, event keluar. Event: mis. TBN, Lead Together.</div></div>' +
@@ -1748,7 +1752,7 @@ function kartuOrang(k) {
   var baris = function (l, v) { return v ? '<dt style="color:var(--muted)">' + l + '</dt><dd style="margin:0;font-weight:600">' + v + '</dd>' : ''; };
   var sk = ['Keys', 'Bass', 'Drum', 'Gitar'].map(function (n, i) { return a.sk[i] !== '' ? n + ' ' + a.sk[i] : ''; }).filter(String).join(' · '), at = AT[k];
   var brBlok = function (b, peran) { var st = peran ? b[8] : b[7]; return '<li><span class="sp"><b>' + ltp(b[2]) + ' – ' + lt(b[3]).replace(/^\w+, /, '') + '</b><small>' + (peran ? 'Cuti peran ' + esc(b[5]) + (ibBaris(b, true) ? ' · hanya ' + esc(ibBaris(b, true)) : '') + ' · ' + esc(b[6]) + (b[7] ? ' · ' + esc(b[7]) : '') : esc(b[5]) + (bkIbadah(b) ? ' · hanya ' + esc(bkIbadah(b)) : '') + (b[6] ? ' · ' + esc(b[6]) : '')) + '</small></span><span class="chip ' + (st === 'Aktif' ? 'bad' : 'abu') + '">' + esc(st) + '</span></li>'; };
-  bukaLaci('<div class="kp"><button type="button" class="x" data-tutup="laci">×</button><small>' + esc(a.role) + (a.aktif ? '' : ' · tidak aktif') + '</small><h3>' + esc(a.n) + '</h3></div><div class="bd">' +
+  bukaLaci('<div class="kp"><button type="button" class="x" data-tutup="laci" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><small>' + esc(a.role) + (a.aktif ? '' : ' · tidak aktif') + '</small><h3>' + esc(a.n) + '</h3></div><div class="bd">' +
     '<dl style="display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px 8px;margin:0 0 16px;font-size:13px">' + baris('Posisi', esc(a.pos.join(', ') + (a.lain ? ' · ' + a.lain : ''))) + baris('WL / MD', a.wlmd ? esc(wlmdOrang(a).join(' & ')) + (a.wlmdMn ? ' · di ' + esc(a.wlmdMn) : ' · semua ministry') : '') + baris('Vocal arranger', a.va ? 'Ya' : '') +
     baris('Campus', a.kampL.join(' · ')) + baris('Home-base', a.home) + baris('Active at', a.aktL.join(' · ')) + baris('Khusus minggu 1', esc(a.m1)) + baris('Jenis suara', esc(a.suara)) + baris('Skor instrumen', sk) + baris('Skor akhir', a.skor !== '' ? String(a.skor) : '') + baris('Form Mapping', esc(a.form)) + '</dl>' +
     '<span class="lbl">Aturan penjadwalan · diutamakan</span>' + (at ? '<div class="pesan biru" style="font-size:13px">' + teksAturan(at) + '</div>' : '<div class="kecil" style="margin-bottom:8px">Belum ada. Campus & ministry tetap mengikuti Database.</div>') +
@@ -1817,7 +1821,7 @@ function modalMDT(k, aksi) {
   var ket = aksi === 'mulai' ? 'Tanda "MD Trainee" ditambahkan di Posisi lainnya Database. Dia bisa dipilih di baris Music director (pita MD TRAINEE) dan Co-MD wajib diisi di kolom itu.' :
     aksi === 'angkat' ? 'Tanda MD Trainee dihapus dan WL/MD di Database diisi Yes, jadi dia tetap di daftar Music director sebagai MD biasa (tanpa pita, Co-MD tidak wajib).' :
     'Tanda MD Trainee dihapus tanpa diangkat jadi MD.';
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>' + judul + ' · ' + esc(a.n) + '</h3><p class="ket">' + ket + (bk && bk[1] ? ' MD Trainee sejak <b>' + lt(bk[1]) + '</b>.' : '') + ' Tercatat di tab Riwayat MD Trainee dan Volunteer Card.</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>' + judul + ' · ' + esc(a.n) + '</h3><p class="ket">' + ket + (bk && bk[1] ? ' MD Trainee sejak <b>' + lt(bk[1]) + '</b>.' : '') + ' Tercatat di tab Riwayat MD Trainee dan Volunteer Card.</p>' +
     '<label class="lbl" for="mdtT">' + (aksi === 'mulai' ? 'Mulai MD Trainee' : aksi === 'angkat' ? 'Tanggal diangkat jadi MD' : 'Tanggal berhenti') + '</label><input class="isian" type="date" id="mdtT" value="' + kini() + '" style="width:100%">' +
     '<label class="lbl" for="mdtCat" style="margin-top:8px">Catatan (opsional)</label><input class="isian" id="mdtCat" maxlength="300" style="width:100%" placeholder="' + (aksi === 'angkat' ? 'mis. hasil evaluasi & rekomendasi Co-MD' : 'mis. alasan / mentor') + '">' +
     '<div class="aksi"><button type="button" class="btn garis" data-tutup="modal">Batal</button><button type="button" class="btn" data-ok="mdt" data-k="' + esc(k) + '" data-mdtaksi="' + aksi + '">' + judul + '</button></div>');
@@ -1831,14 +1835,14 @@ function modalAturan(k) {
     return sv.length ? '<div style="margin-top:8px"><span class="chip ' + m + '">' + m + '</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + sv.map(function (x) {
       return '<label class="centang"><input type="checkbox" name="atIb" value="' + esc(x) + '"' + (at.ibadah.indexOf(x) >= 0 ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div></div>' : '';
   }).join('');
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Aturan penjadwalan · ' + esc(a.n) + '</h3><p class="ket">Sifatnya <b>diutamakan</b>: isi otomatis mendahulukan yang sesuai, pemilih pelayan memberi keterangan, dan yang di luar aturan ditandai biru. Campus & ministry tetap wajib mengikuti Database.</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Aturan penjadwalan · ' + esc(a.n) + '</h3><p class="ket">Sifatnya <b>diutamakan</b>: isi otomatis mendahulukan yang sesuai, pemilih pelayan memberi keterangan, dan yang di luar aturan ditandai biru. Campus & ministry tetap wajib mengikuti Database.</p>' +
     '<label class="lbl">Maks melayani per bulan (gabungan Umum, Youth, Kids)</label><select class="isian" id="atMaks" style="width:100%"><option value="0">Tidak dibatasi</option>' + [1, 2, 3, 4, 5, 6, 8].map(function (n) { return '<option value="' + n + '"' + (at.maks === n ? ' selected' : '') + '>Maks ' + n + 'x sebulan</option>'; }).join('') + '</select>' +
     '<span class="lbl" style="margin-top:16px">Ibadah yang diutamakan (kosong = bebas)</span>' + (grup || '<div class="kecil">Pola jadwal mingguan belum diisi di Pengaturan.</div>') +
     '<label class="lbl" style="margin-top:16px">Catatan (alasan, mis. anaknya ibadah di jam itu)</label><input class="isian" id="atCat" style="width:100%" maxlength="300" value="' + esc(at.catatan || '') + '">' +
     '<div class="aksi">' + (AT[k] ? '<button type="button" class="btn bahaya" data-ok="aturanHapus" data-k="' + esc(k) + '" style="margin-right:auto">Hapus aturan</button>' : '') + '<button type="button" class="btn garis" data-tutup="modal">Batal</button><button type="button" class="btn" data-ok="aturan" data-k="' + esc(k) + '">Simpan</button></div>');
 }
 function modalAturanNama() {
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Tambah aturan pelayan</h3><p class="ket">Pilih orangnya dulu.</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Tambah aturan pelayan</h3><p class="ket">Pilih orangnya dulu.</p>' +
     '<label class="lbl">Nama</label><input class="isian" id="atNama" style="width:100%" list="dlNamaAt" placeholder="Ketik lalu pilih"><datalist id="dlNamaAt">' + AGL.filter(function (a) { return a.aktif; }).map(function (a) { return '<option value="' + esc(a.n) + '">'; }).join('') + '</datalist>' +
     '<div class="aksi"><button type="button" class="btn garis" data-tutup="modal">Batal</button><button type="button" class="btn" data-ok="aturanNama">Lanjut</button></div>');
 }
@@ -1880,7 +1884,7 @@ LAYAR.blockout = function () {
   return h + '<p class="kecil" style="margin-top:8px">Blockout & cuti peran yang tanggal selesainya sudah lewat otomatis pindah ke Riwayat cuti setiap hari, dan tampil di Volunteer Card halaman Hasil Evaluasi.</p></div>';
 };
 function modalBlockout() {
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Tambah blockout / cuti peran</h3><p class="ket">Untuk pelayan yang mengabari langsung (tidak mengisi lewat halaman Jadwal Pelayanan).</p><div class="bidang">' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Tambah blockout / cuti peran</h3><p class="ket">Untuk pelayan yang mengabari langsung (tidak mengisi lewat halaman Jadwal Pelayanan).</p><div class="bidang">' +
     '<div class="penuh"><label class="lbl">Nama</label><input class="isian" id="bkNama" list="dlNama" placeholder="Ketik lalu pilih"><datalist id="dlNama">' + AGL.filter(function (a) { return a.aktif; }).map(function (a) { return '<option value="' + esc(a.n) + '">'; }).join('') + '</datalist></div>' +
     '<div><label class="lbl">Mulai</label><input class="isian" id="bkT1" type="date"></div><div><label class="lbl">Selesai</label><input class="isian" id="bkT2" type="date"></div>' +
     '<div class="penuh"><label class="lbl">Berlaku untuk</label><select class="isian" id="bkJenis"><option value="semua">Semua pelayanan (blockout)</option><option value="peran">Peran tertentu saja (cuti peran)</option></select>' +
@@ -1943,7 +1947,7 @@ LAYAR.pic = function () {
       return '<div><div class="kecil" style="font-weight:800;margin-bottom:8px">' + kc + ' · ' + K.length + '</div>' + (K.map(function (x) {
         var ada = AG[kn(x.p[2])];
         return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid #F1EEF5"><span style="flex:1;min-width:0;font-weight:600;font-size:13px;' + (x.p[3] !== 'Aktif' ? 'color:#A9A3B4;text-decoration:line-through' : '') + '">' + esc(x.p[2]) + (ada ? '' : ' <span class="chip bad" style="height:18px;font-size:10px">cek nama</span>') + '</span>' +
-          (bisa ? '<span class="picm"><button type="button" class="picm-b" data-picmenu="' + x.i + '" aria-haspopup="true" aria-expanded="false" aria-label="Pilihan untuk ' + esc(x.p[2]) + '" title="Pilihan">⋮</button><span class="picm-m" role="menu" hidden><button type="button" role="menuitem" data-pictog="' + x.i + '">' + (x.p[3] === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" role="menuitem" class="hps" data-pichapus="' + x.i + '">Hapus dari daftar PIC</button></span></span>' : '') + '</div>';
+          (bisa ? '<span class="picm"><button type="button" class="picm-b" data-picmenu="' + x.i + '" aria-haspopup="true" aria-expanded="false" aria-label="Pilihan untuk ' + esc(x.p[2]) + '" title="Pilihan"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="19" r="2.2" fill="currentColor"/></svg></button><span class="picm-m" role="menu" hidden><button type="button" role="menuitem" data-pictog="' + x.i + '">' + (x.p[3] === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" role="menuitem" class="hps" data-pichapus="' + x.i + '">Hapus dari daftar PIC</button></span></span>' : '') + '</div>';
       }).join('') || '<div class="kecil">–</div>') + '</div>';
     }).join('') + '</div>' : '<div class="kosong" style="padding:16px">Belum ada daftar PIC ' + m + '. Service ' + m + ' tidak diisi PIC otomatis.</div>') + '</div>';
   });
@@ -2035,7 +2039,7 @@ LAYAR.sistem = function () {
 };
 function modalAkun(i) {
   var a = i >= 0 ? D.akun[i] : ['', '', ['Umum']];
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>' + (i >= 0 ? 'Ubah akun' : 'Tambah akun') + '</h3><p class="ket">Hak akses bisa lebih dari satu (mis. Susun Umum + Susun Youth + Boleh menerbitkan).</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>' + (i >= 0 ? 'Ubah akun' : 'Tambah akun') + '</h3><p class="ket">Hak akses bisa lebih dari satu (mis. Susun Umum + Susun Youth + Boleh menerbitkan).</p>' +
     '<label class="lbl">Nama</label><input class="isian" id="akNama" style="width:100%" maxlength="60" value="' + esc(a[1]) + '">' + (i < 0 ? '<p class="kecil" style="margin-top:8px">PIN sementara dibuat otomatis setelah disimpan. Orangnya diminta membuat PIN sendiri saat pertama masuk.</p>' : '') +
     '<span class="lbl" style="margin-top:16px">Hak akses</span>' + HAK.filter(function (x) { return (x[0] !== 'database' && x[0] !== 'dblihat') || boleh('database'); }).map(function (x) { return '<label style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #F1EEF5"><input type="checkbox" name="akHak" value="' + x[0] + '"' + ((a[2] || []).indexOf(x[0]) >= 0 ? ' checked' : '') + ' style="margin-top:3px"><span><b style="display:block">' + x[1] + '</b><span class="kecil">' + x[2] + '</span></span></label>'; }).join('') +
     '<div class="aksi">' + (i >= 0 && a[0] !== S.akun.id ? '<button type="button" class="btn bahaya" data-ok="akunHapus" data-id="' + i + '" style="margin-right:auto">Cabut akses</button>' : '') + '<button type="button" class="btn garis" data-tutup="modal">Batal</button><button type="button" class="btn" data-ok="akun" data-id="' + i + '">Simpan</button></div>');
@@ -2164,7 +2168,7 @@ document.addEventListener('click', function (e) {
     return;
   }
   if ((b = t.closest('[data-pinlain]'))) {
-    bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Ganti PIN ' + esc(b.getAttribute('data-nama')) + '</h3><p class="ket">PIN baru langsung berlaku dan yang sedang masuk di halaman itu akan diminta PIN baru. Untuk keamanan, ketik juga PIN Scheduling-mu sendiri.</p>' +
+    bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Ganti PIN ' + esc(b.getAttribute('data-nama')) + '</h3><p class="ket">PIN baru langsung berlaku dan yang sedang masuk di halaman itu akan diminta PIN baru. Untuk keamanan, ketik juga PIN Scheduling-mu sendiri.</p>' +
       '<label class="lbl">PIN baru halaman ' + esc(b.getAttribute('data-nama')) + ' (min. 6 karakter)</label><input class="isian" id="plBaru" style="width:100%;margin-bottom:8px" type="password" maxlength="40" autocomplete="new-password">' +
       '<label class="lbl">PIN Scheduling-mu</label><input class="isian" id="plSaya" style="width:100%" type="password" maxlength="6" autocomplete="off">' +
       '<div id="plSalah" style="min-height:20px;margin-top:8px;color:var(--bad);font-weight:700;font-size:13px"></div>' +
@@ -2415,11 +2419,11 @@ function keluar() {
   gambarMasuk('masuk');   // token hanya dipegang di memori halaman, jadi cukup dibuang
 }
 function modalSaya() {
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>' + esc(S.akun.nama) + '</h3><p class="ket">' + esc(labelHak(S.akun.hak)) + '</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>' + esc(S.akun.nama) + '</h3><p class="ket">' + esc(labelHak(S.akun.hak)) + '</p>' +
     '<div style="display:grid;gap:8px"><button type="button" class="btn garis" data-saya="pin">Ganti PIN</button><button type="button" class="btn garis" data-saya="tur">Ulangi tutorial</button><button type="button" class="btn garis" data-saya="kunci">Kunci halaman</button><button type="button" class="btn garis" data-saya="keluar">Keluar</button></div>');
 }
 function modalGantiPin() {
-  bukaModal('<button type="button" class="x" data-tutup="modal">×</button><h3>Ganti PIN</h3><p class="ket">PIN 6 karakter, huruf dan angka. Kalau lupa PIN, minta Admin meresetnya.</p>' +
+  bukaModal('<button type="button" class="x" data-tutup="modal" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><h3>Ganti PIN</h3><p class="ket">PIN 6 karakter, huruf dan angka. Kalau lupa PIN, minta Admin meresetnya.</p>' +
     '<label class="lbl">PIN sekarang</label><input class="isian" id="gpLama" type="password" maxlength="6" style="width:100%;margin-bottom:8px" autocomplete="off">' +
     '<label class="lbl">PIN baru</label><input class="isian" id="gpBaru" type="password" maxlength="6" style="width:100%;margin-bottom:8px" autocomplete="off">' +
     '<label class="lbl">Ulangi PIN baru</label><input class="isian" id="gpUlang" type="password" maxlength="6" style="width:100%" autocomplete="off">' +
@@ -2615,7 +2619,7 @@ function lalu(w) {
 }
 function gambarNotif() {
   var L = NOTIF.slice().reverse(), nb = Number(S.akun && S.akun.nb) || 0;
-  $('notifPanel').innerHTML = '<div class="np-k"><b>Notifikasi</b><span class="kecil">Perubahan oleh tim ' + (boleh('data') ? '(semua bagian)' : 'di bagianmu') + '</span><button type="button" class="x" data-tutup="notif" aria-label="Tutup">×</button></div>' +
+  $('notifPanel').innerHTML = '<div class="np-k"><b>Notifikasi</b><span class="kecil">Perubahan oleh tim ' + (boleh('data') ? '(semua bagian)' : 'di bagianmu') + '</span><button type="button" class="x" data-tutup="notif" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button></div>' +
     '<div class="np-isi">' + (L.length ? L.map(function (e) {
       return '<button type="button" class="np-b' + (e[0] > nb ? ' baru' : '') + '" data-notif="' + e[8] + '|' + esc(e[1]) + '"><span class="ava" style="background:' + AVA[e[2].length % 6] + '">' + inisial(e[2]) + '</span><span class="sp"><span><b>' + esc(e[2]) + '</b> ' + esc(e[5]) + (e[7] > 1 ? ' <span class="kecil">(' + e[7] + ' perubahan)</span>' : '') + '</span>' +
         '<small>' + lalu(e[0]) + ' · ' + esc(JENIS_NOTIF[e[4]] || e[4]) + (e[3] && e[3].length ? ' · ' + e[3].map(esc).join(', ') : '') + '</small></span></button>';
@@ -2919,7 +2923,7 @@ function gambarObrol(gulirBawah) {
   if (M.length) pesan = (CHAT_LAGI[CH.kanal] ? '<button type="button" class="ob-lama" data-ob="lama"' + (CHAT_MUAT ? ' disabled' : '') + '>' + (CHAT_MUAT ? 'Memuat…' : 'Muat pesan sebelumnya') + '</button>' :
     '<div class="ob-info">Pesan di percakapan ini disimpan ' + CHAT_HARI + ' hari.</div>') + pesan;
   var draf = $('obTulis') ? $('obTulis').value : '', fokus = document.activeElement && document.activeElement.id === 'obTulis';
-  p.innerHTML = '<div class="ob-kp"><button type="button" class="ob-balik" data-ob="daftar" aria-label="Daftar percakapan">‹</button><b>' + esc(namaKanal(CH.kanal)) + '</b><span class="kecil">' + (CH.kanal.indexOf('dm:') === 0 ? 'pesan pribadi' : CH.kanal === 'semua' ? 'semua akun Scheduling' : 'penyusun ' + CH.kanal + ' & Admin') + '</span><button type="button" class="x" data-ob="tutup" aria-label="Tutup">×</button></div>' +
+  p.innerHTML = '<div class="ob-kp"><button type="button" class="ob-balik" data-ob="daftar" aria-label="Daftar percakapan"><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button><b>' + esc(namaKanal(CH.kanal)) + '</b><span class="kecil">' + (CH.kanal.indexOf('dm:') === 0 ? 'pesan pribadi' : CH.kanal === 'semua' ? 'semua akun Scheduling' : 'penyusun ' + CH.kanal + ' & Admin') + '</span><button type="button" class="x" data-ob="tutup" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button></div>' +
     '<div class="ob-badan' + (CH.daftar ? ' lihat-daftar' : '') + '"><nav class="ob-daftar"><div class="ob-grp">Grup</div>' + kanal + '<div class="ob-grp">Pesan pribadi · ' + ONLINE.filter(function (o) { return o[0] !== S.akun.id; }).length + ' online</div>' + orang + '</nav>' +
     '<section class="ob-obrol"><div class="ob-pesanw" id="obPesanW"><div class="ob-pesan" id="obPesan">' + pesan + '</div></div>' + (CH.emoji ? '<div class="ob-emoji" id="obEmoji">' + htmlEmoji() + '</div>' : '') +
     '<form class="ob-form" id="obForm"><button type="button" class="ob-emo' + (CH.emoji ? ' on' : '') + '" data-ob="emoji" aria-label="Emoji" title="Emoji" aria-pressed="' + (CH.emoji ? 'true' : 'false') + '">' +
@@ -3049,7 +3053,7 @@ function laciDb(baris) {
   var pil = function (k, daftar, kosong) { return '<select class="isian" data-dbk="' + k + '" style="width:100%">' + (kosong ? '<option value="">' + kosong + '</option>' : '') + (daftar || []).concat(v[k] && (daftar || []).indexOf(v[k]) < 0 ? [v[k]] : []).map(function (o) { return '<option' + (o === v[k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; };
   var ynB = function (k, lbl) { return '<label class="centang"><input type="checkbox" data-dbyn="' + k + '"' + (v[k] === 'Yes' ? ' checked' : '') + '><span>' + lbl + '</span></label>'; };
   var baca = function (lbl, x) { return x !== '' && x !== undefined ? '<dt style="color:var(--muted)">' + lbl + '</dt><dd style="margin:0;font-weight:600">' + esc(x) + '</dd>' : ''; };
-  bukaLaci('<div class="kp"><button type="button" class="x" data-tutup="laci">×</button><small>' + (baris ? 'Database · baris ' + baris : 'Anggota baru') + '</small><h3>' + esc(v[1] || 'Anggota baru') + '</h3></div><div class="bd">' +
+  bukaLaci('<div class="kp"><button type="button" class="x" data-tutup="laci" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button><small>' + (baris ? 'Database · baris ' + baris : 'Anggota baru') + '</small><h3>' + esc(v[1] || 'Anggota baru') + '</h3></div><div class="bd">' +
     '<label class="lbl">Nama</label><input class="isian" data-dbk="1" style="width:100%" maxlength="120" value="' + esc(v[1]) + '">' + (baris ? '<p class="kecil" style="margin-top:4px">Mengganti nama tidak mengubah nama di jadwal yang sudah ada.</p>' : '') +
     '<div class="bidang" style="margin-top:8px"><div><label class="lbl">Posisi 1</label>' + pil(3, P.pos, '–') + '</div><div><label class="lbl">Posisi 2</label>' + pil(4, P.pos, '–') + '</div><div><label class="lbl">Posisi 3</label>' + pil(5, P.pos, '–') + '</div>' +
     '<div><label class="lbl">Posisi lainnya</label><input class="isian" data-dbk="2" style="width:100%" value="' + esc(v[2]) + '"></div>' +
