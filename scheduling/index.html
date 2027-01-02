@@ -3052,10 +3052,13 @@ function dbPos(r) { return [r[3], r[4], r[5]].filter(function (x) { return Strin
 function dbBaru(r) { return /baru|pending/i.test(r[DBK.role]); }
 function dbTrainee(r) { return r[DBK.tr] === true || /trainee/i.test(r[DBK.role]); }
 function dbMdt(r) { return /md\s*trainee/i.test(r[DBK.lain]); }
-function dbBelumForm(r) { return dbAktif(r) && /belum/i.test(r[DBK.form]); }
+function dbKosong(r) {   // Form Mapping tidak wajib lagi: yang dicari hanya data yang masih kosong sama sekali (belum isi form & belum diisi manual)
+  return dbAktif(r) && !dbBaru(r) && !dbPos(r).length && r[7] !== 'Yes' && r[8] !== 'Yes' && r[9] !== 'Yes' && r[10] !== 'Yes' && r[11] !== 'Yes' && r[12] !== 'Yes';
+}
 function dbMasalah(r) {   // catatan data yang perlu dicek (orang aktif saja)
-  if (!dbAktif(r)) return [];
+  if (!dbAktif(r) || dbKosong(r)) return [];
   var o = [], p = dbPos(r), lihat = {};
+  if (/^intern$/i.test(String(r[DBK.role]).trim())) o.push('Role Intern sudah tidak dipakai (ganti jadi Trainee)');
   if (!p.length) o.push('tanpa posisi');
   p.forEach(function (x) { var k = String(x).trim().toLowerCase(); if (lihat[k]) o.push('posisi dobel (' + x + ')'); lihat[k] = 1; });
   if (!r[DBK.role]) o.push('Role kosong');
@@ -3071,7 +3074,7 @@ function dbRiwayat(nama) { var k = kn(nama); return ((DB && DB.riwayat) || []).f
 function dbBaris(b) { return DB ? DB.baris.filter(function (x) { return x[0] === b; })[0] : null; }
 function dbRapikanPilih() { if (!DB) return; var ada = {}; DB.baris.forEach(function (r) { ada[r[0] + '|' + kn(r[1])] = 1; }); Object.keys(DBSEL).forEach(function (k) { if (!ada[k + '|' + kn(DBSEL[k])]) delete DBSEL[k]; }); }
 function dbDipilih() { return Object.keys(DBSEL).map(Number).map(dbBaris).filter(Boolean); }
-var DB_KHUSUS = [['', 'Semua'], ['baru', 'Perlu ditinjau (baru dari form)'], ['tl', 'Ada catatan Team Leader'], ['belum', 'Belum isi Form Mapping'], ['cek', 'Data perlu dicek'], ['trainee', 'Trainee'], ['mdt', 'MD Trainee'], ['yv', 'Young Volunteer']];
+var DB_KHUSUS = [['', 'Semua'], ['baru', 'Perlu ditinjau (baru dari form)'], ['tl', 'Ada catatan Team Leader'], ['kosong', 'Data masih kosong'], ['cek', 'Data perlu dicek'], ['trainee', 'Trainee'], ['mdt', 'MD Trainee'], ['yv', 'Young Volunteer']];
 function dbSaring() {
   var F = DBF, q = kn(F.q), tl = {};
   dbTL().forEach(function (x) { tl[kn(x[1])] = 1; });
@@ -3087,7 +3090,7 @@ function dbSaring() {
     var k = F.khusus;
     if (k === 'baru' && !dbBaru(r)) return false;
     if (k === 'tl' && !tl[kn(r[1])]) return false;
-    if (k === 'belum' && !dbBelumForm(r)) return false;
+    if (k === 'kosong' && !dbKosong(r)) return false;
     if (k === 'cek' && !dbMasalah(r).length) return false;
     if (k === 'trainee' && !dbTrainee(r)) return false;
     if (k === 'mdt' && !dbMdt(r)) return false;
@@ -3117,13 +3120,13 @@ LAYAR.db = function () {
     'Tab Database di file Database (Mapping 2026). Perubahan di sini langsung tersimpan di sana dan dipakai pilihan nama, isi otomatis, dan halaman lain. Centang beberapa orang untuk mengubah status / data sekaligus.') +
     ' Home-base = campus asal dari Form Mapping 2026. UR / TK / SH = campus yang bisa dijadwalkan.</p></div><span class="sp"></span>' + (ro ? '' : '<button type="button" class="btn garis kcl" data-dbriwayat="1">Riwayat status</button><button type="button" class="btn" data-dbbaru="1">+ Anggota baru</button>') + '</div>';
   if (!ro) {
-    var nBaru = DB.baris.filter(dbBaru).length, nTL = dbTL().length, nBelum = DB.baris.filter(dbBelumForm).length, nCek = DB.baris.filter(function (r) { return dbMasalah(r).length; }).length;
+    var nBaru = DB.baris.filter(dbBaru).length, nTL = dbTL().length, nKosong = DB.baris.filter(dbKosong).length, nCek = DB.baris.filter(function (r) { return dbMasalah(r).length; }).length;
     var it = function (k, n, judul, ket, warna) { return '<button type="button" class="db-inbox' + (F.khusus === k ? ' on' : '') + '" data-dbkhusus="' + k + '"><b class="' + (n ? warna : 'nol') + '">' + n + '</b><span><strong>' + judul + '</strong><small>' + ket + '</small></span></button>'; };
     h += '<div class="kartu db-kotak"><div class="db-kotak-j"><b>Perlu ditindaklanjuti</b><span class="kecil">Klik untuk menampilkan orangnya di tabel.</span>' + (F.khusus ? '<button type="button" class="btn garis kcl" data-dbkhusus="" style="margin-left:auto">Tampilkan semua</button>' : '') + '</div><div class="db-inbox-g">' +
       it('baru', nBaru, 'Perlu ditinjau', 'Baru dari form / request pending: tentukan Role-nya', 'bad') +
       it('tl', nTL, 'Catatan Team Leader', 'Dari file Update Data Volunteer, belum diproses', 'warn') +
-      it('cek', nCek, 'Data perlu dicek', 'Posisi dobel, tanpa posisi / campus / Active at', 'warn') +
-      it('belum', nBelum, 'Belum isi Form Mapping', 'Volunteer aktif yang belum mengisi form', 'abu') + '</div>' +
+      it('cek', nCek, 'Data perlu dicek', 'Posisi dobel, sebagian data kosong, Role Intern', 'warn') +
+      it('kosong', nKosong, 'Data masih kosong', 'Posisi, campus & Active at kosong semua: isi manual', 'abu') + '</div>' +
       (F.khusus === 'tl' && nTL ? '<div style="margin-top:16px"><button type="button" class="btn kcl" data-dbtldaftar="1">Lihat semua catatan Team Leader</button></div>' : '') + '</div>';
   }
   h += '<div class="alat"><input class="isian" type="search" data-dbf="q" placeholder="Cari nama / panggilan…" value="' + esc(F.q) + '" style="width:200px">' +
@@ -3213,10 +3216,10 @@ var DB_AKSI = [
   ['nonaktif', 'Nonaktifkan', 'Role jadi Volunteer (Inactive) / Young Volunteer (Inactive). Tidak dijadwalkan lagi.', function (r) { return dbAktif(r); }],
   ['aktif', 'Aktifkan lagi', 'Kembali ke Role sebelum dinonaktifkan (kalau tercatat), atau Volunteer / Young Volunteer.', function (r) { return !dbAktif(r); }],
   ['resigned', 'Resigned', 'Role jadi Volunteer (Resigned): keluar dari pelayanan.', function (r) { return !/resigned/i.test(r[DBK.role]); }],
-  ['naik', 'Young Volunteer → Volunteer', 'Sudah cukup umur / siap melayani sebagai Volunteer.', function (r) { return /^young volunteer/i.test(r[DBK.role]); }],
-  ['terimaV', 'Terima jadi Volunteer', 'Untuk yang baru dari form / request pending.', function (r) { return dbBaru(r) || !r[DBK.role]; }],
-  ['terimaYV', 'Terima jadi Young Volunteer', 'Untuk yang baru dari form / request pending.', function (r) { return dbBaru(r) || !r[DBK.role]; }],
-  ['trainee', 'Mulai Trainee', 'Centang Trainee di Database (ditandai pita TRAINEE di jadwal).', function (r) { return r[DBK.tr] !== true && dbAktif(r); }],
+  ['naik', 'Young Volunteer → Volunteer', 'Sudah lulus SMA: naik jadi Volunteer.', function (r) { return /^young volunteer/i.test(r[DBK.role]); }],
+  ['terimaV', 'Terima jadi Volunteer', 'Baru dari form / request pending, sudah lulus SMA.', function (r) { return dbBaru(r) || !r[DBK.role]; }],
+  ['terimaYV', 'Terima jadi Young Volunteer', 'Baru dari form / request pending, masih SMA ke bawah (termasuk Kids).', function (r) { return dbBaru(r) || !r[DBK.role]; }],
+  ['trainee', 'Mulai Trainee', 'Centang Trainee (termasuk yang dulu disebut Intern). Ditandai pita TRAINEE di jadwal.', function (r) { return r[DBK.tr] !== true && dbAktif(r); }],
   ['traineeSelesai', 'Selesai Trainee', 'Hapus centang Trainee.', function (r) { return r[DBK.tr] === true; }]
 ];
 function dbJadwalDepan(nama) {
