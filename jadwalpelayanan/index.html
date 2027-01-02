@@ -671,6 +671,10 @@
   }
   /* tombol utama selebar layar di HP */
   @media (max-width: 640px) { .btn-kirim { width: 100%; } }
+
+  /* ikon tombol (SVG simetris): selalu tepat di tengah tombol */
+  .ikg { display: block; width: .8em; height: .8em; margin: auto; flex: none; pointer-events: none; }
+  .ikg.ikc { width: 1em; height: 1em; }
 </style>
 </head>
 <body>
@@ -715,9 +719,9 @@
         <button type="button" data-m="Umum">Umum</button><button type="button" data-m="Youth">Youth</button><button type="button" data-m="Kids">Kids</button>
       </div>
       <div class="bln">
-        <button type="button" id="prev" aria-label="Bulan sebelumnya">‹</button>
+        <button type="button" id="prev" aria-label="Bulan sebelumnya"><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button>
         <span id="blnLbl"></span>
-        <button type="button" id="next" aria-label="Bulan berikutnya">›</button>
+        <button type="button" id="next" aria-label="Bulan berikutnya"><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button>
       </div>
     </div>
     <div class="aku" id="akuBar"></div>
@@ -1118,7 +1122,7 @@ var PARAM = window.__PARAM__;
     ipBtn = b; b.setAttribute('aria-expanded', 'true');
     ipPop = document.createElement('div');
     ipPop.className = 'ip-pop'; ipPop.setAttribute('role', 'dialog'); ipPop.setAttribute('aria-label', b.getAttribute('aria-label'));
-    ipPop.innerHTML = '<button type="button" class="ip-x" aria-label="Tutup">×</button>' + INFO_PERAN[b.getAttribute('data-infoperan')];
+    ipPop.innerHTML = '<button type="button" class="ip-x" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button>' + INFO_PERAN[b.getAttribute('data-infoperan')];
     document.body.appendChild(ipPop);
     var r = b.getBoundingClientRect(), w = ipPop.offsetWidth, hh = ipPop.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
     var kiri = Math.max(12, Math.min(r.left - 12, vw - w - 12)), atas = r.bottom + 8;
@@ -2403,8 +2407,8 @@ var PARAM = window.__PARAM__;
     var y = +bo.ym.slice(0, 4), m = +bo.ym.slice(5, 7), hi = hariIni(), kini = hi.slice(0, 7), maks = bulanGeser(kini, 12);
     var mulaiHari = new Date(y, m - 1, 1).getDay(), jml = new Date(y, m, 0).getDate();
     var tg = boTugas();
-    var h = '<div class="kal-atas"><button type="button" class="kal-nav" data-nav="-1"' + (bo.ym <= kini ? ' disabled' : '') + ' aria-label="Bulan sebelumnya">‹</button>' +
-      '<b>' + BULAN[m - 1] + ' ' + y + '</b><button type="button" class="kal-nav" data-nav="1"' + (bo.ym >= maks ? ' disabled' : '') + ' aria-label="Bulan berikutnya">›</button></div>' +
+    var h = '<div class="kal-atas"><button type="button" class="kal-nav" data-nav="-1"' + (bo.ym <= kini ? ' disabled' : '') + ' aria-label="Bulan sebelumnya"><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button>' +
+      '<b>' + BULAN[m - 1] + ' ' + y + '</b><button type="button" class="kal-nav" data-nav="1"' + (bo.ym >= maks ? ' disabled' : '') + ' aria-label="Bulan berikutnya"><svg class="ikg ikc" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></button></div>' +
       '<div class="kal-grid">' + HARI2.map(function (x, i) { return '<div class="kal-h' + (i === 0 ? ' mg' : '') + '">' + x + '</div>'; }).join('');
     for (var i = 0; i < mulaiHari; i++) h += '<div></div>';
     for (var d = 1; d <= jml; d++) {
@@ -2685,7 +2689,7 @@ var PARAM = window.__PARAM__;
     var x = bl[0];
     el.innerHTML = '<div class="ib-isi"><div class="ib-lbl">Pengumuman baru · ' + esc(labelTgl(x.t)) + '</div><b class="ib-j">' + esc(x.j) + '</b>' +
       '<button type="button" class="ib-baca" data-info="baca">Baca' + (bl.length > 1 ? ' (' + bl.length + ' baru)' : '') + '</button></div>' +
-      '<button type="button" class="ib-tutup" data-info="tutup" aria-label="Tutup pengumuman ini">×</button>';
+      '<button type="button" class="ib-tutup" data-info="tutup" aria-label="Tutup pengumuman ini"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button>';
     el.hidden = false;
   }
   function gambarInfo() {
@@ -2877,7 +2881,7 @@ var PARAM = window.__PARAM__;
     el.id = 'tanya';
     el.innerHTML = '<button type="button" class="tj-buka" id="tjBuka" aria-expanded="false" aria-controls="tjPanel"><img src="../assets/logo-192.png" alt="" width="30" height="30"><span>Tanya</span></button>' +
       '<section class="tj-panel" id="tjPanel" role="dialog" aria-label="Tanya JPCC Worship" hidden>' +
-      '<header class="tj-kepala"><img src="../assets/logo-192.png" alt="" width="36" height="36"><div><b>Tanya JPCC Worship</b><small>Panduan Flow Pelayanan · Handbook 2026 · jpcc.org</small></div><button type="button" class="tj-tutup" id="tjTutup" aria-label="Tutup">×</button></header>' +
+      '<header class="tj-kepala"><img src="../assets/logo-192.png" alt="" width="36" height="36"><div><b>Tanya JPCC Worship</b><small>Panduan Flow Pelayanan · Handbook 2026 · jpcc.org</small></div><button type="button" class="tj-tutup" id="tjTutup" aria-label="Tutup"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg></button></header>' +
       '<div class="tj-isi" id="tjIsi" aria-live="polite"></div>' +
       '<form class="tj-tulis" id="tjForm" autocomplete="off"><input id="tjQ" type="text" maxlength="200" placeholder="Tulis pertanyaanmu…" aria-label="Pertanyaan" enterkeyhint="send"><button type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button></form></section>';
     document.body.appendChild(el);
