@@ -620,7 +620,7 @@
   .tj-msg.bot { align-self: flex-start; background: #FCFCFD; border: 1px solid var(--line); border-bottom-left-radius: 6px; }
   .tj-msg.saya { align-self: flex-end; background: var(--brand); color: #FCFCFD; border-bottom-right-radius: 6px; }
   .tj-judul { font-weight: 800; margin-bottom: 8px; color: var(--brand); }
-  .tj-dyn { background: #F3EFF9; border-radius: 10px; padding: 8px 8px; font-size: 13px; }
+  .tj-dyn { background: #F3EFF9; border-radius: 10px; padding: 8px 8px; font-size: 13px; margin-top: 8px; }
   .tj-sumber { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
   .tj-lain { margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--muted); }
   .tj-chip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -2774,7 +2774,7 @@ var PARAM = window.__PARAM__;
 
 
   /* ---------- Tanya JPCC Worship (chatbot kanan bawah) ----------
-   * Jawaban diambil dari bank jawaban (Handbook JPCC Worship, jpcc.org, cara pakai halaman ini, + tab "Tanya Jawab" file Admin).
+   * Jawaban diambil dari bank jawaban (Panduan Flow Pelayanan versi lengkap, Handbook JPCC Worship, jpcc.org, cara pakai halaman ini, + tab "Tanya Jawab" file Admin).
    * Semua dicocokkan di halaman ini (tanpa layanan luar); hanya jawaban yang paling cocok dengan pertanyaan yang ditampilkan. */
   (function () {
     var BANK = (DATA.tanya || []).map(function (r, i) { return { i: i, j: r[0], k: r[1], a: r[2], s: r[3], ke: r[4] || '', dyn: r[5] || '' }; });
@@ -2782,27 +2782,66 @@ var PARAM = window.__PARAM__;
     var STOP = ('apa apakah itu ini yang di ke dari dan atau untuk buat saya aku gue gw kamu mau ingin bisa boleh kah nya ya sih dong deh kok kalau kalo bagaimana gimana gmn cara caranya tolong mohon ada adalah dengan kak ka min admin berapa kapan siapa mana dimana harus perlu jika tentang soal mengenai jadi sudah udah belum akan bisakah pak bu bro sis halo hai hi tanya nanya info informasi saja sih lah kan nih tuh ' +
       'the a an is are what how when who where can i do does to of for in').split(' ');
     var stop = {}; STOP.forEach(function (w) { stop[w] = 1; });
-    var SAMA = { gimana: 'bagaimana', gmn: 'bagaimana', blokout: 'blockout', blok: 'blockout', bo: 'blockout', jdwl: 'jadwal', jadwalku: 'jadwal', izin: 'izin', ijin: 'izin', ganti: 'tukar', tuker: 'tukar', baju: 'pakaian', dresscode: 'dresscode',
-      latihan: 'rehearsal', gladi: 'rehearsal', komsel: 'date', cg: 'date', ga: 'tidak', gak: 'tidak', nggak: 'tidak', ngga: 'tidak', enggak: 'tidak', engga: 'tidak', gk: 'tidak', tdk: 'tidak', dateng: 'datang', tetep: 'tetap', aja: 'saja', doang: 'saja', ikut: 'ikut', telat: 'telat', gereja: 'gereja', gitar: 'gitaris', drum: 'drummer', keyboard: 'keys', pianis: 'keys', piano: 'keys', vokalis: 'singer', penyanyi: 'singer', wa: 'whatsapp' };
+    var SAMA = { gimana: 'bagaimana', gmn: 'bagaimana', blokout: 'blockout', blok: 'blockout', bo: 'blockout', blokir: 'blockout', jdwl: 'jadwal', jadwalku: 'jadwal', izin: 'izin', ijin: 'izin', baju: 'pakaian', dresscode: 'dresscode',
+      latihan: 'rehearsal', latihannya: 'rehearsal', gladi: 'rehearsal', komsel: 'date', cg: 'date', ga: 'tidak', gak: 'tidak', nggak: 'tidak', ngga: 'tidak', enggak: 'tidak', engga: 'tidak', gk: 'tidak', tdk: 'tidak', dateng: 'datang', tetep: 'tetap', aja: 'saja', doang: 'saja', ikut: 'ikut', telat: 'telat', gereja: 'gereja', gitar: 'gitaris', drum: 'drummer', keyboard: 'keys', pianis: 'keys', piano: 'keys', vokalis: 'singer', penyanyi: 'singer', wa: 'whatsapp',
+      // tukar vs digantikan dibedakan; kata berimbuhan yang sering dipakai disamakan ke kata dasarnya
+      tuker: 'tukar', tukeran: 'tukar', tukaran: 'tukar', swap: 'tukar', gantiin: 'ganti', gantikan: 'ganti', menggantikan: 'ganti', digantikan: 'ganti', diganti: 'ganti', pengganti: 'ganti', penggantinya: 'ganti', ngganti: 'ganti',
+      menilai: 'nilai', dinilai: 'nilai', penilaian: 'nilai', nilainya: 'nilai', pengumuman: 'pengumuman', terbit: 'terbit', diterbitkan: 'terbit', pemain: 'main', mengirim: 'kirim', terkirim: 'kirim', dikirim: 'kirim', kirimkan: 'kirim',
+      calender: 'kalender', kalendar: 'kalender', calendar: 'kalender', approve: 'setuju', acc: 'setuju', accept: 'setuju', diacc: 'setuju', diapprove: 'setuju', emergency: 'darurat', urgent: 'darurat', spesial: 'special', sepesial: 'special',
+      blockoutnya: 'blockout', cuty: 'cuti', evaluasinya: 'evaluasi', eval: 'evaluasi', ngisi: 'isi', isiin: 'isi', mengisi: 'isi', diisi: 'isi', kasih: 'beri', memberi: 'beri', dikasih: 'beri', ngasih: 'beri',
+      lg: 'lagi', udh: 'sudah', sdh: 'sudah', blm: 'belum', bs: 'bisa', yg: 'yang', dgn: 'dengan', jd: 'jadi', utk: 'untuk', krn: 'karena', tmn: 'teman', temen: 'teman', temenku: 'teman', temanku: 'teman', dapet: 'dapat', dpt: 'dapat', campusku: 'campus', timku: 'tim',
+      ngajuin: 'ajukan', ajuin: 'ajukan', nemu: 'temu', ketemu: 'temu', menemukan: 'temu', ditemukan: 'temu', bertemu: 'temu', paskah: 'paskah', masalah: 'masalah', sekolah: 'sekolah', langkah: 'langkah' };
     function bersih(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\s/-]/g, ' ').replace(/[-/]/g, ' ').replace(/\s+/g, ' ').trim(); }
-    function kata(s) { return bersih(s).split(' ').filter(function (w) { return w && !stop[w]; }).map(function (w) { return SAMA[w] || w; }); }
+    // akar kata sederhana (me-/pe-/ber-/ter-/per-/di-, -kan/-an/-i/-nya/-ku): "menggantikan", "digantikan", "pengganti" -> "ganti"
+    function akar(w) {
+      if (SAMA[w]) return SAMA[w];
+      if (w.length < 5 || /\d/.test(w)) return w;
+      var x = w.replace(/(nya|lah|kah|pun|ku|mu)$/, '');
+      if (x.length < 3) x = w;
+      if (SAMA[x]) return SAMA[x];
+      var m, n = 0;
+      while (n < 2) {
+        var awal = x;
+        if ((m = x.match(/^(meny|peny)([aiueo].{2,})$/))) x = 's' + m[2];
+        else if ((m = x.match(/^(meng|peng)(.{3,})$/))) x = m[2];
+        else if ((m = x.match(/^(mem|pem)([aiueo].{2,})$/))) x = 'p' + m[2];
+        else if ((m = x.match(/^(mem|pem)([bfpv].{2,})$/))) x = m[2];
+        else if ((m = x.match(/^(men|pen)([aiueo].{2,})$/))) x = 't' + m[2];
+        else if ((m = x.match(/^(men|pen)([cdjtsz].{2,})$/))) x = m[2];
+        else if ((m = x.match(/^(me|pe)([lrwy].{2,})$/))) x = m[2];
+        else if ((m = x.match(/^(ber|ter|per)(.{3,})$/))) x = m[2];
+        else if ((m = x.match(/^di(.{3,})$/))) x = m[1];
+        if (x === awal || SAMA[x] || !/^di/.test(awal)) break;
+        n++;
+      }
+      if (SAMA[x]) return SAMA[x];
+      var y = x.replace(/(kan|an|in|i)$/, '');
+      if (y.length >= 5 && y !== x) x = y;
+      return SAMA[x] || x;
+    }
+    function kata(s) { return bersih(s).split(' ').filter(function (w) { return w && !stop[w]; }).map(akar).filter(function (w) { return w && !stop[w]; }); }
+    function normal(s) { return bersih(s).split(' ').map(akar).join(' '); }
+    var DF = {};
     BANK.forEach(function (b) {
-      b.frasa = String(b.k).split(',').map(bersih).filter(String);
+      b.frasa = String(b.k).split(',').map(normal).filter(String);
       var t = {};
       kata(b.j + ' ' + b.k).forEach(function (w) { if (w.length > 1) t[w] = 1; });
       b.tok = Object.keys(t);
+      b.tok.forEach(function (w) { DF[w] = (DF[w] || 0) + 1; });
     });
+    // kata yang jarang muncul di bank jawaban lebih menentukan daripada kata umum (jadwal, pelayanan)
+    function bobot(w) { return Math.max(0.5, Math.min(2.5, 1.5 * Math.log(BANK.length / (DF[w] || 1)) / Math.log(Math.max(BANK.length / 4, 2)))); }
     function skor(b, q, qk) {
       var n = 0, qs = ' ' + q + ' ';
-      b.frasa.forEach(function (f) { if (f.length > 2 && qs.indexOf(' ' + f + ' ') >= 0) n += 2 + f.split(' ').length; });
+      b.frasa.forEach(function (f) { if (f.length > 2 && qs.indexOf(' ' + f + ' ') >= 0) { var nk = f.split(' ').length; n += nk === 1 ? 1 + bobot(f) : 2 + nk; } });
       qk.forEach(function (w) {
-        if (b.tok.indexOf(w) >= 0) n += 1.5;
+        if (b.tok.indexOf(w) >= 0) n += bobot(w);
         else if (w.length >= 4 && b.tok.some(function (t) { return t.length >= 4 && (t.indexOf(w) === 0 || w.indexOf(t) === 0); })) n += 1;
       });
       return n;
     }
     function cari(teks) {
-      var q = bersih(teks).split(' ').map(function (w) { return SAMA[w] || w; }).join(' '), qk = kata(teks);
+      var q = normal(teks), qk = kata(teks);
       if (!qk.length) return [];
       return BANK.map(function (b) { return { b: b, n: skor(b, q, qk) }; }).filter(function (x) { return x.n >= 2; })
         .sort(function (x, y) { return y.n - x.n || x.b.i - y.b.i; });
@@ -2817,11 +2856,20 @@ var PARAM = window.__PARAM__;
       if (ul) out.push('</ul>');
       return out.join('');
     }
-    var NAMA_KE = { cari: 'Buka Cari namaku', jadwal: 'Buka jadwal per ministry', tim: 'Buka Tim & kontak', blok: 'Buka Blockout date' };
+    var NAMA_KE = { cari: 'Buka Cari namaku', jadwal: 'Buka jadwal per ministry', tim: 'Buka Tim & kontak', blok: 'Buka Blockout date', info: 'Buka Pengumuman' };
     function dinamis(d) {
       try {
         if (d === 'blokir' && $('boPaket') && $('boPaket').textContent.trim()) return 'Saat ini blockout yang masih dibuka: jadwal ' + $('boPaket').textContent.trim() + ', tanggal mulai ' + $('boMulaiBisa').textContent.trim() + ', ditutup ' + $('boTutup').textContent.trim() + '.';
         if (d === 'terbit' && typeof sikTarget === 'function') return String(sikTarget() || '').trim();
+        if (d === 'struktur' && (DATA.tim || []).length) {   // susunan Tim People terbaru (sama dengan menu Tim & kontak), tanpa nomor
+          var lv = [], per = {};
+          DATA.tim.forEach(function (t) {
+            if (!per[t[0]]) { per[t[0]] = { urut: [], isi: {} }; lv.push(t[0]); }
+            var L = per[t[0]]; if (!L.isi[t[1]]) { L.isi[t[1]] = []; L.urut.push(t[1]); }
+            L.isi[t[1]].push(t[2] + (t[5] ? ' (' + t[5] + ')' : ''));
+          });
+          return lv.map(function (l) { return '**' + l + '**\n' + per[l].urut.map(function (bg) { return '- ' + bg + ': ' + per[l].isi[bg].join(', '); }).join('\n'); }).join('\n');
+        }
       } catch (x) {}
       return '';
     }
@@ -2829,7 +2877,7 @@ var PARAM = window.__PARAM__;
     el.id = 'tanya';
     el.innerHTML = '<button type="button" class="tj-buka" id="tjBuka" aria-expanded="false" aria-controls="tjPanel"><img src="../assets/logo-192.png" alt="" width="30" height="30"><span>Tanya</span></button>' +
       '<section class="tj-panel" id="tjPanel" role="dialog" aria-label="Tanya JPCC Worship" hidden>' +
-      '<header class="tj-kepala"><img src="../assets/logo-192.png" alt="" width="36" height="36"><div><b>Tanya JPCC Worship</b><small>Handbook 2026 · jpcc.org · cara pakai halaman ini</small></div><button type="button" class="tj-tutup" id="tjTutup" aria-label="Tutup">×</button></header>' +
+      '<header class="tj-kepala"><img src="../assets/logo-192.png" alt="" width="36" height="36"><div><b>Tanya JPCC Worship</b><small>Panduan Flow Pelayanan · Handbook 2026 · jpcc.org</small></div><button type="button" class="tj-tutup" id="tjTutup" aria-label="Tutup">×</button></header>' +
       '<div class="tj-isi" id="tjIsi" aria-live="polite"></div>' +
       '<form class="tj-tulis" id="tjForm" autocomplete="off"><input id="tjQ" type="text" maxlength="200" placeholder="Tulis pertanyaanmu…" aria-label="Pertanyaan" enterkeyhint="send"><button type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button></form></section>';
     document.body.appendChild(el);
@@ -2838,13 +2886,13 @@ var PARAM = window.__PARAM__;
     function gelembung(kelas, html) { var d = document.createElement('div'); d.className = 'tj-msg ' + kelas; d.innerHTML = html; isi.appendChild(d); gulir(); return d; }
     function chip(list) { return '<div class="tj-chip">' + list.map(function (b) { return '<button type="button" data-tj="' + b.i + '">' + esc(b.j) + '</button>'; }).join('') + '</div>'; }
     function sapa() {
-      var awal = ['Bagaimana cara mengisi blockout date?', 'Saya berhalangan di jadwal yang sudah terbit, harus bagaimana?', 'Apa dresscode pelayanan?', 'Bagaimana aturan cuti pribadi?', 'Apa itu Kode Etik Pelayanan (Ministry Code of Conduct)?', 'Apa itu DATE?'];
-      gelembung('bot', '<p>Halo! Aku bisa menjawab pertanyaan seputar <b>JPCC Worship Handbook</b>, info dasar <b>JPCC</b>, dan <b>cara pakai halaman ini</b>. Tulis pertanyaanmu, atau pilih salah satu:</p>' +
+      var awal = ['Saya berhalangan di jadwal yang sudah terbit, harus bagaimana?', 'Bagaimana cara mengisi blockout date?', 'Teman minta saya menggantikan jadwalnya, apa yang harus saya lakukan?', 'Bagaimana cara tukar jadwal dengan teman?', 'Di mana mengisi evaluasi pelayanan?', 'Apa dresscode pelayanan?'];
+      gelembung('bot', '<p>Halo! Aku bisa menjawab pertanyaan seputar <b>Panduan Flow Pelayanan</b> (berhalangan, izin / tukar, blockout, menggantikan teman, evaluasi), <b>JPCC Worship Handbook</b>, info dasar <b>JPCC</b>, dan <b>cara pakai halaman ini</b>. Tulis pertanyaanmu, atau pilih salah satu:</p>' +
         chip(BANK.filter(function (b) { return awal.indexOf(b.j) >= 0; })));
     }
     function jawab(b, lain) {
       var dyn = b.dyn ? dinamis(b.dyn) : '';
-      var d = gelembung('bot', '<div class="tj-judul">' + esc(b.j) + '</div>' + format(b.a) + (dyn ? '<p class="tj-dyn">' + esc(dyn) + '</p>' : '') +
+      var d = gelembung('bot', '<div class="tj-judul">' + esc(b.j) + '</div>' + format(b.a) + (dyn ? '<div class="tj-dyn">' + format(dyn) + '</div>' : '') +
         (b.ke && NAMA_KE[b.ke] ? '<button type="button" class="tj-ke" data-ke="' + b.ke + '">' + NAMA_KE[b.ke] + ' ›</button>' : '') +
         '<div class="tj-sumber">Sumber: ' + esc(b.s) + '</div>' + (lain && lain.length ? '<div class="tj-lain">Mungkin maksudmu:</div>' + chip(lain) : ''));
       isi.scrollTop = Math.max(0, d.offsetTop - 64);   // awal jawaban yang terlihat, bukan ujungnya
@@ -2857,7 +2905,7 @@ var PARAM = window.__PARAM__;
       setTimeout(function () {
         t.remove();
         var q = bersih(teks);
-        if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|shalom|selamat (pagi|siang|sore|malam))( .*)?$/.test(q) && kata(teks).length <= 1) { gelembung('bot', '<p>Halo juga! Mau tanya apa? Misalnya soal blockout, izin / tukar jadwal, dresscode, atau aturan cuti.</p>'); return; }
+        if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|shalom|selamat (pagi|siang|sore|malam))( .*)?$/.test(q) && kata(teks).length <= 1) { gelembung('bot', '<p>Halo juga! Mau tanya apa? Misalnya soal izin / tukar jadwal, blockout, menggantikan teman, evaluasi, atau dresscode.</p>'); return; }
         if (/^(makasih|terima kasih|thanks|thank you|thx|tq|ok|oke|okay|sip|siap)( .*)?$/.test(q)) { gelembung('bot', '<p>Sama-sama! Tuhan memberkati pelayananmu. 🙏</p>'); return; }
         var h = cari(teks);
         if (!h.length) {
